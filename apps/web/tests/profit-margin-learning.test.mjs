@@ -206,9 +206,12 @@ test("the lesson presents the meaning immediately and preserves deliberate compl
   assert.match(component, /aria-live="polite"/);
   assert.match(component, /role="status"/);
   assert.doesNotMatch(component, /SEC source connected/);
-  assert.match(page, /deriveNetProfitMargin\(incomeStatement\.statement\)/);
-  assert.match(page, /buildMarginPresentation\(derivation\)/);
-  assert.match(page, /conceptId="net-profit-margin"/);
+  // V3: the loader derives the margin; the lesson embeds the V2 body.
+  const [data, v3Lesson] = await Promise.all([readSource("lib/v3-data.ts"), readSource("components/v3/lesson-income.tsx")]);
+  assert.match(page, /<V3MarginLesson/);
+  assert.match(data, /deriveNetProfitMargin\(statement\.statement\)/);
+  assert.match(v3Lesson, /buildMarginPresentation\(apple\.derivation\)/);
+  assert.match(v3Lesson, /conceptId="net-profit-margin"/);
   assert.doesNotMatch(`${component}\n${ruler}\n${JSON.stringify(content)}`, /BUY|SELL|Market Cap|P\/E|good score|bad score/i);
 });
 

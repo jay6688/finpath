@@ -287,8 +287,8 @@ test("Lesson 15 extends version-1 progress without erasing prior lessons", () =>
   assert.equal(getLesson("capstone").number, 15);
   assert.equal(getLesson("capstone").href, "/learn/company-analysis/capstone");
   assert.equal(lessonCatalog.length, 15);
-  assert.equal(getAdjacentLessons("business-model").next?.id, "capstone");
-  assert.equal(getAdjacentLessons("capstone").previous?.id, "business-model");
+  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "capstone");
+  assert.equal(getAdjacentLessons("capstone").previous?.id, "pe-ratio");
   assert.equal(getAdjacentLessons("capstone").next, null);
 
   const previousProgress = normalizeLearningProgress({
@@ -315,8 +315,8 @@ test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and 
     readSource("components/capstone-learning.tsx"),
     readSource("lib/capstone-data.ts"),
     readSource("components/lesson-sequence-navigation.tsx"),
-    readSource("components/learning-home.tsx"),
-    readSource("components/learning-path-view.tsx"),
+    readSource("components/v3/progress.tsx"),
+    readSource("components/v3/progress.tsx"),
   ]);
   const production = `${page}\n${component}\n${data}`;
 
@@ -343,8 +343,8 @@ test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and 
   assert.match(navigation, /Company Analysis Basics complete/);
   assert.match(navigation, /progress\.exploredConceptIds\.includes\("capstone"\)/);
   assert.match(navigation, /Finish the Capstone to complete this path/);
-  assert.match(home, /Learning path complete/);
-  assert.match(path, /Company Analysis Basics complete/);
+  assert.match(home, /Course complete · Review your checkup/);
+  assert.match(path, /Filled/);
   assert.doesNotMatch(production, /current P\/E[^]*\$|current Market Cap[^]*\$/i);
   assert.doesNotMatch(production, /\bLLM\b|generateText|chatCompletion/i);
 });

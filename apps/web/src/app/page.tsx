@@ -1,19 +1,8 @@
-import { LearningHome, type HomeCompany } from "@/components/learning-home";
-import { getSupportedCompanies } from "@/lib/api";
+import { V3Home } from "@/components/v3/home";
+import { loadHome } from "@/lib/v3-data";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  let companies: HomeCompany[] = [];
-  try {
-    companies = (await getSupportedCompanies()).map((company) => ({
-      slug: company.slug,
-      ticker: company.ticker,
-      name: company.name,
-    }));
-  } catch {
-    // Learning remains usable when the public-data API is temporarily unavailable.
-  }
-
-  return <LearningHome companies={companies} />;
+  return <V3Home data={await loadHome()} />;
 }

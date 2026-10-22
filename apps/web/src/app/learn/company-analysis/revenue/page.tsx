@@ -1,45 +1,19 @@
 import type { Metadata } from "next";
 
-import { CompanyExampleSelector } from "@/components/company-example-selector";
-import { LessonShell } from "@/components/lesson-shell";
-import { RevenueLearning } from "@/components/revenue-learning";
-import { getSupportedCompanies } from "@/lib/api";
-import { resolveCompanyQuery } from "@/lib/company-selection";
-import { getCompanyRevenueData } from "@/lib/company-revenue-data";
+import { V3RevenueLesson } from "@/components/v3/lesson-revenue";
+import { loadRevenueLesson } from "@/lib/v3-data";
 
 export const metadata: Metadata = {
-  title: "Learn Revenue",
-  description: "Understand Revenue using a real annual SEC filing.",
+  title: "How much money came in over one year?",
+  description: "Answer the question with a real company's annual SEC filing.",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function RevenueLessonPage({
+export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{ company?: string | string[] }>;
 }) {
-  const companies = await getSupportedCompanies();
-  const selectedCompany = resolveCompanyQuery((await searchParams).company, companies);
-  const data = await getCompanyRevenueData(selectedCompany);
-  const example = data.latest
-    ? `${selectedCompany.name} · FY${data.latest.fiscalYear} · SEC ${data.latest.form}`
-    : `${selectedCompany.name} · real SEC data`;
-
-  return (
-    <LessonShell
-      completeCurrentOnNext
-      conceptId="revenue"
-      example={example}
-      exampleSelector={
-        <CompanyExampleSelector
-          companies={companies}
-          selectedCompany={selectedCompany}
-        />
-      }
-      selectedCompany={selectedCompany}
-    >
-      <RevenueLearning {...data} />
-    </LessonShell>
-  );
+  return <V3RevenueLesson data={await loadRevenueLesson((await searchParams).company)} />;
 }

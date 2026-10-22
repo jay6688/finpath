@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { LearningPathView } from "@/components/learning-path-view";
+import { V3Learn } from "@/components/v3/home";
 
 export const metadata: Metadata = {
-  title: "Learning Path",
-  description: "Follow FinPath's beginner-first Company Analysis Basics path.",
+  title: "Learn",
+  description: "Fifteen questions about one real company, ending in a five-line checkup you write yourself.",
 };
 
 export default function LearnPage() {
-  return <LearningPathView />;
+  return <V3Learn />;
 }

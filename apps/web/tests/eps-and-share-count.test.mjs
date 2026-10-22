@@ -60,16 +60,16 @@ function epsResponse(company = companies.aapl) {
   };
 }
 
-test("Lesson 11 now continues to Market Cap without changing progress version", () => {
+test("EPS is lesson 12 in V3 and continues to Market Cap without changing progress version", () => {
   const lesson = getLesson("eps-and-share-count");
-  assert.equal(lesson.number, 11);
+  assert.equal(lesson.number, 12);
   assert.equal(lesson.href, "/learn/company-analysis/eps-and-share-count");
   assert.equal(lessonCatalog.length, 15);
   assert.equal(getAdjacentLessons("three-statements-connect").next?.id, "eps-and-share-count");
   assert.equal(getAdjacentLessons("eps-and-share-count").next?.id, "market-cap");
 
   let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 10)) {
+  for (const existing of lessonCatalog.slice(0, 11)) {
     progress = markConceptsExplored(progress, [existing.id]);
   }
   assert.equal(progress.version, 1);

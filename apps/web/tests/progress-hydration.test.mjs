@@ -34,7 +34,7 @@ test("unknown progress is distinct from a hydrated fresh learner", () => {
   assert.deepEqual(fresh.progress.exploredConceptIds, []);
   assert.deepEqual(
     [deriveHomeRecommendation(fresh.progress).conceptId, deriveHomeRecommendation(fresh.progress).action],
-    ["revenue", "Start"],
+    ["business-model", "Start"],
   );
 });
 
@@ -45,9 +45,9 @@ test("hydrated partial and complete progress keep the canonical recommendation a
   assert.equal(partial.isHydrated, true);
   assert.deepEqual(
     [partial.progress.exploredConceptIds.length, deriveHomeRecommendation(partial.progress).conceptId],
-    [2, "profit"],
+    [2, "business-model"],
   );
-  assert.equal(deriveHomeRecommendation(partial.progress).action, "Continue");
+  assert.equal(deriveHomeRecommendation(partial.progress).action, "Start");
 
   assert.equal(complete.isHydrated, true);
   assert.deepEqual(
@@ -71,14 +71,14 @@ test("blocked localStorage resolves to the honest default only after the read at
   assert.equal(pending.isHydrated, false);
   assert.equal(resolved.isHydrated, true);
   assert.deepEqual(resolved.progress.exploredConceptIds, []);
-  assert.equal(deriveHomeRecommendation(resolved.progress).conceptId, "revenue");
+  assert.equal(deriveHomeRecommendation(resolved.progress).conceptId, "business-model");
 });
 
 test("the provider exposes one readiness contract shared by Home and Learn", async () => {
   const [provider, home, learn, summary, sequence] = await Promise.all([
     readSource("components/learning-progress-provider.tsx"),
-    readSource("components/learning-home.tsx"),
-    readSource("components/learning-path-view.tsx"),
+    readSource("components/v3/progress.tsx"),
+    readSource("components/v3/progress.tsx"),
     readSource("components/lesson-progress-summary.tsx"),
     readSource("components/lesson-sequence-navigation.tsx"),
   ]);
@@ -95,17 +95,17 @@ test("the provider exposes one readiness contract shared by Home and Learn", asy
 
 test("progress-sensitive surfaces render neutral pending copy before deriving claims", async () => {
   const [home, learn, summary, sequence] = await Promise.all([
-    readSource("components/learning-home.tsx"),
-    readSource("components/learning-path-view.tsx"),
+    readSource("components/v3/progress.tsx"),
+    readSource("components/v3/progress.tsx"),
     readSource("components/lesson-progress-summary.tsx"),
     readSource("components/lesson-sequence-navigation.tsx"),
   ]);
 
-  assert.match(home, /Loading saved progress/);
-  assert.match(home, /isHydrated[^]*deriveHomeRecommendation/);
-  assert.match(learn, /Loading saved progress/);
-  assert.match(learn, /isHydrated[^]*deriveHomeRecommendation/);
-  assert.match(learn, /isHydrated[^]*chapterCompleted/);
+  // V3 Home and Learn share one progress module with neutral pending copy.
+  assert.match(home, /Reading your progress…/);
+  assert.match(home, /isHydrated \? deriveHomeRecommendation/);
+  assert.match(learn, /if \(!recommendation\)[^]*Open the course/);
+  assert.match(learn, /state\.isHydrated &&[^]*every/);
   assert.match(summary, /Loading saved progress/);
   assert.match(sequence, /isHydrated[^]*Loading saved progress/);
 

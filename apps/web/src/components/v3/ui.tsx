@@ -1,0 +1,242 @@
+// Redesign V3 lesson skeleton and shared presentation pieces.
+// Evidence classes are encoded by shape + colour + words on every number:
+// ■ reported, ▲ calculated by FinPath, ● chosen by you, ○ not available.
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import {
+  lessonCatalog,
+  lessonParts,
+  lessonQuestionFor,
+  type LessonDefinition,
+} from "@/lib/lesson-catalog";
+
+import styles from "./v3.module.css";
+
+export { styles as v3Styles };
+
+export type NumKind = "reported" | "yours" | "calculated" | "unknown";
+
+const numMeta: Record<NumKind, { shape: string; className: string }> = {
+  reported: { shape: "■", className: styles.numReported },
+  yours: { shape: "●", className: styles.numYours },
+  calculated: { shape: "▲", className: styles.numCalculated },
+  unknown: { shape: "○", className: styles.numUnknown },
+};
+
+export function Num({
+  kind,
+  source,
+  value,
+  size = "md",
+  children,
+}: {
+  kind: NumKind;
+  source: string;
+  value: ReactNode;
+  size?: "sm" | "md" | "lg" | "xl";
+  children?: ReactNode;
+}) {
+  const meta = numMeta[kind];
+  return (
+    <span className={`${styles.num} ${meta.className} ${styles[`num_${size}`]}`}>
+      <span className={styles.numSource}>
+        <span aria-hidden="true">{meta.shape}</span> {source}
+      </span>
+      <span className={styles.numValue}>{value}</span>
+      {children ? <span className={styles.numNote}>{children}</span> : null}
+    </span>
+  );
+}
+
+/** Inline number inside a sentence, tagged with its evidence class. */
+export function InlineNum({ kind, children }: { kind: Exclude<NumKind, "unknown">; children: ReactNode }) {
+  const className = {
+    reported: styles.inlineReported,
+    calculated: styles.inlineCalculated,
+    yours: styles.inlineYours,
+  }[kind];
+  const title = { reported: "Reported by the company", calculated: "Calculated by FinPath", yours: "You chose it" }[kind];
+  return (
+    <span className={`${styles.inlineNum} ${className}`} title={title}>
+      {children}
+    </span>
+  );
+}
+
+/** Page wrapper for every V3 page. */
+export function V3Page({ children }: { children: ReactNode }) {
+  return <div className={styles.root}>{children}</div>;
+}
+
+export function LessonTop({ lesson, companyShortName }: { lesson: LessonDefinition; companyShortName?: string }) {
+  const part = lessonParts.find((item) => item.number === lesson.part);
+  return (
+    <div className={styles.lessonTop}>
+      <nav className={styles.crumb} aria-label="Breadcrumb">
+        <Link href="/learn">Learn</Link>
+        <span aria-hidden="true"> · </span>
+        {part ? `Part ${part.number}: ${part.question}` : "Finish"}
+        <span> · Lesson {lesson.number} of {lessonCatalog.length}</span>
+      </nav>
+      <h1 className={styles.lessonTitle}>
+        {companyShortName ? lessonQuestionFor(lesson, companyShortName) : lesson.question}
+      </h1>
+      <p className={styles.concept}>{lesson.title}</p>
+    </div>
+  );
+}
+
+export function Hero({ children }: { children: ReactNode }) {
+  return <div className={styles.hero}>{children}</div>;
+}
+
+export function Section({
+  label,
+  title,
+  children,
+  tone = "bone",
+}: {
+  label: string;
+  title: string;
+  children: ReactNode;
+  tone?: "bone" | "navy" | "sky" | "orange" | "white";
+}) {
+  return (
+    <section className={`${styles.section} ${styles[`tone_${tone}`]}`} aria-label={title}>
+      <div className={styles.sectionInner}>
+        <p className={styles.sectionLabel}>{label}</p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The interactive V2 teaching for a lesson. Open by default: this is where the
+ * learner works the idea through. The token bridge re-skins V2 neutrals and
+ * fonts to V3 without touching V2's labelled categorical colours.
+ */
+export function WorkItThrough({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={`${styles.section} ${styles.tone_white}`} aria-label="Work it through">
+      <div className={styles.sectionInner}>
+        <p className={styles.sectionLabel}>Work it through</p>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <div className={styles.workBridge}>{children}</div>
+      </div>
+    </section>
+  );
+}
+
+export function Receipt({ summary = "How we got this number", children }: { summary?: string; children: ReactNode }) {
+  return (
+    <details className={styles.receipt}>
+      <summary>{summary}</summary>
+      <div className={styles.receiptBody}>{children}</div>
+    </details>
+  );
+}
+
+export function ReceiptRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className={styles.receiptRow}>
+      <span>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** "What you can say now", styled as a line of the five-line checkup. */
+export function SayLine({ line, sentence, lookAt }: { line: number; sentence: ReactNode; lookAt: string[] }) {
+  return (
+    <div className={styles.say}>
+      <div className={styles.sayCard}>
+        <span className={styles.sayTag}>Checkup line {line}</span>
+        <p className={styles.saySentence}>{sentence}</p>
+      </div>
+      <div className={styles.lookAt}>
+        <p className={styles.lookAtTitle}>When you judge this yourself, look at</p>
+        <ul>
+          {lookAt.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** At most three notes; anything else goes into "More detail". */
+export function Notes({ notes, more }: { notes: string[]; more?: ReactNode }) {
+  return (
+    <div className={styles.notes}>
+      <ol>
+        {notes.slice(0, 3).map((note) => <li key={note}>{note}</li>)}
+      </ol>
+      {more ? (
+        <details className={styles.more}>
+          <summary>More detail</summary>
+          <div className={styles.moreBody}>{more}</div>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
+export function SourceLink({ href, children }: { href?: string | null; children: ReactNode }) {
+  return href ? (
+    <a className={styles.source} href={href} target="_blank" rel="noreferrer">{children} ↗</a>
+  ) : (
+    <span className={styles.source}>{children}</span>
+  );
+}
+
+export function Unavailable({ children }: { children: ReactNode }) {
+  return <p className={styles.unavailable} role="status">{children}</p>;
+}
+
+export function CompanySwitcher({
+  companies,
+  selectedTicker,
+  hrefFor,
+}: {
+  companies: Array<{ ticker: string; slug: string; name: string }>;
+  selectedTicker: string;
+  hrefFor: (slug: string) => string;
+}) {
+  return (
+    <nav className={styles.switcher} aria-label="Choose a company">
+      {companies.map((company) => (
+        <Link
+          key={company.ticker}
+          href={hrefFor(company.slug)}
+          aria-current={company.ticker === selectedTicker ? "page" : undefined}
+          title={company.name}
+        >
+          {company.ticker}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** The one place the number key appears on a page. */
+export function NumberKey({ dataNote }: { dataNote?: ReactNode }) {
+  return (
+    <footer className={styles.footer}>
+      <p className={styles.key}>
+        <span><b className={styles.keyReported}>■</b> the company reported it</span>
+        <span><b className={styles.keyYours}>●</b> you chose it</span>
+        <span><b className={styles.keyCalculated}>▲</b> FinPath calculated it</span>
+        <span><b className={styles.keyUnknown}>○</b> not available yet</span>
+      </p>
+      {dataNote ? <p className={styles.fine}>{dataNote}</p> : null}
+      <p className={styles.fine}>FinPath explains numbers. It never tells you what to buy.</p>
+    </footer>
+  );
+}
+
+/** Strip a trailing corporate suffix for use inside a question. */
+export function shortCompanyName(name: string): string {
+  return name.replace(/,?\s+(Inc\.|Corporation)$/u, "");
+}

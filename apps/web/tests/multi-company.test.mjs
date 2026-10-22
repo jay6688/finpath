@@ -62,9 +62,14 @@ test("multi-company lessons use URL-backed company selection without forking pro
   for (const page of [revenuePage, growthPage, balanceSheetPage, cashDebtPage]) {
     assert.match(page, /searchParams/);
     assert.match(page, /company/);
-    assert.match(page, /CompanyExampleSelector/);
     assert.doesNotMatch(page, /getAppleRevenueData/);
   }
+  // V2 pages keep the dropdown selector; V3 pages switch company by URL link.
+  for (const page of [balanceSheetPage, cashDebtPage]) {
+    assert.match(page, /CompanyExampleSelector/);
+  }
+  const v3Revenue = await readSource("components/v3/lesson-revenue.tsx");
+  assert.match(v3Revenue, /<CompanySwitcher[^]*\?company=\$\{slug\}/);
   assert.match(selector, /router\.push/);
   assert.match(selector, /URLSearchParams/);
   assert.doesNotMatch(progress, /selectedCompany|companyTicker|AAPL|MSFT|WMT/);

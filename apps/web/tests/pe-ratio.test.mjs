@@ -50,24 +50,24 @@ test("educational P/E uses exact BigInt cents and positive half-up rounding", ()
   });
 });
 
-test("Lesson 13 follows Market Cap and continues to Business Model without changing progress version", () => {
+test("P/E is lesson 14 in V3, follows Market Cap and continues to the Capstone", () => {
   const lesson = getLesson("pe-ratio");
-  assert.equal(lesson.number, 13);
+  assert.equal(lesson.number, 14);
   assert.equal(lesson.href, "/learn/company-analysis/pe-ratio");
   assert.equal(lessonCatalog.length, 15);
   assert.equal(getAdjacentLessons("market-cap").next?.id, "pe-ratio");
   assert.equal(getAdjacentLessons("pe-ratio").previous?.id, "market-cap");
-  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "business-model");
+  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "capstone");
 
   let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 12)) {
+  for (const existing of lessonCatalog.slice(0, 13)) {
     progress = markConceptsExplored(progress, [existing.id]);
   }
   assert.equal(progress.version, 1);
   assert.equal(deriveCurrentConcept(progress), "pe-ratio");
   progress = markConceptsExplored(progress, ["pe-ratio"]);
-  assert.equal(deriveCurrentConcept(progress), "business-model");
-  assert.equal(deriveHomeRecommendation(progress).conceptId, "business-model");
+  assert.equal(deriveCurrentConcept(progress), "capstone");
+  assert.equal(deriveHomeRecommendation(progress).conceptId, "capstone");
   assert.equal(deriveHomeRecommendation(progress).action, "Continue");
 });
 

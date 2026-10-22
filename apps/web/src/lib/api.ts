@@ -47,6 +47,14 @@ export type SupportedCompany = {
     earningsPerShare: boolean;
     sharesOutstanding: boolean;
   };
+  /** Reviewed years per statement route, newest first (API since 8e634d3). */
+  reviewedFiscalYears?: {
+    incomeStatement: number[];
+    cashFlow: number[];
+    balanceSheet: number[];
+    earningsPerShare: number[];
+    sharesOutstanding: number[];
+  };
 };
 
 export type IncomeStatementLineId =

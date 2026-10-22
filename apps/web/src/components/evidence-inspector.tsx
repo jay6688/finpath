@@ -185,10 +185,9 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
         ) : (
           <div className="evidence-fallback">
             <p>
-              FinPath can trace this number to the SEC filing, but a reviewed
-              statement presentation for this company is unavailable for this
-              record. FinPath therefore does not show a company-specific filing
-              label or recreate its statement context here.
+              This number comes directly from the company’s SEC filing data
+              (Form {evidence.filing.form}, accession {evidence.filing.accession}).
+              FinPath shows it as filed, without the company’s statement layout.
             </p>
             <p className="evidence-format-note">{evidence.transformation.note}</p>
           </div>

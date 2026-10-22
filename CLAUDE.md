@@ -47,11 +47,14 @@ files outside `D:\gpt work\finpath` unless asked.
 
 ## Canonical contracts — do not change by accident
 
-- Lesson catalog and order: `apps/web/src/lib/lesson-catalog.ts` (15 lessons,
-  `revenue` … `capstone`).
+- Lesson catalog and order: `apps/web/src/lib/lesson-catalog.ts` (15 lessons in
+  the Redesign V3 question order, `business-model` … `capstone`, grouped into five
+  parts that each fill one line of the five-line checkup). This order was
+  approved by the owner for Redesign V3 (2026-10-17); IDs and hrefs are
+  unchanged. The next lesson is the first unexplored one in catalog order.
 - Progress: `apps/web/src/lib/learning-progress.ts`. Storage key
-  `finpath.learning-progress`, schema version `1`, ordered
-  `exploredConceptIds`. Before hydration progress is
+  `finpath.learning-progress`, schema version `1`, `exploredConceptIds` stored
+  by ID (not by position), so reordering lessons needs no migration. Before hydration progress is
   `{ isHydrated: false, progress: null }`; an unhydrated visitor must not be
   shown as a fresh learner.
 - Each lesson has its own completion trigger. Inspect it and adjacent-lesson

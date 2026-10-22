@@ -5,16 +5,16 @@ import test from "node:test";
 const readSource = (relativePath) =>
   readFile(new URL(`../src/${relativePath}`, import.meta.url), "utf8");
 
-test("Home presents the V2 financial system with real progress and destinations", async () => {
-  const home = await readSource("components/learning-home.tsx");
+test("Home presents the V3 question path with real progress and destinations", async () => {
+  const home = `${await readSource("components/v3/home.tsx")}\n${await readSource("components/v3/progress.tsx")}`;
   const navigation = await readSource("components/app-navigation.tsx");
   const styles = await readSource("components/app-shell.module.css");
 
-  assert.match(home, /Explore how company numbers connect/);
-  assert.match(home, /REAL COMPANIES/);
-  assert.match(home, /HomeFinancialSystem/);
-  assert.match(home, /Your next step/);
-  assert.match(home, /concepts explored/);
+  assert.match(home, /Where you’ll end up/);
+  assert.match(home, /A five-line checkup of Apple, written by you\./);
+  assert.match(home, /Every lesson is a question you’d actually ask\./);
+  assert.match(home, /lines filled in so far/);
+  assert.match(home, /Next up/);
   assert.doesNotMatch(home, /previous concept|next concept|\b[1-7] of 7\b/i);
   assert.doesNotMatch(home, /APPLE FIRST|About 7 minutes|about 5 min/i);
   assert.doesNotMatch(navigation, /News|Tutor|Practice|Progress/);

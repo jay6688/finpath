@@ -121,9 +121,9 @@ test("shares lesson contract fails closed on identity, provenance, taxonomy, uni
   }
 });
 
-test("Lesson 12 follows EPS and now continues to P/E without changing progress version", () => {
+test("Market Cap is lesson 13 in V3, follows EPS and continues to P/E", () => {
   const lesson = getLesson("market-cap");
-  assert.equal(lesson.number, 12);
+  assert.equal(lesson.number, 13);
   assert.equal(lesson.href, "/learn/company-analysis/market-cap");
   assert.equal(lessonCatalog.length, 15);
   assert.equal(getAdjacentLessons("eps-and-share-count").next?.id, "market-cap");
@@ -131,7 +131,7 @@ test("Lesson 12 follows EPS and now continues to P/E without changing progress v
   assert.equal(getAdjacentLessons("market-cap").next?.id, "pe-ratio");
 
   let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 11)) {
+  for (const existing of lessonCatalog.slice(0, 12)) {
     progress = markConceptsExplored(progress, [existing.id]);
   }
   assert.equal(progress.version, 1);
