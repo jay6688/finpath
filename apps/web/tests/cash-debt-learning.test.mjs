@@ -15,12 +15,17 @@ test("Lesson 09 uses a reviewed common-scale balance comparison", async () => {
     readSource("components/lesson-sequence-navigation.tsx"),
   ]);
 
-  assert.match(page, /conceptId="cash-and-debt"/);
-  assert.match(page, /capabilities\.cashDebt/);
+  const [loaderV3, lessonV3] = await Promise.all([
+    readSource("lib/v3-data-b.ts"),
+    readSource("components/v3/lesson-position.tsx"),
+  ]);
+  assert.match(page, /<V3CashDebtLesson/);
+  assert.match(page, /"cashDebt"/);
+  assert.match(loaderV3, /company\.capabilities\[capability\]/);
   assert.match(page, /searchParams/);
-  assert.match(page, /CompanyExampleSelector/);
-  assert.match(page, /buildCashDebtPresentation/);
-  assert.match(page, /presentation=\{presentation\}/);
+  assert.match(lessonV3, /<CompanySwitcher/);
+  assert.match(loaderV3, /buildCashDebtPresentation/);
+  assert.match(lessonV3, /<CashDebtLearning[^>]*presentation=\{current\.cashDebt\}/);
   assert.match(component, /How can a company have cash and debt at the same time/);
   assert.match(component, /Cash and cash equivalents/);
   assert.match(component, /Borrowings are not Total Liabilities/);

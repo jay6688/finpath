@@ -61,7 +61,12 @@ function findConnection(
   return connection;
 }
 
-export function ThreeStatementsLearning({ data }: Props) {
+export function ThreeStatementsLearning({ data, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { company, filing, values, connections, evidence, dataStatuses } = data;
   const [selectedId, setSelectedId] = useState<StatementConnection["id"]>(
@@ -109,7 +114,9 @@ export function ThreeStatementsLearning({ data }: Props) {
   }
 
   return (
-    <section className="three-statements-lesson" aria-labelledby="three-statements-title">
+    <section className="three-statements-lesson" aria-labelledby={part === undefined ? "three-statements-title" : undefined}>
+      {showDetail ? (
+      <>
       <header className="three-statements-lesson__header">
         <p className="eyebrow">Statement Connection Trace · one reviewed filing</p>
         <h2 id="three-statements-title">Three views of the same company.</h2>
@@ -126,9 +133,13 @@ export function ThreeStatementsLearning({ data }: Props) {
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className="three-statements-stage" data-three-stage="roles">
-        <p className="cash-section__number">01 · Different questions, different time contexts</p>
+        <p className="cash-section__number">{part === undefined ? "01 · " : null}Different questions, different time contexts</p>
         <dl className="statement-role-list">
           <div>
             <dt>Income Statement</dt>
@@ -152,9 +163,13 @@ export function ThreeStatementsLearning({ data }: Props) {
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className="three-statements-stage" data-three-stage="trace">
-        <p className="cash-section__number">02 · Follow the reviewed links</p>
+        <p className="cash-section__number">{part === undefined ? "02 · " : null}Follow the reviewed links</p>
         <div className="statement-connection-trace" aria-label="Statement Connection Trace">
           <article className="statement-trace-node">
             <header>
@@ -162,11 +177,15 @@ export function ThreeStatementsLearning({ data }: Props) {
               <small>Period performance</small>
             </header>
             <div className="statement-trace-equation">
-              <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
-              <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
-              <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
-              <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
-              <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
+              {part === undefined ? (
+                <>
+                <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
+                <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
+                <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
+                <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
+                <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
+                </>
+              ) : null}
               <div className="statement-trace-equation__result"><span>Net Income</span><strong>{formatBillions(values.netIncome)}</strong></div>
             </div>
             <p><b>{connectionLabels[incomeArithmetic.type]}</b> · {incomeArithmetic.label}</p>
@@ -185,9 +204,13 @@ export function ThreeStatementsLearning({ data }: Props) {
               <small>Apple reported · Net Income is not cash</small>
             </div>
             <div className="statement-trace-equation">
-              <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
-              <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
-              <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
+              {part === undefined ? (
+                <>
+                <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
+                <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
+                <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
+                </>
+              ) : null}
               <div className="statement-trace-equation__result"><span>Reported change in cash</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
             </div>
             <p><b>{connectionLabels[cashArithmetic.type]}</b> · {cashArithmetic.label}</p>
@@ -200,13 +223,19 @@ export function ThreeStatementsLearning({ data }: Props) {
               <span>Balance Sheet</span>
               <small>Position as of {filing.asOfDate}</small>
             </header>
-            <div className="statement-balance-bridge">
-              <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-              <b>+</b>
-              <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
-              <b>=</b>
-              <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-            </div>
+            {part === undefined ? (
+              <div className="statement-balance-bridge">
+                <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+                <b>+</b>
+                <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
+                <b>=</b>
+                <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+              </div>
+            ) : (
+              <div className="statement-trace-equation">
+                <div className="statement-trace-equation__result"><span>Ending cash, cash equivalents &amp; restricted cash</span><strong>{formatBillions(values.endingCash)}</strong></div>
+              </div>
+            )}
             <p>
               The ending value and Balance Sheet Cash and cash equivalents match exactly in this reviewed Apple filing.
             </p>
@@ -226,9 +255,40 @@ export function ThreeStatementsLearning({ data }: Props) {
           )}
         </aside>
       </section>
+      </>
+      ) : null}
 
+      {part === "detail" ? (
+      <section className="three-statements-stage" data-three-stage="lines">
+        <p className="cash-section__number">The lines behind the trace</p>
+        <div className="statement-trace-equation">
+          <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
+          <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
+          <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
+          <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
+          <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
+          <div className="statement-trace-equation__result"><span>Net Income</span><strong>{formatBillions(values.netIncome)}</strong></div>
+        </div>
+        <div className="statement-trace-equation">
+          <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
+          <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
+          <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
+          <div className="statement-trace-equation__result"><span>Reported change in cash</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
+        </div>
+        <div className="statement-balance-bridge">
+          <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+          <b>+</b>
+          <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
+          <b>=</b>
+          <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+        </div>
+      </section>
+      ) : null}
+
+      {showDetail ? (
+      <>
       <section className="three-statements-stage" data-three-stage="evidence">
-        <p className="cash-section__number">03 · Inspect the reported facts</p>
+        <p className="cash-section__number">{part === undefined ? "03 · " : null}Inspect the reported facts</p>
         <p>
           The trace reuses reported filing facts. Its grouping and connection labels are
           FinPath presentation; they are not new Apple-reported metrics.
@@ -245,9 +305,13 @@ export function ThreeStatementsLearning({ data }: Props) {
           <EvidenceItem evidence={evidence.balanceCash} id="three-statements-balance-cash-evidence" label="Balance Sheet · Cash and cash equivalents" />
         </div>
       </section>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className="three-statements-stage" data-three-stage="completion">
-        <p className="cash-section__number">04 · Check the time context</p>
+        <p className="cash-section__number">{part === undefined ? "04 · " : null}Check the time context</p>
         <form onSubmit={submitCheck}>
           <fieldset>
             <legend>Where would you look for Apple&apos;s financial position at the reporting date?</legend>
@@ -281,19 +345,35 @@ export function ThreeStatementsLearning({ data }: Props) {
             <small>Submitting records participation; correctness does not control completion.</small>
           </div>
         ) : null}
+        {part === undefined ? (
+          <p className="three-statements-boundary">
+            This trace does not claim Net Income is cash, every Income Statement line maps
+            directly to the Balance Sheet, or these figures make {company.name} a good or
+            bad investment.
+          </p>
+        ) : null}
+      </section>
+      </>
+      ) : null}
+
+      {part === "detail" ? (
         <p className="three-statements-boundary">
           This trace does not claim Net Income is cash, every Income Statement line maps
           directly to the Balance Sheet, or these figures make {company.name} a good or
           bad investment.
         </p>
-      </section>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className="profit-retrieved-note">
         Latest statement retrieval {latestRetrievedAt > 0 ? new Date(latestRetrievedAt).toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur" }) : "unavailable"}
         {dataStatuses.some((status) => status.state === "stale")
           ? " · At least one statement uses the last known cached public filing data because SEC was unavailable."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

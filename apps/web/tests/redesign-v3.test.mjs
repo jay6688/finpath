@@ -137,9 +137,16 @@ const v3Lessons = [
   ["revenue-growth", "lesson-revenue", "RevenueHistory"],
   ["profit", "lesson-income", "ProfitLearningJourney"],
   ["net-profit-margin", "lesson-income", "ProfitMarginLearning"],
+  ["operating-cash-flow", "lesson-cash", "OperatingCashFlowLearning"],
+  ["investing-financing-cash-flow", "lesson-cash", "InvestingFinancingCashFlowLearning"],
+  ["free-cash-flow", "lesson-cash", "FreeCashFlowLearning"],
+  ["balance-sheet", "lesson-position", "BalanceSheetLearning"],
+  ["cash-and-debt", "lesson-position", "CashDebtLearning"],
+  ["three-statements-connect", "lesson-position", "ThreeStatementsLearning"],
 ];
+const v3Files = ["lesson-business-model", "lesson-revenue", "lesson-income", "lesson-cash", "lesson-position"];
 
-test("stage A lessons use the V3 skeleton and keep their V2 teaching body in Work it through", async () => {
+test("V3 lessons use the V3 skeleton and keep their V2 teaching body in Work it through", async () => {
   const ui = await readSource("components/v3/ui.tsx");
   assert.equal((ui.match(/<h1/g) ?? []).length, 1);
 
@@ -148,6 +155,7 @@ test("stage A lessons use the V3 skeleton and keep their V2 teaching body in Wor
     assert.doesNotMatch(component, /<h1/);
     assert.match(component, new RegExp(`<WorkItThrough[^]*<${body}`));
     assert.match(component, new RegExp(`<LessonPager conceptId="${conceptId}"`));
+    assert.match(component, new RegExp(`<LessonTop lesson=`));
     assert.match(component, /<SayLine/);
     assert.match(component, /<Notes/);
     assert.match(component, /<Receipt/);
@@ -158,7 +166,7 @@ test("Work it through sits after the big number and before the checkup line; rec
   const ui = await readSource("components/v3/ui.tsx");
   assert.match(ui, /<details className=\{styles\.receipt\}>/);
   assert.doesNotMatch(ui, /<details className=\{styles\.receipt\} open/);
-  for (const file of ["lesson-business-model", "lesson-revenue", "lesson-income"]) {
+  for (const file of v3Files) {
     const component = await readSource(`components/v3/${file}.tsx`);
     for (const lessonSource of component.split(/export function /).slice(1)) {
       if (!lessonSource.includes("<WorkItThrough")) continue;
@@ -172,7 +180,7 @@ test("the pager keeps per-lesson completion: only Revenue completes on Next", as
   const [pager, revenue, others] = await Promise.all([
     readSource("components/v3/pager.tsx"),
     readSource("components/v3/lesson-revenue.tsx"),
-    Promise.all(["lesson-business-model", "lesson-income"].map((file) => readSource(`components/v3/${file}.tsx`))),
+    Promise.all(v3Files.filter((file) => file !== "lesson-revenue").map((file) => readSource(`components/v3/${file}.tsx`))),
   ]);
   assert.match(pager, /if \(completeCurrentOnNext\) markExplored\(\[conceptId\]\)/);
   assert.match(pager, /getAdjacentLessons\(conceptId\)/);
@@ -181,7 +189,7 @@ test("the pager keeps per-lesson completion: only Revenue completes on Next", as
   for (const source of others) assert.doesNotMatch(source, /completeCurrentOnNext/);
 });
 
-test("lessons 6 to 15 keep the shared lesson chrome until their stages", async () => {
+test("lessons 12 to 15 keep the shared lesson chrome until their stage", async () => {
   const [shell, sequence] = await Promise.all([
     readSource("components/lesson-shell.tsx"),
     readSource("components/lesson-sequence-navigation.tsx"),
@@ -190,7 +198,7 @@ test("lessons 6 to 15 keep the shared lesson chrome until their stages", async (
   assert.match(shell, /getLessonChapter\(conceptId\)/);
   assert.match(sequence, /getAdjacentLessons\(currentConceptId\)/);
   assert.match(sequence, /markExplored\(\[currentConceptId\]\)/);
-  for (const slug of ["operating-cash-flow", "balance-sheet", "market-cap", "capstone"]) {
+  for (const slug of ["eps-and-share-count", "market-cap", "pe-ratio", "capstone"]) {
     assert.match(await readSource(`app/learn/company-analysis/${slug}/page.tsx`), /<LessonShell/);
   }
 });
@@ -209,7 +217,7 @@ test("every number states its source class with words, not colour alone, and cal
 });
 
 test("V3 lesson copy keeps engineering words out of headings and keeps notes to three", async () => {
-  for (const file of ["lesson-business-model", "lesson-revenue", "lesson-income"]) {
+  for (const file of v3Files) {
     const component = await readSource(`components/v3/${file}.tsx`);
     for (const match of component.matchAll(/title="([^"]+)"/g)) {
       assert.doesNotMatch(match[1], /hypothetical|reviewed|derived|educational/i, `${file}: ${match[1]}`);
@@ -236,6 +244,12 @@ test("Work it through holds only practice; material that repeats the skeleton si
     ["lesson-revenue", "RevenueHistory"],
     ["lesson-income", "ProfitLearningJourney"],
     ["lesson-income", "ProfitMarginLearning"],
+    ["lesson-cash", "OperatingCashFlowLearning"],
+    ["lesson-cash", "InvestingFinancingCashFlowLearning"],
+    ["lesson-cash", "FreeCashFlowLearning"],
+    ["lesson-position", "BalanceSheetLearning"],
+    ["lesson-position", "CashDebtLearning"],
+    ["lesson-position", "ThreeStatementsLearning"],
   ];
   for (const [file, body] of pairs) {
     const component = await readSource(`components/v3/${file}.tsx`);
@@ -248,6 +262,12 @@ test("Work it through holds only practice; material that repeats the skeleton si
     ["revenue-growth-explorer", "revenue-growth"],
     ["profit-learning-journey", "profit"],
     ["profit-margin-learning", "net-profit-margin"],
+    ["operating-cash-flow-learning", "operating-cash-flow"],
+    ["investing-financing-cash-flow-learning", "investing-financing-cash-flow"],
+    ["free-cash-flow-learning", "free-cash-flow"],
+    ["balance-sheet-learning", "balance-sheet"],
+    ["cash-debt-learning", "cash-and-debt"],
+    ["three-statements-learning", "three-statements-connect"],
   ]) {
     const source = await readSource(`components/${file}.tsx`);
     assert.match(source, new RegExp(`markExplored\\(\\["${id}"\\]\\)`));
@@ -276,12 +296,61 @@ test("each part has one checkup line: earlier lessons draft it, the last lesson 
     ["lesson-revenue", "revenue-growth"],
     ["lesson-income", "profit"],
     ["lesson-income", "net-profit-margin"],
+    ["lesson-cash", "operating-cash-flow"],
+    ["lesson-cash", "investing-financing-cash-flow"],
+    ["lesson-cash", "free-cash-flow"],
+    ["lesson-position", "balance-sheet"],
+    ["lesson-position", "cash-and-debt"],
+    ["lesson-position", "three-statements-connect"],
   ];
   for (const [file, id] of expected) {
     assert.match(await readSource(`components/v3/${file}.tsx`), new RegExp(`<SayLine\\s+conceptId="${id}"`));
   }
   assert.deepEqual(lessonsInPart(1).map((lesson) => lesson.id).at(-1), "revenue-growth");
   assert.deepEqual(lessonsInPart(2).map((lesson) => lesson.id).at(-1), "net-profit-margin");
+  assert.deepEqual(lessonsInPart(3).map((lesson) => lesson.id).at(-1), "free-cash-flow");
+  assert.deepEqual(lessonsInPart(4).map((lesson) => lesson.id).at(-1), "three-statements-connect");
+});
+
+test("phase B practice drops what the skeleton already shows; the detail keeps it", async () => {
+  const read = (file) => readSource(`components/${file}.tsx`);
+  // Boundary caveats are reading, not practice.
+  for (const file of [
+    "operating-cash-flow-learning",
+    "investing-financing-cash-flow-learning",
+    "free-cash-flow-learning",
+    "balance-sheet-learning",
+    "cash-debt-learning",
+  ]) {
+    assert.match(await read(file), /\{showDetail \? \(\s*<>\s*<aside className=\{styles\.boundaries\}/, file);
+  }
+  // Lesson 7: totals and balance bridge repeat the Compare section and receipt.
+  const [trace, activity] = await Promise.all([read("cash-activity-trace"), read("investing-financing-cash-flow-learning")]);
+  assert.match(trace, /view\?: "full" \| "lines" \| "totals"/);
+  assert.match(activity, /view=\{part === undefined \? "full" : "lines"\}/);
+  assert.match(activity, /part === "detail" \? \(\s*<CashActivityTrace\s+view="totals"/);
+  // Lessons 9-11: panels that repeat a note or the hero sit in detail.
+  assert.match(await read("balance-sheet-learning"), /\{showDetail \? \(\s*<>\s*<section className=\{styles\.timeFrame\}/);
+  assert.match(await read("cash-debt-learning"), /\{showDetail \? \(\s*<>\s*<figure className=\{styles\.comparison\}/);
+  const three = await read("three-statements-learning");
+  assert.match(three, /\{showDetail \? \(\s*<>\s*<section className="three-statements-stage" data-three-stage="roles">/);
+  assert.match(three, /data-three-stage="lines"/);
+  assert.equal((three.match(/markExplored\(\["three-statements-connect"\]\)/g) ?? []).length, 1);
+});
+
+test("lessons 9 and 10 check their own capability and switch company by URL", async () => {
+  const [loader, balancePage, cashDebtPage, position] = await Promise.all([
+    readSource("lib/v3-data-b.ts"),
+    readSource("app/learn/company-analysis/balance-sheet/page.tsx"),
+    readSource("app/learn/company-analysis/cash-and-debt/page.tsx"),
+    readSource("components/v3/lesson-position.tsx"),
+  ]);
+  assert.match(loader, /company\.capabilities\.balanceSheet && company\.capabilities\[capability\]/);
+  assert.match(balancePage, /loadPositionLesson\(\(await searchParams\)\.company, "balanceSheet"\)/);
+  assert.match(cashDebtPage, /loadPositionLesson\(\(await searchParams\)\.company, "cashDebt"\)/);
+  assert.equal((position.match(/<CompanySwitcher/g) ?? []).length, 2);
+  assert.match(position, /reviewed for Apple FY2025 only/);
+  assert.doesNotMatch(`${loader}${position}`, /112010000000|111482000000|35934000000|359241000000/);
 });
 
 test("every CSS variable the app uses is defined somewhere (no silent dark-on-dark fallbacks)", async () => {

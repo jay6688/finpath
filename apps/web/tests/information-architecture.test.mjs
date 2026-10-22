@@ -25,13 +25,19 @@ const canonicalLessons = [
   ["capstone", "Company Analysis Capstone"],
 ];
 
-// Lessons rebuilt in the V3 frame so far (stage A); the rest keep LessonShell.
+// Lessons rebuilt in the V3 frame so far (stages A and B); the rest keep LessonShell.
 const v3Lessons = new Map([
   ["business-model", "V3BusinessModelLesson"],
   ["revenue", "V3RevenueLesson"],
   ["revenue-growth", "V3GrowthLesson"],
   ["profit", "V3ProfitLesson"],
   ["net-profit-margin", "V3MarginLesson"],
+  ["operating-cash-flow", "V3OperatingCashLesson"],
+  ["investing-financing-cash-flow", "V3ActivityLesson"],
+  ["free-cash-flow", "V3FreeCashLesson"],
+  ["balance-sheet", "V3BalanceSheetLesson"],
+  ["cash-and-debt", "V3CashDebtLesson"],
+  ["three-statements-connect", "V3ThreeStatementsLesson"],
 ]);
 
 test("all fifteen concepts have canonical Learn pages with learning identity", async () => {

@@ -33,7 +33,12 @@ function positionStyle(magnitudePercent: number): CSSProperties {
   return { "--position-magnitude": magnitudePercent } as CSSProperties;
 }
 
-export function CashDebtLearning({ balanceSheet, presentation }: Props) {
+export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { company, statement, dataStatus } = balanceSheet;
   const evidence = buildBalanceSheetEvidence(balanceSheet);
@@ -63,10 +68,12 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
 
   return (
     <section
-      aria-labelledby="cash-debt-title"
+      aria-labelledby={part === undefined ? "cash-debt-title" : undefined}
       className={styles.lesson}
       id="cash-and-debt-lesson"
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Cash &amp; Debt · balance comparison</p>
         <h2 id="cash-debt-title">
@@ -84,7 +91,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <figure className={styles.comparison} aria-labelledby="cash-debt-comparison-heading">
         <figcaption>
           <p className="eyebrow">Cash, securities and borrowings · one shared absolute scale</p>
@@ -220,7 +231,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </p>
         ) : null}
       </figure>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.derivation} aria-labelledby="borrowings-heading">
         <header>
           <p className="eyebrow">Company-reported borrowing components</p>
@@ -384,13 +399,22 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </section>
         </div>
       </details>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="cash-debt-boundaries">
         <p className="eyebrow" id="cash-debt-boundaries">Amount is not judgement</p>
         <p><strong>Debt is not automatically distress.</strong> Terms, timing, purpose, and repayment capacity matter.</p>
         <p><strong>Cash does not automatically imply strength.</strong> The amount alone does not explain obligations, liquidity needs, or strategy.</p>
         <p><strong>No financial-strength score.</strong> This comparison does not provide an investment verdict or rank the company.</p>
       </aside>
+      </>
+      ) : null}
+
+      {showPractice ? (
+      <>
 
       <section className={styles.application} aria-labelledby="cash-debt-check">
         <p className="eyebrow">One coexistence check</p>
@@ -432,7 +456,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -442,6 +470,8 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

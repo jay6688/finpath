@@ -52,7 +52,12 @@ function shareStyle(sharePercent: number): CSSProperties {
   return { "--balance-share": sharePercent } as CSSProperties;
 }
 
-export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
+export function BalanceSheetLearning({ balanceSheet, presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { company, statement, dataStatus } = balanceSheet;
   const evidence = buildBalanceSheetEvidence(balanceSheet);
@@ -113,10 +118,12 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
 
   return (
     <section
-      aria-labelledby="balance-title"
+      aria-labelledby={part === undefined ? "balance-title" : undefined}
       className={styles.lesson}
       id="balance-sheet-lesson"
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Balance Sheet · financial position frame</p>
         <h2 id="balance-title">
@@ -134,7 +141,11 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.timeFrame} aria-labelledby="statement-time-heading">
         <p className="eyebrow" id="statement-time-heading">Statement timing changes the question</p>
         <div>
@@ -152,7 +163,11 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           </article>
         </div>
       </section>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <figure className={styles.frame} aria-labelledby="balance-frame-heading">
         <figcaption>
           <p className="eyebrow">Balance equation · Assets are the 100% reference</p>
@@ -196,7 +211,11 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           </div>
         </div>
       </figure>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.inspection} aria-labelledby="balance-inspection-heading">
         <header>
           <p className="eyebrow">Inspect an equation anchor</p>
@@ -255,13 +274,22 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           Liabilities or permanent shareholders&apos; equity.
         </p>
       ) : null}
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="balance-boundaries">
         <p className="eyebrow" id="balance-boundaries">Accounting meaning, not a verdict</p>
         <p><strong>Assets are not cash.</strong> They include multiple recognized resource categories.</p>
         <p><strong>Liabilities are not automatically bad.</strong> The amount alone does not explain terms, timing, purpose, or risk.</p>
         <p><strong>Equity is not cash or market capitalization.</strong> It is the residual accounting interest shown here.</p>
       </aside>
+      </>
+      ) : null}
+
+      {showPractice ? (
+      <>
 
       <section className={styles.application} aria-labelledby="balance-check">
         <p className="eyebrow">One statement-role check</p>
@@ -303,7 +331,11 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -313,6 +345,8 @@ export function BalanceSheetLearning({ balanceSheet, presentation }: Props) {
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

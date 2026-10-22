@@ -226,9 +226,14 @@ test("Lesson 10 is an Apple-only statement connection trace with truthful bounda
     readSource("lib/three-statements-data.ts"),
   ]);
 
-  assert.match(page, /conceptId="three-statements-connect"/);
-  assert.match(page, /currently reviewed for Apple FY2025 only/i);
-  assert.doesNotMatch(page, /CompanyExampleSelector/);
+  const [loaderV3, lessonV3] = await Promise.all([
+    readSource("lib/v3-data-b.ts"),
+    readSource("components/v3/lesson-position.tsx"),
+  ]);
+  assert.match(page, /<V3ThreeStatementsLesson/);
+  assert.match(lessonV3, /reviewed for Apple FY2025 only/i);
+  assert.match(loaderV3, /company\.ticker === "AAPL" && company\.capabilities\.threeStatements/);
+  assert.doesNotMatch(page, /CompanyExampleSelector|searchParams/);
   assert.match(component, /Statement Connection Trace/i);
   assert.match(component, /performance and activity over a period/i);
   assert.match(component, /cash movement over a period/i);

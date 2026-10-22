@@ -13,6 +13,12 @@ type Props = {
   onSelect: (lineId: CashFlowStatementLineId) => void;
   presentation: CashActivityPresentation;
   selectedLineId: CashFlowStatementLineId | null;
+  /**
+   * "full" (V2) shows everything. V3 shows the activity totals and balance
+   * bridge in its own skeleton, so it places "lines" in practice and keeps
+   * "totals" under More detail.
+   */
+  view?: "full" | "lines" | "totals";
 };
 
 type LineCopy = { reportedLabel: string; helper: string };
@@ -65,7 +71,11 @@ export function CashActivityTrace({
   onSelect,
   presentation,
   selectedLineId,
+  view = "full",
 }: Props) {
+  const showTotals = view !== "lines";
+  const showLines = view !== "totals";
+  const headingId = view === "totals" ? "cash-activity-totals-heading" : "cash-activity-heading";
   const selectableLines = presentation.activities.flatMap((activity) =>
     activity.lines.map((line) => ({ ...line, activityId: activity.id })),
   );
@@ -84,16 +94,18 @@ export function CashActivityTrace({
     .join("; ");
 
   return (
-    <section className={styles.trace} aria-labelledby="cash-activity-heading">
+    <section className={styles.trace} aria-labelledby={headingId}>
       <header className={styles.traceHeader}>
         <p className="eyebrow">Cash Activity Trace · one shared scale</p>
-        <h3 id="cash-activity-heading">Classify the activity before judging the sign.</h3>
+        <h3 id={headingId}>Classify the activity before judging the sign.</h3>
         <p>
           All three reported section totals share one zero-centered scale. Bar length
           encodes magnitude; left or right encodes cash direction.
         </p>
       </header>
 
+      {showTotals ? (
+      <>
       <div
         aria-label={`${activityEquivalent}. Reported net change in cash ${formatSignedBillions(presentation.change.amount)}. Beginning balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.beginning)}, plus change ${formatSignedBillions(presentation.balance.change)}, equals ending balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.ending)}.`}
         className={styles.activityFigure}
@@ -166,7 +178,10 @@ export function CashActivityTrace({
           <strong>{formatBillions(presentation.balance.ending)}</strong>
         </div>
       </div>
+      </>
+      ) : null}
 
+      {showLines ? (
       <div className={styles.lineStudy}>
         <section aria-labelledby="cash-examples-heading" className={styles.examples}>
           <p className="eyebrow" id="cash-examples-heading">Inspect a reported line</p>
@@ -205,13 +220,16 @@ export function CashActivityTrace({
               <p className="eyebrow">Classification → direction → magnitude</p>
               <h4>Choose a line to trace it.</h4>
               <p>
-                The three totals and balance reconciliation are already complete.
+                {view === "full"
+                  ? "The three totals and balance reconciliation are already complete. "
+                  : null}
                 Inspecting a line adds context; it does not unlock the lesson.
               </p>
             </>
           )}
         </aside>
       </div>
+      ) : null}
     </section>
   );
 }

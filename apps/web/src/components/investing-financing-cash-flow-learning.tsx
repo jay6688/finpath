@@ -43,10 +43,13 @@ function formatSignedBillions(value: number): string {
   return `${sign}${exactBillions.format(Math.abs(value) / 1_000_000_000)}B`;
 }
 
-export function InvestingFinancingCashFlowLearning({
-  cashFlowStatement,
-  presentation,
-}: Props) {
+export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
+  presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
   const [selectedLineId, setSelectedLineId] =
@@ -92,10 +95,12 @@ export function InvestingFinancingCashFlowLearning({
 
   return (
     <section
-      aria-labelledby="cash-activity-lesson-title"
+      aria-labelledby={part === undefined ? "cash-activity-lesson-title" : undefined}
       className={styles.lesson}
-      id="investing-financing-cash-flow-lesson"
+      id={part === "detail" ? undefined : "investing-financing-cash-flow-lesson"}
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Cash Flow Statement · three activity sections</p>
         <h2 id="cash-activity-lesson-title">{lessonContent.title}</h2>
@@ -108,13 +113,22 @@ export function InvestingFinancingCashFlowLearning({
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <CashActivityTrace
+        view={part === undefined ? "full" : "lines"}
         onSelect={setSelectedLineId}
         presentation={presentation}
         selectedLineId={selectedLineId}
       />
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="cash-activity-boundaries">
         <p className="eyebrow" id="cash-activity-boundaries">Read the signs carefully</p>
         <p><strong>Direction is not quality.</strong> {lessonContent.signBoundary}</p>
@@ -122,7 +136,19 @@ export function InvestingFinancingCashFlowLearning({
         <p>{lessonContent.remainingBoundary}</p>
         <p><strong>Reported change boundary.</strong> {lessonContent.fxBoundary}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
+      {part === "detail" ? (
+      <CashActivityTrace
+        view="totals"
+        onSelect={setSelectedLineId}
+        presentation={presentation}
+        selectedLineId={selectedLineId}
+      />
+      ) : null}
       <details className={styles.fullLines}>
         <summary>See all Investing and Financing lines</summary>
         <div>
@@ -162,7 +188,11 @@ export function InvestingFinancingCashFlowLearning({
           </a>
         </div>
       </details>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className={styles.application} aria-labelledby="cash-activity-check">
         <p className="eyebrow">One final classification</p>
         <form onSubmit={reviewFinalQuestion}>
@@ -197,11 +227,15 @@ export function InvestingFinancingCashFlowLearning({
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
-      {reviewedFinalChoice ? (
+      {(part === "detail" || (part === undefined && reviewedFinalChoice)) ? (
         <EvidenceInspector evidence={netChangeEvidence} id="cash-change-evidence" />
       ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.limitation} aria-labelledby="cash-activity-limit">
         <p className="eyebrow" id="cash-activity-limit">What this trace cannot tell you</p>
         <p>
@@ -210,7 +244,11 @@ export function InvestingFinancingCashFlowLearning({
           valuation, or the reasons behind each cash movement.
         </p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -220,6 +258,8 @@ export function InvestingFinancingCashFlowLearning({
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

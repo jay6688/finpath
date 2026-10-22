@@ -500,11 +500,17 @@ test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", a
     readFile(new URL("../src/components/financial-position-snapshot.tsx", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /conceptId="balance-sheet"/);
+  // V3 page: the loader validates and builds; the V3 lesson places the V2 body.
+  const [loaderV3, lessonV3] = await Promise.all([
+    readFile(new URL("../src/lib/v3-data-b.ts", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/v3/lesson-position.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.match(page, /<V3BalanceSheetLesson/);
   assert.match(page, /searchParams/);
-  assert.match(page, /CompanyExampleSelector/);
-  assert.match(page, /buildBalanceSheetPresentation/);
-  assert.match(page, /presentation=\{presentation\}/);
+  assert.match(lessonV3, /<CompanySwitcher/);
+  assert.match(loaderV3, /validateBalanceSheetForLesson/);
+  assert.match(loaderV3, /buildBalanceSheetPresentation/);
+  assert.match(lessonV3, /<BalanceSheetLearning[^>]*presentation=\{current\.position\}/);
   assert.match(component, /financial position at one\s+reporting\s+date/i);
   assert.match(component, /resources recognized on the Balance Sheet/i);
   assert.match(component, /obligations recognized on the Balance Sheet/i);

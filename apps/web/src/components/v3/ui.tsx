@@ -194,7 +194,7 @@ export function Notes({ notes, more }: { notes: string[]; more?: ReactNode }) {
       {more ? (
         <details className={styles.more}>
           <summary>More detail</summary>
-          <div className={styles.moreBody}>{more}</div>
+          <div className={`${styles.moreBody} ${styles.workBridge}`}>{more}</div>
         </details>
       ) : null}
     </div>
