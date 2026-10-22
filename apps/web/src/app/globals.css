@@ -15,6 +15,13 @@
   --shadow: 0 0.85rem 2.2rem rgb(39 69 60 / 10%);
   --radius-sm: 0.55rem;
   --radius-md: 1rem;
+  /* Tokens that older components referenced but were never defined. */
+  --background: #fffdf7;
+  --accent: var(--trust);
+  --accent-strong: var(--trust-dark);
+  --surface-strong: var(--soft-jade);
+  --soft-green: var(--soft-jade);
+  --trace-dark: #8a531f;
 }
 
 * {
@@ -185,7 +192,8 @@ h1,
 h2,
 h3 {
   margin-top: 0;
-  color: var(--ink);
+  /* Inherit so headings stay readable on dark panels; body sets var(--ink). */
+  color: inherit;
   line-height: 1.15;
 }
 

@@ -11,6 +11,8 @@
   --navy: #101a3d;
   --orange: #ff5a1f;
   --orange-soft: #ffd9c7;
+  /* Orange dark enough for text and small marks on light backgrounds (≥ 4.5:1). */
+  --orange-text: #b23c0d;
   --sky: #c4dcff;
   --sky-deep: #2b5fc7;
   --grey: #8b8f9c;
@@ -1506,6 +1508,11 @@
   --divider-strong: #b9ae9b;
   --soft-jade: #e3e6ef;
   --line: #d9d1c4;
+  --background: #fffaf3;
+  --accent: #101a3d;
+  --accent-strong: #0b1230;
+  --surface-strong: #e3e6ef;
+  --fp-v2-line-strong: #b9ae9b;
 
   min-width: 0;
   font-family: var(--c-body), "Segoe UI", sans-serif;
@@ -1593,4 +1600,90 @@
 .tone_navy .barTrack {
   background: transparent;
   border-color: rgb(255 250 243 / 55%);
+}
+
+.sayCard[data-stage="draft"] {
+  background: var(--bone);
+  box-shadow: 6px 6px 0 var(--rule);
+  border-color: var(--ink-soft);
+}
+
+.sayCard[data-stage="draft"] .sayTag {
+  background: var(--ink-soft);
+}
+
+.sayNext {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Narrow screens: each money path reads as one line, labels kept for screen readers. */
+@media (max-width: 640px) {
+  .path {
+    position: relative;
+    display: block;
+    padding: 0.65rem 0.85rem;
+  }
+
+  .pathCell {
+    display: inline;
+  }
+
+  .pathCell small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .pathCell strong {
+    font-size: 0.95rem;
+  }
+
+  .path .arrow {
+    display: inline;
+    margin: 0 0.3rem;
+    font-size: 1rem;
+    transform: none;
+  }
+
+  .threeWays .way {
+    padding: 0.85rem;
+  }
+}
+
+/* Contrast fixes */
+.homeLine em {
+  color: var(--orange-text);
+}
+
+.keyYours {
+  color: var(--orange-text);
+}
+
+.keyUnknown {
+  color: #5f6473;
+}
+
+.tone_navy .numUnknown .numSource {
+  color: rgb(255 250 243 / 85%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 250 243 / 60%);
+}
+
+.tone_navy .numUnknown .numValue {
+  color: rgb(255 250 243 / 78%);
+}
+
+.tone_navy .dataTable td.calcCell,
+.tone_navy .dataTable td.n.calcCell {
+  color: var(--ink);
+}
+
+/* Highlighted inline numbers sit on a light fill, so their text is always ink. */
+.inlineCalculated,
+.inlineYours {
+  color: var(--ink);
 }

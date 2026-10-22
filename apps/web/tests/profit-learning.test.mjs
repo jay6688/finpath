@@ -319,9 +319,13 @@ test("the concept check is low-pressure and the component exposes feedback and p
   assert.match(component, /href=\{statement\.sourceUrl\}/);
   assert.match(component, /Open official SEC filing index/);
 
-  const evidenceIndex = component.indexOf("<EvidenceInspector");
+  // Full lesson order: evidence, then the concept check, then the exact record.
+  // The evidence and record are named blocks so V3 can also place them in More detail.
+  const evidenceIndex = component.indexOf("{part === undefined ? evidenceBlock : null}");
   const conceptCheckIndex = component.indexOf("className={styles.understanding}");
-  const exactRecordIndex = component.indexOf("className={styles.exactRecord}");
+  const exactRecordIndex = component.indexOf("{part === undefined ? exactRecord : null}");
+  assert.match(component, /const evidenceBlock = \(\s*<EvidenceInspector/);
+  assert.match(component, /const exactRecord = \(\s*<details className=\{styles\.exactRecord\}>/);
 
   assert.ok(evidenceIndex > 0);
   assert.ok(conceptCheckIndex > evidenceIndex);

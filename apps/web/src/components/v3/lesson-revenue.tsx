@@ -2,7 +2,10 @@ import { RevenueHistory } from "@/components/revenue-history";
 import { RevenueLearning } from "@/components/revenue-learning";
 import { formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
 import type { AnnualFinancialFact } from "@/lib/api";
+import { getBusinessModelProfile } from "@/content/business-models";
 import { formatRevenueGrowthRate, type RevenueGrowthRow } from "@/lib/history-insight";
+
+import { howItGetsPaid } from "./business-sentences";
 import { getLesson } from "@/lib/lesson-catalog";
 import type { LatestRevenue, RevenueLessonData } from "@/lib/v3-data";
 
@@ -79,6 +82,16 @@ function RevenueBars({ entries, selectedTicker }: { entries: LatestRevenue[]; se
   );
 }
 
+/** The lesson 1 sentence for the selected company, which line 1 builds on. */
+function businessSentence(selected: RevenueLessonData["selected"]): string {
+  if (!selected) return "";
+  try {
+    return howItGetsPaid(getBusinessModelProfile(selected.ticker));
+  } catch {
+    return "";
+  }
+}
+
 /* ---------------- Lesson 2 ---------------- */
 
 export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
@@ -118,19 +131,18 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
       </Section>
 
       {data.lessonData ? (
-        <WorkItThrough title={`Read ${shortName}’s top line`}>
-          <RevenueLearning {...data.lessonData} />
+        <WorkItThrough title="Revenue is not cash, profit or value">
+          <RevenueLearning {...data.lessonData} part="practice" />
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="A first fact for Part 1." tone="bone">
+      <Section label="What you can say now" title="Your line for Part 1, continued." tone="bone">
         {current ? (
           <SayLine
-            line={1}
+            conceptId="revenue"
             sentence={
               <>
-                {shortName} took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum> in FY
-                {current.latest.fiscalYear}.
+                {businessSentence(selected)} In FY{current.latest.fiscalYear}, it took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum>.
               </>
             }
             lookAt={[
@@ -151,6 +163,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
             "A bigger Revenue number isn’t automatically a better business.",
             "Company years end in different months, so comparisons are close, not exact.",
           ]}
+          more={data.lessonData ? <RevenueLearning {...data.lessonData} part="detail" /> : undefined}
         />
       </Section>
 
@@ -161,11 +174,6 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
 }
 
 /* ---------------- Lesson 3 ---------------- */
-
-function growthSentence(row: AvailableGrowth): string {
-  if (row.direction === "unchanged") return "the same as";
-  return row.direction === "increase" ? "higher than" : "lower than";
-}
 
 export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
   const lesson = getLesson("revenue-growth");
@@ -271,20 +279,28 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
       </Section>
 
       {data.lessonData?.overview ? (
-        <WorkItThrough title="Compare two years yourself">
-          <RevenueHistory overview={data.lessonData.overview} reviewedPresentation={data.lessonData.reviewedRevenue} />
+        <WorkItThrough title="Pick any two years and read the change">
+          <RevenueHistory overview={data.lessonData.overview} reviewedPresentation={data.lessonData.reviewedRevenue} part="practice" />
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 1, continued." tone="bone">
+      <Section label="What you can say now" title="Your line for Part 1, complete." tone="bone">
         {current && latest ? (
           <SayLine
-            line={1}
+            conceptId="revenue-growth"
             sentence={
               <>
-                In FY{latest.fiscalYear}, {shortName}’s Revenue was{" "}
-                {latest.direction === "unchanged" ? null : <InlineNum kind="calculated">{absRate(latest)}</InlineNum>}{" "}
-                {growthSentence(latest)} the year before.
+                {businessSentence(selected)} In FY{latest.fiscalYear}, it took in{" "}
+                <InlineNum kind="reported">{formatBillions(latest.current.value)}</InlineNum>,{" "}
+                {latest.direction === "unchanged" ? (
+                  "the same as the year before"
+                ) : (
+                  <>
+                    <InlineNum kind="calculated">{absRate(latest)}</InlineNum>{" "}
+                    {latest.direction === "increase" ? "more" : "less"} than the year before
+                  </>
+                )}
+                .
               </>
             }
             lookAt={[
@@ -305,6 +321,11 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
             "A small company can grow faster in percent while adding fewer dollars.",
             "Growth in Revenue says nothing yet about profit. That’s Part 2.",
           ]}
+          more={
+            data.lessonData?.overview ? (
+              <RevenueHistory overview={data.lessonData.overview} reviewedPresentation={data.lessonData.reviewedRevenue} part="detail" />
+            ) : undefined
+          }
         />
       </Section>
 

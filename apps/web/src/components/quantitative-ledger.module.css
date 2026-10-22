@@ -429,3 +429,25 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Narrow screens: Before / Adjustment / After side by side instead of stacked. */
+@media (max-width: 47.99rem) {
+  .equation {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--fp-v2-space-2);
+  }
+
+  .equation > i {
+    display: none;
+  }
+
+  .equation strong {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .equation em,
+  .equation small {
+    font-size: 0.66rem;
+  }
+}

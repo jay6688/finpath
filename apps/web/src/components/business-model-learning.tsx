@@ -11,10 +11,19 @@ import {
 
 import styles from "./business-model-learning.module.css";
 
-type Props = { profile: BusinessModelProfile };
+/**
+ * part: undefined renders the full V2 lesson. In the V3 lesson, "practice" is
+ * what the skeleton has not already said (segment vs product, and the mapping
+ * check that completes the lesson); "detail" is the material that repeats the
+ * skeleton and lives in More detail (every path, the selected-path evidence,
+ * and what the trace does not establish). Nothing is removed, only placed.
+ */
+type Props = { profile: BusinessModelProfile; part?: "practice" | "detail" };
 type MappingAnswer = "origin-sequence" | "reporting-sequence";
 
-export function BusinessModelLearning({ profile }: Props) {
+export function BusinessModelLearning({ profile, part }: Props) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const trace = buildRevenueOriginTrace(profile);
   const [selectedPathId, setSelectedPathId] = useState(trace.paths[0].id);
@@ -31,7 +40,8 @@ export function BusinessModelLearning({ profile }: Props) {
   }
 
   return (
-    <article className={styles.lesson} aria-labelledby="business-model-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "business-model-question" : undefined}>
+      {part === undefined ? (
       <header className={styles.hero}>
         <p className="eyebrow">Revenue Origin Trace</p>
         <h2 id="business-model-question">
@@ -45,7 +55,15 @@ export function BusinessModelLearning({ profile }: Props) {
           {profile.company.name} · FY{profile.filing.fiscalYear} · Form {profile.filing.form} · {profile.filing.primarySection}
         </p>
       </header>
+      ) : null}
 
+      {part === "detail" ? (
+        <p className={styles.filingLine}>
+          {profile.summary} · {profile.company.name} · FY{profile.filing.fiscalYear} · Form {profile.filing.form} · {profile.filing.primarySection} · Reviewed SEC narrative, FinPath paraphrase
+        </p>
+      ) : null}
+
+      {showDetail ? (
       <section className={styles.originWorkspace} aria-labelledby="origin-trace-heading">
         <div className={styles.tracePanel}>
           <div className={styles.sectionHeading}>
@@ -102,7 +120,10 @@ export function BusinessModelLearning({ profile }: Props) {
           />
         </aside>
       </section>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className={styles.structure} aria-labelledby="reporting-structure-heading">
         <div>
           <p className={styles.kicker}>Reporting structure is separate</p>
@@ -168,8 +189,10 @@ export function BusinessModelLearning({ profile }: Props) {
           </div>
         ) : null}
       </section>
+      </>
+      ) : null}
 
-      {profile.company.ticker !== "AAPL" ? (
+      {showPractice && profile.company.ticker !== "AAPL" ? (
         <aside className={styles.capstoneTransition} aria-label="Capstone company transition">
           <strong>You reviewed {profile.company.name} here.</strong>
           <p>
@@ -179,10 +202,12 @@ export function BusinessModelLearning({ profile }: Props) {
         </aside>
       ) : null}
 
+      {showDetail ? (
       <section className={styles.boundaries} aria-labelledby="business-boundaries-heading">
         <h3 id="business-boundaries-heading">What this trace does not establish</h3>
         <ul>{profile.boundaries.map((boundary) => <li key={boundary}>{boundary}</li>)}</ul>
       </section>
+      ) : null}
     </article>
   );
 }

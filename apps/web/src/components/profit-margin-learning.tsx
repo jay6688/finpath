@@ -24,6 +24,12 @@ type ProfitMarginLearningProps = {
   incomeStatement: CompanyIncomeStatement;
   derivation: NetProfitMarginDerivation;
   presentation: MarginPresentation;
+  /**
+   * undefined = full V2 lesson. V3 "practice": ruler, relationships, the term
+   * distinctions and the check that completes the lesson. V3 "detail" (More
+   * detail): introduction, derivation trace, evidence and limitation.
+   */
+  part?: "practice" | "detail";
 };
 
 const reviewedLabels = Object.fromEntries(
@@ -39,6 +45,7 @@ export function ProfitMarginLearning({
   incomeStatement,
   derivation,
   presentation,
+  part,
 }: ProfitMarginLearningProps) {
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = incomeStatement;
@@ -46,11 +53,13 @@ export function ProfitMarginLearning({
     useState<MarginSemanticAnchor["id"]>(presentation.defaultAnchorId);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [reviewedChoice, setReviewedChoice] = useState<string | null>(null);
+  // V3 (part set) writes the per-$100 amount with one decimal everywhere.
+  const decimals = part === undefined ? 2 : 1;
   const perHundredDisplay =
-    presentation.normalizedPerHundred.displayAmount.toFixed(2);
+    presentation.normalizedPerHundred.displayAmount.toFixed(decimals);
   const outsideShareDisplay = (
     100 - presentation.normalizedPerHundred.displayAmount
-  ).toFixed(2);
+  ).toFixed(decimals);
   const supportedAnswer =
     reviewedChoice === marginContent.question.supportedChoiceId;
   const reviewedContent = {
@@ -93,12 +102,37 @@ export function ProfitMarginLearning({
     setReviewedChoice(null);
   }
 
+  if (part === "detail") {
+    return (
+      <section className={styles.lesson}>
+        <p>{marginContent.introduction}</p>
+        <RevenueRuler
+          anchorCopy={anchorCopy}
+          context={`Apple Inc. · FY${statement.fiscalYear} · USD`}
+          mode="derivation"
+          normalizedLabel={marginContent.ruler.normalizedLabel}
+          onSelect={setSelectedAnchorId}
+          presentation={presentation}
+          remainingBoundary={marginContent.ruler.remainingBoundary}
+          selectedAnchorId={selectedAnchorId}
+          title={marginContent.ruler.title}
+        />
+        <EvidenceInspector evidence={marginEvidence} id="profit-margin-evidence" />
+        <aside className={styles.limitation} aria-labelledby="margin-limitation-heading">
+          <p className="eyebrow" id="margin-limitation-heading">What this cannot tell you</p>
+          <p>{marginContent.limitation}</p>
+        </aside>
+      </section>
+    );
+  }
+
   return (
     <section
-      aria-labelledby="profit-margin-title"
+      aria-labelledby={part === undefined ? "profit-margin-title" : undefined}
       className={styles.lesson}
       id="profit-margin-lesson"
     >
+      {part === undefined ? (
       <header className={styles.introduction}>
         <p className="eyebrow">Net Profit Margin · whole-to-part ratio</p>
         <h2 id="profit-margin-title">{marginContent.title}</h2>
@@ -111,8 +145,10 @@ export function ProfitMarginLearning({
           </a>
         </p>
       </header>
+      ) : null}
 
       <RevenueRuler
+        mode={part === undefined ? "full" : "practice"}
         anchorCopy={anchorCopy}
         context={`Apple Inc. · FY${statement.fiscalYear} · USD`}
         normalizedLabel={marginContent.ruler.normalizedLabel}
@@ -174,12 +210,16 @@ export function ProfitMarginLearning({
         ) : null}
       </section>
 
+      {part === undefined ? (
+      <>
       <EvidenceInspector evidence={marginEvidence} id="profit-margin-evidence" />
 
       <aside className={styles.limitation} aria-labelledby="margin-limitation-heading">
         <p className="eyebrow" id="margin-limitation-heading">What this cannot tell you</p>
         <p>{marginContent.limitation}</p>
       </aside>
+      </>
+      ) : null}
 
       <p className={styles.retrievedNote}>
         Retrieved{" "}

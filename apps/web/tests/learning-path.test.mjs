@@ -281,7 +281,7 @@ test("Revenue and Revenue Growth keep independent meaningful completion triggers
   const progress = markConceptsExplored(createDefaultLearningProgress(), ["revenue"]);
 
   assert.deepEqual(progress.exploredConceptIds, ["revenue"]);
-  assert.match(explorer, /id="revenue-growth"/);
+  assert.match(explorer, /id=\{part === "detail" \? undefined : "revenue-growth"\}/);
   assert.match(explorer, /markExplored\(\["revenue-growth"\]\)/);
   assert.match(sequence, /completeCurrentOnNext[^]*markExplored\(\[currentConceptId\]\)/);
   assert.doesNotMatch(context, /markExplored|useLearningProgress/);

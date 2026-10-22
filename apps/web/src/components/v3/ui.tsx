@@ -5,9 +5,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
+  getLesson,
   lessonCatalog,
   lessonParts,
   lessonQuestionFor,
+  lessonsInPart,
+  type ConceptId,
   type LessonDefinition,
 } from "@/lib/lesson-catalog";
 
@@ -148,13 +151,28 @@ export function ReceiptRow({ label, children }: { label: ReactNode; children: Re
   );
 }
 
-/** "What you can say now", styled as a line of the five-line checkup. */
-export function SayLine({ line, sentence, lookAt }: { line: number; sentence: ReactNode; lookAt: string[] }) {
+/**
+ * "What you can say now", styled as the lesson's contribution to its part's
+ * single checkup line. Earlier lessons in a part show a draft of that line;
+ * the part's last lesson completes it.
+ */
+export function SayLine({ conceptId, sentence, lookAt }: { conceptId: ConceptId; sentence: ReactNode; lookAt: string[] }) {
+  const lesson = getLesson(conceptId);
+  if (lesson.part === null) throw new Error(`${conceptId} has no checkup line`);
+  const partLessons = lessonsInPart(lesson.part);
+  const step = partLessons.findIndex((item) => item.id === conceptId) + 1;
+  const complete = step === partLessons.length;
+  const finisher = partLessons.at(-1);
   return (
     <div className={styles.say}>
-      <div className={styles.sayCard}>
-        <span className={styles.sayTag}>Checkup line {line}</span>
+      <div className={styles.sayCard} data-stage={complete ? "complete" : "draft"}>
+        <span className={styles.sayTag}>
+          Checkup line {lesson.part} · {complete ? "complete" : `draft ${step} of ${partLessons.length}`}
+        </span>
         <p className={styles.saySentence}>{sentence}</p>
+        {!complete && finisher ? (
+          <p className={styles.sayNext}>Lesson {finisher.number} finishes this line.</p>
+        ) : null}
       </div>
       <div className={styles.lookAt}>
         <p className={styles.lookAtTitle}>When you judge this yourself, look at</p>

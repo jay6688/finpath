@@ -56,7 +56,12 @@ export function RevenueGrowthExplorer({
   reviewedPresentation,
   series,
   taxonomyTag,
-}: Props) {
+  part,
+}: Props & { part?: "practice" | "detail" }) {
+  // part: undefined = full V2 lesson; "practice" = period picker, bridge and
+  // completion; "detail" = definition, formula, evidence and filing identities.
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const rows = buildRevenueGrowthRows(series);
   const availableRows = rows.filter(
@@ -103,7 +108,8 @@ export function RevenueGrowthExplorer({
   }
 
   return (
-    <article className={styles.lesson} id="revenue-growth" aria-labelledby="growth-question">
+    <article className={styles.lesson} id={part === "detail" ? undefined : "revenue-growth"} aria-labelledby={part === undefined ? "growth-question" : undefined}>
+      {part === undefined ? (
       <header className={styles.introduction}>
         <p className="eyebrow">Two-period growth bridge</p>
         <h2 id="growth-question">How much did Revenue change relative to the earlier period?</h2>
@@ -113,7 +119,18 @@ export function RevenueGrowthExplorer({
           different questions.
         </p>
       </header>
+      ) : null}
 
+      {part === "detail" ? (
+        <p>
+          Year-over-year (YoY) Revenue Growth is the percentage change from the
+          previous fiscal year. The dollar change and the percentage answer
+          different questions.
+        </p>
+      ) : null}
+
+      {showPractice ? (
+      <>
       <div className={styles.periodControls} role="group" aria-label="Revenue comparison period">
         {availableRows.map((row) => (
           <button
@@ -180,11 +197,13 @@ export function RevenueGrowthExplorer({
           </p>
         </div>
 
+        {part === undefined ? (
         <div className={styles.formula} aria-label="Revenue Growth formula">
           <span>Current Revenue − Previous Revenue</span>
           <span>÷ Previous Revenue × 100</span>
           <strong>= {formatRevenueGrowthRate(selectedRow.percentageChange)}</strong>
         </div>
+        ) : null}
 
         <p className={styles.misconception}>
           Learners sometimes read “{formatRevenueGrowthRate(selectedRow.percentageChange)} growth”
@@ -193,14 +212,25 @@ export function RevenueGrowthExplorer({
           Revenue changed.
         </p>
       </section>
+      </>
+      ) : null}
 
-      {growthEvidence ? (
+      {part === "detail" ? (
+        <div className={styles.formula} aria-label="Revenue Growth formula">
+          <span>Current Revenue − Previous Revenue</span>
+          <span>÷ Previous Revenue × 100</span>
+          <strong>= {formatRevenueGrowthRate(selectedRow.percentageChange)}</strong>
+        </div>
+      ) : null}
+
+      {showDetail && growthEvidence ? (
         <EvidenceInspector
           evidence={growthEvidence}
           id={`revenue-growth-evidence-${selectedRow.current.fiscalYear}`}
         />
       ) : null}
 
+      {showDetail ? (
       <details className={styles.sourceNote}>
         <summary>Comparison filing identities</summary>
         <div>
@@ -215,7 +245,9 @@ export function RevenueGrowthExplorer({
           </dl>
         </div>
       </details>
+      ) : null}
 
+      {showPractice ? (
       <section className={styles.completion} aria-labelledby="growth-completion-heading">
         <div>
           <p className="eyebrow">Complete the comparison</p>
@@ -233,6 +265,7 @@ export function RevenueGrowthExplorer({
           {finished ? "Comparison explored" : "I understand the two-period bridge"}
         </button>
       </section>
+      ) : null}
     </article>
   );
 }

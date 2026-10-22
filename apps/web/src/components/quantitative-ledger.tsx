@@ -35,6 +35,8 @@ type QuantitativeLedgerProps = {
   scaleNote: string;
   selectedId: ProfitLedgerTransformation["id"];
   title: string;
+  /** V3: the surrounding section already titles the ledger, so omit its own heading. */
+  compactHeading?: boolean;
   transformationCopy: TransformationCopy;
 };
 
@@ -98,6 +100,7 @@ export function QuantitativeLedger({
   scaleNote,
   selectedId,
   title,
+  compactHeading = false,
   transformationCopy,
 }: QuantitativeLedgerProps) {
   const headingId = useId();
@@ -116,12 +119,18 @@ export function QuantitativeLedger({
   const selectedCopy = transformationCopy[selected.id];
 
   return (
-    <section className={styles.ledger} aria-labelledby={headingId}>
+    <section
+      className={styles.ledger}
+      aria-labelledby={compactHeading ? undefined : headingId}
+      aria-label={compactHeading ? title : undefined}
+    >
       <header className={styles.heading}>
-        <div>
-          <p>100% Ledger</p>
-          <h2 id={headingId}>{title}</h2>
-        </div>
+        {compactHeading ? null : (
+          <div>
+            <p>100% Ledger</p>
+            <h2 id={headingId}>{title}</h2>
+          </div>
+        )}
         <span>{context}</span>
       </header>
 

@@ -385,3 +385,18 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* Narrow screens: the three relationships side by side. */
+@media (max-width: 47.99rem) {
+  .anchorGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .anchorGrid button {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.2rem;
+    padding: 0.55rem;
+    font-size: 0.78rem;
+  }
+}

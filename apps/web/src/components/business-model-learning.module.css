@@ -373,3 +373,18 @@
     transition: none;
   }
 }
+
+/* Narrow screens: tighter segment cards. */
+@media (max-width: 47.99rem) {
+  .structureGroups {
+    gap: 0.5rem;
+  }
+
+  .structureGroups article {
+    padding: 0.65rem;
+  }
+
+  .structureGroups p {
+    font-size: 0.82rem;
+  }
+}

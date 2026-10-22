@@ -226,3 +226,88 @@ test("navigation keeps Learn and Explore as separate modes", async () => {
   assert.match(navigation, /pathname\.startsWith\("\/learn"\)/);
   assert.match(navigation, /pathname === "\/explore"/);
 });
+
+/* ---------------- Phase A fixes ---------------- */
+
+test("Work it through holds only practice; material that repeats the skeleton sits in More detail", async () => {
+  const pairs = [
+    ["lesson-business-model", "BusinessModelLearning"],
+    ["lesson-revenue", "RevenueLearning"],
+    ["lesson-revenue", "RevenueHistory"],
+    ["lesson-income", "ProfitLearningJourney"],
+    ["lesson-income", "ProfitMarginLearning"],
+  ];
+  for (const [file, body] of pairs) {
+    const component = await readSource(`components/v3/${file}.tsx`);
+    assert.match(component, new RegExp(`<WorkItThrough[^]*?<${body}[^>]*part="practice"`), `${body} practice`);
+    assert.match(component, new RegExp(`more=\\{[^]*?<${body}[^>]*part="detail"`), `${body} detail`);
+  }
+  // Practice keeps each lesson's own completion trigger; detail never completes.
+  for (const [file, id] of [
+    ["business-model-learning", "business-model"],
+    ["revenue-growth-explorer", "revenue-growth"],
+    ["profit-learning-journey", "profit"],
+    ["profit-margin-learning", "net-profit-margin"],
+  ]) {
+    const source = await readSource(`components/${file}.tsx`);
+    assert.match(source, new RegExp(`markExplored\\(\\["${id}"\\]\\)`));
+    assert.match(source, /part\?: "practice" \| "detail"/);
+  }
+});
+
+test("the margin page writes the per-$100 amount with one decimal in V3", async () => {
+  const [ruler, margin] = await Promise.all([
+    readSource("components/revenue-ruler.tsx"),
+    readSource("components/profit-margin-learning.tsx"),
+  ]);
+  assert.match(ruler, /mode === "full"\s*\?\s*presentation\.normalizedPerHundred\.displayAmount\.toFixed\(2\)\s*:\s*presentation\.ratio\.displayPercent\.toFixed\(1\)/);
+  assert.match(margin, /const decimals = part === undefined \? 2 : 1;/);
+  assert.match(ruler, /if \(mode === "derivation"\) return derivation;/);
+});
+
+test("each part has one checkup line: earlier lessons draft it, the last lesson completes it", async () => {
+  const ui = await readSource("components/v3/ui.tsx");
+  assert.match(ui, /export function SayLine\(\{ conceptId/);
+  assert.match(ui, /lessonsInPart\(lesson\.part\)/);
+  assert.match(ui, /complete \? "complete" : `draft \$\{step\} of \$\{partLessons\.length\}`/);
+  const expected = [
+    ["lesson-business-model", "business-model"],
+    ["lesson-revenue", "revenue"],
+    ["lesson-revenue", "revenue-growth"],
+    ["lesson-income", "profit"],
+    ["lesson-income", "net-profit-margin"],
+  ];
+  for (const [file, id] of expected) {
+    assert.match(await readSource(`components/v3/${file}.tsx`), new RegExp(`<SayLine\\s+conceptId="${id}"`));
+  }
+  assert.deepEqual(lessonsInPart(1).map((lesson) => lesson.id).at(-1), "revenue-growth");
+  assert.deepEqual(lessonsInPart(2).map((lesson) => lesson.id).at(-1), "net-profit-margin");
+});
+
+test("every CSS variable the app uses is defined somewhere (no silent dark-on-dark fallbacks)", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../src/", import.meta.url));
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
+  const files = entries
+    .filter((entry) => entry.isFile() && /\.(css|tsx)$/.test(entry.name))
+    .map((entry) => join(entry.parentPath ?? entry.path, entry.name));
+  const sources = await Promise.all(files.map((file) => readFile(file, "utf8")));
+  const used = new Set();
+  const defined = new Set();
+  for (const [index, source] of sources.entries()) {
+    if (files[index].endsWith(".css")) {
+      for (const match of source.matchAll(/var\((--[a-z0-9-]+)/g)) used.add(match[1]);
+      for (const match of source.matchAll(/(--[a-z0-9-]+)\s*:/g)) defined.add(match[1]);
+    } else {
+      for (const match of source.matchAll(/["'](--[a-z0-9-]+)["']\s*[:\]]/g)) defined.add(match[1]);
+    }
+  }
+  // Set at runtime by next/font on <html>, or inline from component state.
+  for (const runtime of ["--c-display", "--c-body", "--c-num", "--growth-column-count", "--net-income-share", "--change-extent", "--margin-geometry", "--bar-height", "--balance-share", "--position-magnitude", "--chapter-tone"]) {
+    defined.add(runtime);
+  }
+  const missing = [...used].filter((name) => !defined.has(name));
+  assert.deepEqual(missing, []);
+});

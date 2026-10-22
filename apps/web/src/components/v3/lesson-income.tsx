@@ -169,14 +169,14 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
 
       {apple ? (
         <WorkItThrough title="Follow every dollar from Revenue to Net income">
-          <ProfitLearningJourney incomeStatement={apple.statement} />
+          <ProfitLearningJourney incomeStatement={apple.statement} part="practice" />
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 2." tone="bone">
+      <Section label="What you can say now" title="Your line for Part 2, started." tone="bone">
         {apple ? (
           <SayLine
-            line={2}
+            conceptId="profit"
             sentence={
               <>
                 In FY{apple.statement.statement.fiscalYear}, Apple kept{" "}
@@ -201,6 +201,7 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
             "Profit on paper isn’t the same as cash in the bank. That’s Part 3.",
             "One year’s profit can include items that won’t happen again.",
           ]}
+          more={apple ? <ProfitLearningJourney incomeStatement={apple.statement} part="detail" /> : undefined}
         />
       </Section>
 
@@ -305,19 +306,21 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
           <ProfitMarginLearning
             derivation={apple.derivation}
             incomeStatement={apple.statement}
+            part="practice"
             presentation={buildMarginPresentation(apple.derivation)}
           />
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 2." tone="bone">
+      <Section label="What you can say now" title="Your line for Part 2, complete." tone="bone">
         {apple ? (
           <SayLine
-            line={2}
+            conceptId="net-profit-margin"
             sentence={
               <>
-                Out of every $100 in sales, Apple kept about <InlineNum kind="calculated">{perHundred(apple)}</InlineNum> in FY
-                {apple.statement.statement.fiscalYear}
+                In FY{apple.statement.statement.fiscalYear}, Apple kept{" "}
+                <InlineNum kind="reported">{formatBillions(apple.lines["net-income"])}</InlineNum> after all costs and taxes: about{" "}
+                <InlineNum kind="calculated">{perHundred(apple)}</InlineNum> of every $100 in sales
                 {prior ? (
                   <>
                     , compared with <InlineNum kind="calculated">{perHundred(prior)}</InlineNum> the year before
@@ -344,7 +347,19 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
             "A bigger company can still keep a smaller share of each $100.",
             "Company years can end in different months, so comparisons are close, not exact.",
           ]}
-          more={apple ? <ul><li>{apple.marginEvidence.limitation}</li><li>{apple.marginEvidence.calculation.roundingNote}</li></ul> : undefined}
+          more={
+            apple ? (
+              <>
+                <ProfitMarginLearning
+                  derivation={apple.derivation}
+                  incomeStatement={apple.statement}
+                  part="detail"
+                  presentation={buildMarginPresentation(apple.derivation)}
+                />
+                <p>{apple.marginEvidence.calculation.roundingNote}</p>
+              </>
+            ) : undefined
+          }
         />
       </Section>
 

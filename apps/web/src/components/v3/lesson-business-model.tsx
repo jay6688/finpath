@@ -100,13 +100,13 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
         </div>
       </Section>
 
-      <WorkItThrough title={`Look inside ${shortCompanyName(company.name)}’s business`}>
-        <BusinessModelLearning key={`${company.ticker}:${profile.filing.accession}`} profile={profile} />
+      <WorkItThrough title="How the filing groups the business, and a quick check">
+        <BusinessModelLearning key={`${company.ticker}:${profile.filing.accession}`} profile={profile} part="practice" />
       </WorkItThrough>
 
-      <Section label="What you can say now" title="Your first checkup line." tone="bone">
+      <Section label="What you can say now" title="Your first checkup line, started." tone="bone">
         <SayLine
-          line={1}
+          conceptId="business-model"
           sentence={howItGetsPaid(profile)}
           lookAt={[
             "Which payments happen once (a purchase) and which repeat (a subscription or a fee).",
@@ -136,7 +136,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
             "A product you know well isn’t proof that the business is doing well.",
             "These descriptions restate the company’s own annual filing in plain words.",
           ]}
-          more={<ul>{profile.boundaries.map((item) => <li key={item}>{item}</li>)}</ul>}
+          more={<BusinessModelLearning key={`detail:${company.ticker}:${profile.filing.accession}`} profile={profile} part="detail" />}
         />
       </Section>
 
