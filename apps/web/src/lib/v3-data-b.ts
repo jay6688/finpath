@@ -145,7 +145,7 @@ export type PositionLessonData = {
   error: string | null;
 };
 
-async function loadPosition(company: SupportedCompany): Promise<PositionEntry> {
+export async function loadPosition(company: SupportedCompany): Promise<PositionEntry> {
   if (!company.capabilities.balanceSheet) {
     return { state: "unavailable", company: identity(company), message: "No reviewed balance sheet yet" };
   }

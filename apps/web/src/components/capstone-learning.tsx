@@ -60,7 +60,7 @@ function browserStorage(): Storage | null {
   }
 }
 
-function EvidenceDetails({
+export function EvidenceDetails({
   data,
   record,
 }: {

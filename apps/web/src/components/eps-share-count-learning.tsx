@@ -40,7 +40,12 @@ function formatDate(value: string): string {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
+export function EpsShareCountLearning({ response, sharesOutstanding, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const [basis, setBasis] = useState<Basis>("diluted");
   const [answer, setAnswer] = useState<"period" | "instant" | null>(null);
@@ -62,7 +67,9 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
   };
 
   return (
-    <article className={styles.lesson} aria-labelledby="eps-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "eps-question" : undefined}>
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Earnings denominator lens</p>
         <h2 id="eps-question">What does earnings per share actually divide?</h2>
@@ -71,7 +78,11 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           the reporting period. Not every share count answers that question.
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <div className={styles.basisControls} role="group" aria-label="EPS basis">
         <button aria-pressed={basis === "diluted"} onClick={() => setBasis("diluted")} type="button">
           Diluted EPS
@@ -120,7 +131,11 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           → Diluted EPS. Basic EPS instead uses weighted-average basic shares.
         </p>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.instantContrast} aria-labelledby="instant-shares-heading">
         <div>
           <p className="eyebrow">A different share-count object</p>
@@ -138,7 +153,11 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
         </div>
         <SharesOutstandingEvidenceInspector response={sharesOutstanding} />
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.boundaries} aria-labelledby="eps-boundaries-heading">
         <h3 id="eps-boundaries-heading">Keep the object boundaries intact</h3>
         <p>
@@ -147,9 +166,17 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           and it is not fixed throughout the year.
         </p>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <EpsEvidenceInspector basis={basis} response={response} />
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <form className={styles.completion} onSubmit={submit}>
         <fieldset disabled={submitted}>
           <legend>Which share count belongs in an annual EPS denominator?</legend>
@@ -174,6 +201,8 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           </p>
         ) : null}
       </form>
+      </>
+      ) : null}
     </article>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-import styles from "./c2.module.css";
+import styles from "./v3.module.css";
 
 /**
  * An Explore section. Open on desktop; collapsed on phones after hydration so a

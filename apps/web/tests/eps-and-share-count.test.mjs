@@ -91,15 +91,19 @@ test("all three reviewed companies pass the same EPS contract", () => {
 });
 
 test("Production EPS uses the reviewed period denominator and keeps instant shares separate", async () => {
-  const [page, lesson, styles] = await Promise.all([
+  const [page, lesson, styles, loader] = await Promise.all([
     readSource("app/learn/company-analysis/eps-and-share-count/page.tsx"),
     readSource("components/eps-share-count-learning.tsx"),
     readSource("components/eps-share-count-learning.module.css"),
+    readSource("lib/v3-data-c.ts"),
   ]);
 
-  assert.match(page, /getCompanyEarningsPerShare/);
-  assert.match(page, /getCompanySharesOutstanding/);
-  assert.match(page, /validateSharesOutstandingForLesson/);
+  assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "eps"\)/);
+  assert.match(loader, /getCompanyEarningsPerShare/);
+  assert.match(loader, /getCompanySharesOutstanding/);
+  assert.match(loader, /validateSharesOutstandingForLesson/);
+  assert.match(loader, /validateEarningsPerShareForLesson/);
+  assert.doesNotMatch(loader, /15004697000|14776353000|7\.46/);
   assert.match(lesson, /Net Income[^]*÷[^]*diluted weighted-average shares[^]*Diluted EPS/is);
   assert.match(lesson, /Reported denominator/);
   assert.match(lesson, /Point-in-time shares outstanding/);
@@ -144,7 +148,8 @@ test("lesson copy preserves weighted-average, reported-vs-verification, and mark
   ]);
 
   assert.match(page, /searchParams/);
-  assert.match(page, /CompanyExampleSelector/);
+  const v3Lesson = await readSource("components/v3/lesson-per-share.tsx");
+  assert.match(v3Lesson, /<CompanySwitcher[^]*\?company=\$\{slug\}/);
   assert.match(lesson, /weighted-average basic shares/i);
   assert.match(lesson, /not (?:the same as )?(?:a )?share price/i);
   assert.match(lesson, /not automatically the share count[^]*Market Cap/i);
@@ -164,7 +169,11 @@ test("Explore adds an EPS snapshot and preserves the selected company in its dee
     readSource("lib/api.ts"),
   ]);
 
-  assert.match(companyPage, /earningsPerShare/);
+  assert.match(companyPage, /<V3Explore/);
+  const [explore, exploreData] = await Promise.all([readSource("components/v3/explore.tsx"), readSource("lib/v3-explore.ts")]);
+  assert.match(exploreData, /can\.earningsPerShare/);
+  assert.match(explore, /Diluted EPS/);
+  assert.match(explore, /eps-and-share-count\$\{q\}/);
   assert.match(snapshot, /Basic EPS/);
   assert.match(snapshot, /Diluted EPS/);
   assert.match(snapshot, /eps-and-share-count\?company=\$\{company\.slug\}/);

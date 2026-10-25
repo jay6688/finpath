@@ -9,6 +9,7 @@ import type { CashLessonData } from "@/lib/v3-data-b";
 import type { CashActivityPresentation, FreeCashFlowPresentation } from "@/lib/cash-flow-learning";
 import type { OperatingCashFlowPresentation } from "@/lib/operating-cash-flow";
 
+import { OperatingClause } from "./checkup-lines";
 import { LessonPager } from "./pager";
 import {
   Hero,
@@ -53,16 +54,6 @@ function OperatingDraft({ data }: { data: CapstoneData }) {
     <>
       In FY{data.filing.fiscalYear}, Apple’s day-to-day operations brought in{" "}
       <InlineNum kind="reported">{formatBillions(value(data.cash.operatingCashFlow))}</InlineNum> of cash.
-    </>
-  );
-}
-
-function OperatingClause({ data }: { data: CapstoneData }) {
-  return (
-    <>
-      In FY{data.filing.fiscalYear}, Apple’s day-to-day operations brought in{" "}
-      <InlineNum kind="reported">{formatBillions(value(data.cash.operatingCashFlow))}</InlineNum> of cash, compared with net income
-      of <InlineNum kind="reported">{formatBillions(value(data.performance.netIncome))}</InlineNum>.
     </>
   );
 }

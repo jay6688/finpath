@@ -33,8 +33,11 @@ test("Explore and company research are one reusable registry-backed architecture
   assert.match(explore, /getSupportedCompanies/);
   assert.match(directory, /Pick a real company and inspect how its financial records connect/);
   assert.match(directory, /companies\.map/);
-  assert.match(companyPage, /getCompanyRevenueData/);
-  assert.match(companyPage, /available reviewed financial data/i);
+  const [exploreData, exploreView] = await Promise.all([readSource("lib/v3-explore.ts"), readSource("components/v3/explore.tsx")]);
+  assert.match(companyPage, /loadExplore\(ticker\)/);
+  assert.match(exploreData, /getCompanyRevenueData\(company\)/);
+  assert.match(exploreView, /What FinPath has checked, by company/);
+  assert.match(exploreView, /companies\.map/);
   assert.match(api, /\/v1\/companies`/);
   assert.match(navigation, /href: "\/explore"/);
   assert.match(navigation, /pathname === "\/explore"/);
@@ -42,9 +45,13 @@ test("Explore and company research are one reusable registry-backed architecture
 });
 
 test("company research fails closed when the company registry is unreachable", async () => {
-  const companyPage = await readSource("app/company/[ticker]/page.tsx");
+  const [companyPage, exploreData] = await Promise.all([
+    readSource("app/company/[ticker]/page.tsx"),
+    readSource("lib/v3-explore.ts"),
+  ]);
 
-  assert.match(companyPage, /try\s*{[\s\S]*getSupportedCompanies/);
+  assert.match(exploreData, /try\s*{[\s\S]*getSupportedCompanies[\s\S]*registry-unavailable/);
+  assert.match(companyPage, /data\.state === "registry-unavailable"/);
   assert.match(companyPage, /Company research is temporarily unavailable/);
   assert.match(companyPage, /No financial values\s+are shown/);
 });

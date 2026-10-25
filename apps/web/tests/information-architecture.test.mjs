@@ -38,6 +38,10 @@ const v3Lessons = new Map([
   ["balance-sheet", "V3BalanceSheetLesson"],
   ["cash-and-debt", "V3CashDebtLesson"],
   ["three-statements-connect", "V3ThreeStatementsLesson"],
+  ["eps-and-share-count", "V3EpsLesson"],
+  ["market-cap", "V3MarketCapLesson"],
+  ["pe-ratio", "V3PeLesson"],
+  ["capstone", "V3CheckupLesson"],
 ]);
 
 test("all fifteen concepts have canonical Learn pages with learning identity", async () => {
@@ -109,15 +113,18 @@ test("former company lesson routes permanently redirect to canonical Learn route
 });
 
 test("Explore remains company research and provides deliberate Learn links", async () => {
-  const company = await readSource("app/company/[ticker]/page.tsx");
+  const [page, company] = await Promise.all([
+    readSource("app/company/[ticker]/page.tsx"),
+    readSource("components/v3/explore.tsx"),
+  ]);
 
-  assert.match(company, /Home/);
-  assert.match(company, /Explore/);
-  assert.match(company, /Company research/);
-  assert.match(company, /\/learn\/company-analysis\/revenue\$\{selectedQuery\}/);
-  assert.match(company, /\/learn\/company-analysis\/revenue-growth\$\{selectedQuery\}/);
-  assert.match(company, /\/learn\/company-analysis\/business-model\$\{selectedQuery\}/);
-  assert.doesNotMatch(company, /LearningUpNext/);
+  assert.match(page, /<V3Explore/);
+  assert.match(company, /href="\/explore">Explore</);
+  assert.match(company, /company records/);
+  assert.match(company, /\/learn\/company-analysis\/revenue\$\{q\}/);
+  assert.match(company, /\/learn\/company-analysis\/revenue-growth\$\{q\}/);
+  assert.match(company, /\/learn\/company-analysis\/business-model\$\{q\}/);
+  assert.doesNotMatch(`${page}${company}`, /LearningUpNext|markExplored/);
   assert.doesNotMatch(company, /id="revenue-growth"/);
 });
 

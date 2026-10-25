@@ -253,12 +253,9 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
 });
 
 test("Explore links all reviewed companies to the same company-preserving lesson", async () => {
-  const companyPage = await readSource("app/company/[ticker]/page.tsx");
-  assert.match(
-    companyPage,
-    /\/learn\/company-analysis\/business-model\$\{selectedQuery\}/,
-  );
-  assert.match(companyPage, /Understand how this business makes money/);
+  const explore = await readSource("components/v3/explore.tsx");
+  assert.match(explore, /\/learn\/company-analysis\/business-model\$\{q\}/);
+  assert.match(explore, /How it gets paid/);
 });
 
 test("Profit Layers remains covered by Lesson 3 rather than becoming a duplicate lesson", async () => {

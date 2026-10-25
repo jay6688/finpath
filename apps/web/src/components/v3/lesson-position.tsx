@@ -7,6 +7,7 @@ import { getLesson } from "@/lib/lesson-catalog";
 import type { PositionEntry, PositionLessonData, ThreeStatementsLessonData } from "@/lib/v3-data-b";
 
 import { MaturityToggle } from "./maturity-toggle";
+import { CashBorrowDraft, PositionLine } from "./checkup-lines";
 import { LessonPager } from "./pager";
 import {
   CompanySwitcher,
@@ -54,51 +55,6 @@ function OwnOweClause({ entry }: { entry: AvailablePosition }) {
       On {formatDate(s.asOfDate)}, {shortCompanyName(entry.company.name)} owned{" "}
       <InlineNum kind="reported">{formatBillions(s.assets.value)}</InlineNum> and owed{" "}
       <InlineNum kind={liabilitiesKind(entry)}>{formatBillions(s.liabilities.value)}</InlineNum>.
-    </>
-  );
-}
-
-/** Lesson 10 draft: cash and securities against borrowings, one sentence. */
-function CashBorrowDraft({ entry }: { entry: AvailablePosition }) {
-  const p = entry.cashDebt;
-  const name = shortCompanyName(entry.company.name);
-  const borrowings = <InlineNum kind="calculated">{formatBillions(p.borrowingPosition.amount)}</InlineNum>;
-  if (p.cashAndSecuritiesStatus === "calculated" && p.cashAndSecuritiesPosition) {
-    return (
-      <>
-        {name} held <InlineNum kind="calculated">{formatBillions(p.cashAndSecuritiesPosition.amount)}</InlineNum> in cash and
-        securities against {borrowings} in borrowings.
-      </>
-    );
-  }
-  return (
-    <>
-      {name} held <InlineNum kind="reported">{formatBillions(p.cashPosition.amount)}</InlineNum> in cash
-      {p.cashAndSecuritiesStatus === "no-reviewed-securities" ? "" : " (a securities total isn’t available)"} against {borrowings} in
-      borrowings.
-    </>
-  );
-}
-
-/**
- * The completed Part 4 line (lesson 11): the one position fact, with the
- * longer-dated share stated, within about 30 words.
- */
-function PositionLine({ entry }: { entry: AvailablePosition }) {
-  const p = entry.cashDebt;
-  const longer = p.cashAndSecuritiesStatus === "calculated"
-    ? p.securityPositions.filter((item) => item.horizon === "non-current").reduce((sum, item) => sum + item.amount, 0)
-    : 0;
-  const basis = nonCurrentSecuritiesBasis(entry.company.ticker);
-  return (
-    <>
-      On {formatDate(p.asOfDate)}, <CashBorrowDraft entry={entry} />
-      {longer > 0 ? (
-        <>
-          {" "}<InlineNum kind="reported">{formatBillions(longer)}</InlineNum> of the securities{" "}
-          {basis ? "mature in more than a year" : "are classified as non-current"}.
-        </>
-      ) : null}
     </>
   );
 }

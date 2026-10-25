@@ -79,11 +79,24 @@ test("Lesson 13 source preserves annual Diluted EPS, educational-price, and valu
     readSource("components/lesson-sequence-navigation.tsx"),
     readSource("app/explore/page.tsx"),
   ]);
-  const production = `${page}\n${lesson}`;
+  const [loader, v3Lesson, labs] = await Promise.all([
+    readSource("lib/v3-data-c.ts"),
+    readSource("components/v3/lesson-per-share.tsx"),
+    readSource("components/v3/price-labs.tsx"),
+  ]);
+  const lab = labs.slice(labs.indexOf("export function PeLab"));
+  const production = `${page}\n${lesson}\n${loader}\n${lab}`;
 
-  assert.match(page, /capabilities\.earningsPerShare/);
-  assert.match(page, /getCompanyEarningsPerShare/);
-  assert.match(page, /key=/);
+  assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "pe"\)/);
+  assert.match(loader, /company\.capabilities\.earningsPerShare/);
+  assert.match(loader, /getCompanyEarningsPerShare/);
+  assert.match(loader, /validatePeRatioResponse/);
+  assert.match(v3Lesson, /<PeLab\s+key=/);
+  assert.match(lab, /useEducationalPe\(eps\)/);
+  assert.match(lab, /peLadder\(ladderPrices, eps\)/);
+  assert.match(lab, /markExplored\(\["pe-ratio"\]\)/);
+  assert.match(lab, /<PeLine /);
+  assert.match(lab, /Not filled in yet/);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /annual Diluted EPS/i);
   assert.match(lesson, /FinPath simple annual P\/E/i);

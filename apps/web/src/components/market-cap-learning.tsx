@@ -27,7 +27,12 @@ function formatDate(value: string): string {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-export function MarketCapLearning({ response }: Props) {
+export function MarketCapLearning({ response, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showDetail = part !== "practice";
+  const fullOnly = part === undefined;
   const { markExplored } = useLearningProgress();
   const [priceInput, setPriceInput] = useState("");
   const [calculation, setCalculation] = useState<EducationalMarketCap | null>(null);
@@ -52,7 +57,9 @@ export function MarketCapLearning({ response }: Props) {
   };
 
   return (
-    <article className={styles.lesson} aria-labelledby="market-cap-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "market-cap-question" : undefined}>
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Whole-equity scenario workbench</p>
         <h2 id="market-cap-question">How does a share price translate into a whole-company equity market value?</h2>
@@ -61,7 +68,11 @@ export function MarketCapLearning({ response }: Props) {
           The result is a hypothetical teaching scenario—not observed market data.
         </p>
       </header>
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.workbench} aria-labelledby="market-cap-workbench-heading">
         <header className={styles.workbenchHeading}>
           <div>
@@ -136,7 +147,11 @@ export function MarketCapLearning({ response }: Props) {
           </div>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.boundaries} aria-labelledby="market-cap-boundaries-heading">
         <h3 id="market-cap-boundaries-heading">What this scenario does—and does not—say</h3>
         <ul>
@@ -148,9 +163,17 @@ export function MarketCapLearning({ response }: Props) {
           <li>Do not substitute the weighted-average Basic or Diluted EPS denominator for this instant share count.</li>
         </ul>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <SharesOutstandingEvidenceInspector response={response} />
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.completion} aria-labelledby="market-cap-completion-heading">
         <div>
           <p className="eyebrow">Complete the scenario</p>
@@ -162,6 +185,8 @@ export function MarketCapLearning({ response }: Props) {
           setFinished(true);
         }} type="button">{finished ? "Lesson explored" : "I understand this hypothetical result"}</button>
       </section>
+      </>
+      ) : null}
     </article>
   );
 }

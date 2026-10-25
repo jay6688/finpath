@@ -8,6 +8,7 @@ import { PROFIT_LINE_ORDER } from "@/lib/profit-learning";
 import { buildMarginPresentation } from "@/lib/profit-margin";
 import type { IncomeLessonData, IncomeResult, ReconciledIncome } from "@/lib/v3-data";
 
+import { MarginLine, perHundred } from "./checkup-lines";
 import { LessonPager } from "./pager";
 import {
   Hero,
@@ -32,8 +33,6 @@ const available = (result: IncomeResult | null): ReconciledIncome | null =>
 
 const period = (income: ReconciledIncome) =>
   `FY${income.statement.statement.fiscalYear} · ${formatDate(income.statement.statement.startDate)} – ${formatDate(income.statement.statement.endDate)}`;
-
-const perHundred = (income: ReconciledIncome) => `$${income.derivation.displayPercent.toFixed(1)}`;
 
 // Plain labels for the comparison table. The reviewed FY2025 filing labels are
 // used only in the FY2025 receipt, because they were reviewed for that filing.
@@ -316,18 +315,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
         {apple ? (
           <SayLine
             conceptId="net-profit-margin"
-            sentence={
-              <>
-                In FY{apple.statement.statement.fiscalYear}, Apple kept about{" "}
-                <InlineNum kind="calculated">{perHundred(apple)}</InlineNum> of every $100 in sales
-                {prior ? (
-                  <>
-                    , compared with <InlineNum kind="calculated">{perHundred(prior)}</InlineNum> the year before
-                  </>
-                ) : null}
-                .
-              </>
-            }
+            sentence={<MarginLine income={apple} prior={prior} />}
             lookAt={[
               "Companies that sell similar things. A software company and a retailer keep very different amounts.",
               "Several years, to see whether the margin is steady.",

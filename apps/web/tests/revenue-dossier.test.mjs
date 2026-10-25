@@ -142,38 +142,25 @@ test("Passport separates the selected reporting period from its supporting filin
   );
 });
 
-test("company workspace migrates Apple Revenue while retaining transitional company bodies", async () => {
-  const [companyPage, workspace, workspaceStyles] = await Promise.all([
+test("V3 Explore gives every reviewed company the same page, gated by its own capabilities", async () => {
+  const [companyPage, exploreData, explore] = await Promise.all([
     readSource("app/company/[ticker]/page.tsx"),
-    readSource("components/company-research-workspace.tsx"),
-    readSource("components/company-workspace.module.css"),
+    readSource("lib/v3-explore.ts"),
+    readSource("components/v3/explore.tsx"),
   ]);
 
-  assert.match(companyPage, /company\.ticker === "AAPL"/);
-  assert.match(companyPage, /isDossier=\{isApple\}/);
-  assert.match(companyPage, /<MetricDossier/);
-  assert.match(companyPage, /<LegacyCompanyResearch/);
-  assert.match(companyPage, /getCompanyRevenueData\(company\)/);
-  assert.match(companyPage, /if \(company\.capabilities\.balanceSheet\)/);
-  assert.match(companyPage, /if \(company\.capabilities\.earningsPerShare\)/);
-  assert.doesNotMatch(companyPage, /!isApple && company\.capabilities/);
-  assert.match(
-    companyPage,
-    /isApple\s*\?\s*\([\s\S]*<MetricDossier[\s\S]*<AdditionalReviewedRecords[\s\S]*<FinancialPositionSnapshot[\s\S]*<EarningsPerShareSnapshot/,
-  );
-  const appleBranch =
-    companyPage.match(/\{isApple \? \(([\s\S]*?)\) : \(/)?.[1] ?? "";
-  assert.match(appleBranch, /<MetricDossier/);
-  assert.doesNotMatch(
-    appleBranch,
-    /RevenueMetricSnapshot|RevenueExactRecords|LegacyCompanyResearch/,
-  );
-  assert.match(workspace, /Reviewed company workspace/);
-  assert.match(workspace, /Additional reviewed records/);
-  assert.match(workspace, /Explore/);
-  assert.match(workspace, /Transitional workspace/);
-  assert.match(workspaceStyles, /var\(--fp-v2-/);
-  assert.doesNotMatch(`${companyPage}\n${workspace}`, /Apple logo|Microsoft logo|Walmart logo/i);
+  assert.match(companyPage, /<V3Explore data=\{data\} \/>/);
+  assert.doesNotMatch(companyPage, /isApple|LegacyCompanyResearch/);
+  assert.match(exploreData, /getCompanyRevenueData\(company\)/);
+  assert.match(exploreData, /can\.incomeStatement \? loadIncome/);
+  assert.match(exploreData, /can\.balanceSheet \? loadPosition/);
+  assert.match(exploreData, /if \(!company\.capabilities\.cashFlow\) return missing/);
+  // The cash flow view is bound to Apple's reviewed filing; anyone else fails closed.
+  assert.match(exploreData, /company\.ticker !== "AAPL"[\s\S]*state: "unavailable"/);
+  // Per-share records must belong to the company on the page.
+  assert.match(exploreData, /perShare\?\.selected\?\.ticker === company\.ticker/);
+  assert.match(explore, /○ \{state\.message\}/);
+  assert.doesNotMatch(`${companyPage}\n${explore}`, /Apple logo|Microsoft logo|Walmart logo/i);
 });
 
 test("Apple Revenue is one accessible Object to Trace to Passport dossier", async () => {

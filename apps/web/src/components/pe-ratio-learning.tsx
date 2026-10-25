@@ -14,7 +14,12 @@ import {
 
 type Props = { response: CompanyEarningsPerShare };
 
-export function PeRatioLearning({ response }: Props) {
+export function PeRatioLearning({ response, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showDetail = part !== "practice";
+  const fullOnly = part === undefined;
   const { markExplored } = useLearningProgress();
   const [priceInput, setPriceInput] = useState("");
   const [calculation, setCalculation] = useState<EducationalPe | null>(null);
@@ -38,7 +43,9 @@ export function PeRatioLearning({ response }: Props) {
   };
 
   return (
-    <article className={styles.lesson} aria-labelledby="pe-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "pe-question" : undefined}>
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Price-to-earnings ratio lens</p>
         <h2 id="pe-question">What does a P/E ratio compare?</h2>
@@ -47,7 +54,11 @@ export function PeRatioLearning({ response }: Props) {
           per share amount. The result says only how those two inputs compare.
         </p>
       </header>
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.ratioLens} aria-labelledby="pe-ratio-lens-heading">
         <header>
           <p className="eyebrow">One numerator · one stated denominator</p>
@@ -113,7 +124,11 @@ export function PeRatioLearning({ response }: Props) {
           )}
         </section>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.boundaries} aria-labelledby="pe-boundaries-heading">
         <h3 id="pe-boundaries-heading">Interpret the multiple without turning it into a verdict</h3>
         <ul>
@@ -126,9 +141,17 @@ export function PeRatioLearning({ response }: Props) {
           <li>Zero EPS makes the ratio undefined. Negative EPS is not converted into a conventional positive multiple.</li>
         </ul>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <EpsEvidenceInspector basis="diluted" response={response} />
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <details className={styles.references}>
         <summary>Teaching references</summary>
         <ul>
@@ -136,7 +159,11 @@ export function PeRatioLearning({ response }: Props) {
           <li><a href="https://www.finra.org/investors/investing/investment-products/stocks/evaluating-stocks" rel="noreferrer" target="_blank">FINRA — Evaluating Stocks</a></li>
         </ul>
       </details>
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.completion} aria-labelledby="pe-completion-heading">
         <div>
           <p className="eyebrow">Complete the comparison</p>
@@ -148,6 +175,8 @@ export function PeRatioLearning({ response }: Props) {
           setFinished(true);
         }} type="button">{finished ? "Lesson explored" : "I understand this hypothetical ratio"}</button>
       </section>
+      </>
+      ) : null}
     </article>
   );
 }

@@ -189,18 +189,51 @@ test("the pager keeps per-lesson completion: only Revenue completes on Next", as
   for (const source of others) assert.doesNotMatch(source, /completeCurrentOnNext/);
 });
 
-test("lessons 12 to 15 keep the shared lesson chrome until their stage", async () => {
-  const [shell, sequence] = await Promise.all([
-    readSource("components/lesson-shell.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
-  ]);
-  assert.equal((shell.match(/<h1/g) ?? []).length, 1);
-  assert.match(shell, /getLessonChapter\(conceptId\)/);
-  assert.match(sequence, /getAdjacentLessons\(currentConceptId\)/);
-  assert.match(sequence, /markExplored\(\[currentConceptId\]\)/);
-  for (const slug of ["eps-and-share-count", "market-cap", "pe-ratio", "capstone"]) {
-    assert.match(await readSource(`app/learn/company-analysis/${slug}/page.tsx`), /<LessonShell/);
+test("all fifteen lessons use the V3 frame; none still renders the V2 lesson shell", async () => {
+  for (const lesson of lessonCatalog) {
+    const page = await readSource(`app/learn/company-analysis/${lesson.id}/page.tsx`);
+    assert.doesNotMatch(page, /LessonShell/, lesson.id);
+    assert.match(page, /<V3\w+Lesson/, lesson.id);
   }
+});
+
+test("lessons 12-14: own price is yours, never saved or fetched; completion needs a deliberate step", async () => {
+  const [labs, perShare, loader] = await Promise.all([
+    readSource("components/v3/price-labs.tsx"),
+    readSource("components/v3/lesson-per-share.tsx"),
+    readSource("lib/v3-data-c.ts"),
+  ]);
+  assert.match(labs, /<span aria-hidden="true">●<\/span> You choose/);
+  assert.doesNotMatch(`${labs}${loader}`, /localStorage|sessionStorage|market-data|market-price|Marketstack/i);
+  assert.match(labs, /disabled=\{!ready \|\| done\}/);
+  assert.equal((labs.match(/markExplored\(/g) ?? []).length, 2);
+  // Lesson 12 compares within the company (basic vs diluted), not across companies.
+  assert.match(perShare, /Basic and diluted, same company, same year\./);
+  assert.match(perShare, /<EpsShareCountLearning part="practice"/);
+  assert.match(perShare, /<EpsShareCountLearning part="detail"/);
+  assert.match(perShare, /<MarketCapLearning part="detail"/);
+  assert.match(perShare, /<PeRatioLearning part="detail"/);
+});
+
+test("lesson 15: the checkup repeats each part's line and keeps the Capstone draft model", async () => {
+  const [checkup, lines, loader] = await Promise.all([
+    readSource("components/v3/checkup.tsx"),
+    readSource("components/v3/checkup-lines.tsx"),
+    readSource("lib/v3-data-c.ts"),
+  ]);
+  for (const line of ["howItGetsPaidShort", "<MarginLine", "<OperatingClause", "<PositionLine", "<PeLine"]) {
+    assert.ok(checkup.includes(line), line);
+  }
+  // Same storage key, completion rule and stances as the V2 Capstone.
+  assert.match(checkup, /buildCapstoneDraftKey\(identity\)/);
+  assert.match(checkup, /validateCapstoneCompletion\(draft\)/);
+  assert.match(checkup, /labels: \{ strong: "Spread out", weak: "Concentrated", uncertain: "Not sure" \}/);
+  assert.match(checkup, /labels: \{ strong: "Supported", weak: "Stretched", uncertain: "Not sure" \}/);
+  assert.match(checkup, /Compared with what\?/);
+  assert.equal((checkup.match(/markExplored\(\["capstone"\]\)/g) ?? []).length, 1);
+  // All five lines must come from one filing.
+  assert.match(loader, /sameFiling =[\s\S]*accession === capstone\.filing\.accession/);
+  assert.match(lines, /export function PeLine/);
 });
 
 /* ---------------- Evidence and copy ---------------- */
@@ -444,8 +477,11 @@ test("each completed checkup line is one short fact; drafts state only their own
     assert.ok(short[1].split(/\s+/).length <= 30, short[1]);
   }
   // Line 2: per $100 kept, against the year before; no net income clause.
-  assert.doesNotMatch(sentenceOf(income, "net-profit-margin"), /net-income/);
-  assert.match(sentenceOf(income, "net-profit-margin"), /perHundred\(apple\)[^]*perHundred\(prior\)/);
+  assert.match(sentenceOf(income, "net-profit-margin"), /^sentence=\{<MarginLine income=\{apple\} prior=\{prior\} \/>\}/);
+  const lines = await readSource("components/v3/checkup-lines.tsx");
+  const marginLine = lines.slice(lines.indexOf("export function MarginLine"), lines.indexOf("/** Line 3"));
+  assert.doesNotMatch(marginLine, /net-income/);
+  assert.match(marginLine, /perHundred\(income\)[^]*perHundred\(prior\)/);
   // Line 3 and line 4: one clause each, not the drafts stacked together.
   assert.match(sentenceOf(cash, "free-cash-flow"), /^sentence=\{<OperatingClause data=\{chain\} \/>\}/);
   assert.match(sentenceOf(cash, "operating-cash-flow"), /^sentence=\{<OperatingDraft data=\{chain\} \/>\}/);
