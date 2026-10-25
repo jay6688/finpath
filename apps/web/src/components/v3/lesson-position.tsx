@@ -2,9 +2,11 @@ import { BalanceSheetLearning } from "@/components/balance-sheet-learning";
 import { CashDebtLearning } from "@/components/cash-debt-learning";
 import { ThreeStatementsLearning } from "@/components/three-statements-learning";
 import { formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
+import { nonCurrentSecuritiesBasis } from "@/lib/balance-sheet-learning";
 import { getLesson } from "@/lib/lesson-catalog";
 import type { PositionEntry, PositionLessonData, ThreeStatementsLessonData } from "@/lib/v3-data-b";
 
+import { MaturityToggle } from "./maturity-toggle";
 import { LessonPager } from "./pager";
 import {
   CompanySwitcher,
@@ -56,43 +58,119 @@ function OwnOweClause({ entry }: { entry: AvailablePosition }) {
   );
 }
 
-function CashBorrowClause({ entry }: { entry: AvailablePosition }) {
+/** Lesson 10 draft: cash and securities against borrowings, one sentence. */
+function CashBorrowDraft({ entry }: { entry: AvailablePosition }) {
   const p = entry.cashDebt;
+  const name = shortCompanyName(entry.company.name);
   const borrowings = <InlineNum kind="calculated">{formatBillions(p.borrowingPosition.amount)}</InlineNum>;
   if (p.cashAndSecuritiesStatus === "calculated" && p.cashAndSecuritiesPosition) {
-    const securities = p.securityPositions.reduce((sum, item) => sum + item.amount, 0);
     return (
       <>
-        {" "}It held <InlineNum kind="reported">{formatBillions(p.cashPosition.amount)}</InlineNum> in cash and{" "}
-        <InlineNum kind="calculated">{formatBillions(securities)}</InlineNum> in marketable securities,{" "}
-        <InlineNum kind="calculated">{formatBillions(p.cashAndSecuritiesPosition.amount)}</InlineNum> together, against {borrowings} in borrowings.
-      </>
-    );
-  }
-  if (p.cashAndSecuritiesStatus === "no-reviewed-securities") {
-    return (
-      <>
-        {" "}It held <InlineNum kind="reported">{formatBillions(p.cashPosition.amount)}</InlineNum> in cash and cash equivalents
-        (no marketable securities are counted here) against {borrowings} in borrowings.
+        {name} held <InlineNum kind="calculated">{formatBillions(p.cashAndSecuritiesPosition.amount)}</InlineNum> in cash and
+        securities against {borrowings} in borrowings.
       </>
     );
   }
   return (
     <>
-      {" "}It held <InlineNum kind="reported">{formatBillions(p.cashPosition.amount)}</InlineNum> in cash and cash equivalents
-      and {borrowings} in borrowings; a cash-and-securities total isn’t available.
+      {name} held <InlineNum kind="reported">{formatBillions(p.cashPosition.amount)}</InlineNum> in cash
+      {p.cashAndSecuritiesStatus === "no-reviewed-securities" ? "" : " (a securities total isn’t available)"} against {borrowings} in
+      borrowings.
     </>
   );
 }
 
-function NonCurrentNote({ entry }: { entry: AvailablePosition }) {
-  const nonCurrent = entry.cashDebt.securityPositions.filter((item) => item.horizon === "non-current");
-  if (nonCurrent.length === 0) return null;
-  const amount = nonCurrent.reduce((sum, item) => sum + item.amount, 0);
+/**
+ * The completed Part 4 line (lesson 11): the one position fact, with the
+ * longer-dated share stated, within about 30 words.
+ */
+function PositionLine({ entry }: { entry: AvailablePosition }) {
+  const p = entry.cashDebt;
+  const longer = p.cashAndSecuritiesStatus === "calculated"
+    ? p.securityPositions.filter((item) => item.horizon === "non-current").reduce((sum, item) => sum + item.amount, 0)
+    : 0;
+  const basis = nonCurrentSecuritiesBasis(entry.company.ticker);
   return (
-    <p className={styles.sayNext}>
-      {formatBillions(amount)} of those securities are non-current: the company doesn’t expect to turn them into cash within a year.
-    </p>
+    <>
+      On {formatDate(p.asOfDate)}, <CashBorrowDraft entry={entry} />
+      {longer > 0 ? (
+        <>
+          {" "}<InlineNum kind="reported">{formatBillions(longer)}</InlineNum> of the securities{" "}
+          {basis ? "mature in more than a year" : "are classified as non-current"}.
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Lesson 10 hero: each reported piece side by side, then borrowings, one scale. */
+function PositionPieces({ entry }: { entry: AvailablePosition }) {
+  const p = entry.cashDebt;
+  const basis = nonCurrentSecuritiesBasis(entry.company.ticker);
+  const status = p.cashAndSecuritiesStatus;
+  const pieces = [
+    { id: "cash", label: "Cash and cash equivalents", amount: p.cashPosition.amount, long: false },
+    ...(status === "calculated"
+      ? p.securityPositions.map((item) => ({ id: item.id, label: item.label, amount: item.amount, long: item.horizon === "non-current" }))
+      : []),
+  ];
+  const held = pieces.reduce((sum, piece) => sum + piece.amount, 0);
+  const borrowings = p.borrowingPosition.amount;
+  const max = Math.max(held, borrowings);
+  const share = (amount: number) => `${max > 0 ? (amount / max) * 100 : 0}%`;
+  return (
+    <div className={styles.pieces}>
+      <p className={styles.piecesDate}>On {formatDate(p.asOfDate)}, {shortCompanyName(entry.company.name)} reported:</p>
+      <div className={styles.pieceRow}>
+        {pieces.map((piece) => (
+          <div key={piece.id} className={styles.piece} data-long={piece.long ? "" : undefined}>
+            <Num kind="reported" size="lg" source={piece.label} value={formatBillions(piece.amount)}>
+              {piece.long ? (basis ? `matures in more than a year` : "classified as non-current") : piece.id === "cash" ? "cash on hand" : "short-term"}
+            </Num>
+          </div>
+        ))}
+      </div>
+      <div className={styles.pieceBars} aria-hidden="true">
+        <small className={styles.pieceBarLabel}>Cash and securities</small>
+        <div className={styles.pieceStack}>
+          {pieces.map((piece) => (
+            <span key={piece.id} className={styles.pieceSegment} data-long={piece.long ? "" : undefined} style={{ width: share(piece.amount) }} />
+          ))}
+        </div>
+        <small className={styles.pieceBarLabel}>Borrowings</small>
+        <div className={styles.pieceStack}>
+          <span className={styles.pieceBorrow} style={{ width: share(borrowings) }} />
+        </div>
+      </div>
+      <Num kind="calculated" size="lg" source="FinPath calculated · borrowings" value={formatBillions(borrowings)}>
+        borrowed on the same day
+      </Num>
+      {status === "no-reviewed-securities" ? (
+        <p className={styles.fine}>This balance sheet has no marketable securities line, so only cash is shown.</p>
+      ) : status !== "calculated" ? (
+        <p className={styles.fine}>A securities line couldn’t be classified, so only cash is shown. FinPath won’t guess the rest.</p>
+      ) : null}
+    </div>
+  );
+}
+
+function MaturityLab({ entry }: { entry: AvailablePosition }) {
+  const p = entry.cashDebt;
+  if (p.cashAndSecuritiesStatus !== "calculated" && p.cashAndSecuritiesStatus !== "no-reviewed-securities") {
+    return <Unavailable>A securities line couldn’t be classified, so FinPath can’t build this comparison.</Unavailable>;
+  }
+  const securities = p.cashAndSecuritiesStatus === "calculated" ? p.securityPositions : [];
+  const sum = (items: typeof securities) => items.reduce((total, item) => total + item.amount, 0);
+  const longer = securities.filter((item) => item.horizon === "non-current");
+  return (
+    <MaturityToggle
+      basis={nonCurrentSecuritiesBasis(entry.company.ticker)}
+      borrowings={p.borrowingPosition.amount}
+      cash={p.cashPosition.amount}
+      companyName={shortCompanyName(entry.company.name)}
+      currentSecurities={sum(securities.filter((item) => item.horizon === "current"))}
+      nonCurrentSecurities={longer.length > 0 ? sum(longer) : null}
+    />
   );
 }
 
@@ -249,21 +327,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
           <CompanySwitcher companies={data.companies} selectedTicker={data.selected.ticker} hrefFor={(slug) => `${lesson.href}?company=${slug}`} />
         ) : null}
         {current ? (
-          <div className={styles.heroPair}>
-            {current.cashDebt.cashAndSecuritiesPosition ? (
-              <Num kind="calculated" size="xl" source="FinPath calculated · cash + marketable securities" value={formatBillions(current.cashDebt.cashAndSecuritiesPosition.amount)}>
-                held on {formatDate(current.cashDebt.asOfDate)}
-              </Num>
-            ) : (
-              <Num kind="reported" size="xl" source="Company reported · cash and cash equivalents" value={formatBillions(current.cashDebt.cashPosition.amount)}>
-                held on {formatDate(current.cashDebt.asOfDate)}
-                {current.cashDebt.cashAndSecuritiesStatus === "no-reviewed-securities" ? " · no marketable securities are counted" : " · a cash-and-securities total isn’t available"}
-              </Num>
-            )}
-            <Num kind="calculated" size="lg" source="FinPath calculated · borrowings" value={formatBillions(current.cashDebt.borrowingPosition.amount)}>
-              borrowed on the same day
-            </Num>
-          </div>
+          <PositionPieces entry={current} />
         ) : (
           <PositionUnavailable entry={entry} error={data.error} />
         )}
@@ -276,7 +340,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
               <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(current.cashDebt.cashPosition.amount)} />
             </ReceiptRow>
             {current.cashDebt.securityPositions.map((item) => (
-              <ReceiptRow key={item.id} label={`${item.label}${item.horizon === "non-current" ? " (beyond a year)" : ""}`}>
+              <ReceiptRow key={item.id} label={`${item.label}${item.horizon === "non-current" ? " (non-current)" : ""}`}>
                 <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(item.amount)} />
               </ReceiptRow>
             ))}
@@ -320,8 +384,8 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
       </Section>
 
       {current ? (
-        <WorkItThrough title="Put the positions side by side">
-          <CashDebtLearning balanceSheet={current.balanceSheet} key={`${current.company.ticker}-practice`} part="practice" presentation={current.cashDebt} />
+        <WorkItThrough title="Decide what counts as cash">
+          <MaturityLab entry={current} />
         </WorkItThrough>
       ) : null}
 
@@ -329,29 +393,23 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
         {current ? (
           <SayLine
             conceptId="cash-and-debt"
-            sentence={
-              <>
-                <OwnOweClause entry={current} />
-                <CashBorrowClause entry={current} />
-              </>
-            }
+            sentence={<CashBorrowDraft entry={current} />}
             lookAt={[
               "When the borrowings are due, not just how big they are.",
-              "How much of the cash and securities can be used within a year.",
+              "When the securities mature, next to when the borrowings are due.",
               "Whether operating cash flow covers interest and repayments over time.",
             ]}
           />
         ) : (
           <Unavailable>This line stays empty until the balance sheet loads.</Unavailable>
         )}
-        {current ? <NonCurrentNote entry={current} /> : null}
       </Section>
 
       <Section label="Keep in mind" title="Three things." tone="white">
         <Notes
           notes={[
             "Borrowings here are a FinPath grouping of the company’s debt lines, not every amount it owes.",
-            "Non-current securities aren’t expected to become cash within a year.",
+            "Whether longer-dated securities count as “cash” can change the comparison.",
             "More cash than borrowings isn’t automatically safe, and less isn’t automatically risky.",
           ]}
           more={current ? <CashDebtLearning balanceSheet={current.balanceSheet} key={`${current.company.ticker}-detail`} part="detail" presentation={current.cashDebt} /> : undefined}
@@ -457,26 +515,16 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
       ) : null}
 
       {connection ? (
-        <WorkItThrough title="Trace each connection yourself">
+        <WorkItThrough title="Which statement shows one day?">
           <ThreeStatementsLearning data={connection} part="practice" />
         </WorkItThrough>
       ) : null}
 
       <Section label="What you can say now" title="Your line for Part 4, complete." tone="bone">
-        {connection && v && position ? (
+        {position ? (
           <SayLine
             conceptId="three-statements-connect"
-            sentence={
-              <>
-                <OwnOweClause entry={position} />
-                <CashBorrowClause entry={position} />{" "}
-                Over FY{connection.filing.fiscalYear}, cash changed by{" "}
-                <InlineNum kind="reported">{`${v.netChangeInCash >= 0 ? "+" : ""}${formatBillions(v.netChangeInCash)}`}</InlineNum>, from{" "}
-                <InlineNum kind="reported">{formatBillions(v.beginningCash)}</InlineNum> to{" "}
-                <InlineNum kind="reported">{formatBillions(v.endingCash)}</InlineNum>
-                {sameCash ? ", the same cash figure the balance sheet shows." : `; the balance sheet shows ${balanceCash === undefined ? "a different figure" : formatBillions(balanceCash)} for cash.`}
-              </>
-            }
+            sentence={<PositionLine entry={position} />}
             lookAt={[
               "Whether the year’s cash change matches the gap between this year’s and last year’s balance sheets.",
               "Which activity moved cash the most.",
@@ -486,7 +534,6 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
         ) : (
           <Unavailable>This line stays empty until all three statements load.</Unavailable>
         )}
-        {position ? <NonCurrentNote entry={position} /> : null}
       </Section>
 
       <Section label="Keep in mind" title="Three things." tone="white">

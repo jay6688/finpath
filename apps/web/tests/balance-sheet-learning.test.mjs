@@ -315,7 +315,9 @@ test("builds traceable derived evidence for the cash and securities total", () =
     ],
   );
   assert.match(total.limitation, /not a company-reported total/);
-  assert.match(total.limitation, /does not expect to turn into cash within a year/);
+  // Apple's own filing: non-current means the securities mature in more than a year.
+  assert.match(total.limitation, /classifies as non-current: they mature in more than a year\./);
+  assert.doesNotMatch(total.limitation, /within a year|expect to turn/);
 
   const microsoft = buildBalanceSheetEvidence(makeDirectBalanceSheet("MSFT")).cashAndSecurities;
   assert.equal(microsoft.calculation.exactResult, 76_843_000_000);

@@ -248,7 +248,6 @@ test("Work it through holds only practice; material that repeats the skeleton si
     ["lesson-cash", "InvestingFinancingCashFlowLearning"],
     ["lesson-cash", "FreeCashFlowLearning"],
     ["lesson-position", "BalanceSheetLearning"],
-    ["lesson-position", "CashDebtLearning"],
     ["lesson-position", "ThreeStatementsLearning"],
   ];
   for (const [file, body] of pairs) {
@@ -334,7 +333,9 @@ test("phase B practice drops what the skeleton already shows; the detail keeps i
   assert.match(await read("cash-debt-learning"), /\{showDetail \? \(\s*<>\s*<figure className=\{styles\.comparison\}/);
   const three = await read("three-statements-learning");
   assert.match(three, /\{showDetail \? \(\s*<>\s*<section className="three-statements-stage" data-three-stage="roles">/);
-  assert.match(three, /data-three-stage="lines"/);
+  // Lesson 11: the trace is a demonstration, so it sits in detail; practice is the date check.
+  assert.match(three, /\{showDetail \? \(\s*<>\s*<section className="three-statements-stage" data-three-stage="trace">/);
+  assert.match(three, /\{showPractice \? \(\s*<>\s*<section className="three-statements-stage" data-three-stage="completion">/);
   assert.equal((three.match(/markExplored\(\["three-statements-connect"\]\)/g) ?? []).length, 1);
 });
 
@@ -379,4 +380,83 @@ test("every CSS variable the app uses is defined somewhere (no silent dark-on-da
   }
   const missing = [...used].filter((name) => !defined.has(name));
   assert.deepEqual(missing, []);
+});
+
+/* ---------------- Phase B review fixes ---------------- */
+
+test("lesson 10 splits the position into its pieces and practises the maturity switch", async () => {
+  const [position, toggle, cashDebt] = await Promise.all([
+    readSource("components/v3/lesson-position.tsx"),
+    readSource("components/v3/maturity-toggle.tsx"),
+    readSource("components/cash-debt-learning.tsx"),
+  ]);
+  const lesson10 = position.slice(position.indexOf("export function V3CashDebtLesson"), position.indexOf("/* ---------------- Lesson 11"));
+  // No single cash-and-securities total as the big number.
+  assert.match(lesson10, /<Hero>[^]*<PositionPieces entry=\{current\} \/>[^]*<\/Hero>/);
+  assert.doesNotMatch(lesson10, /size="xl"/);
+  assert.match(position, /data-long=\{piece\.long \? "" : undefined\}/);
+  // Practice is the switch; the yes/no check moved to detail.
+  assert.match(lesson10, /<WorkItThrough[^]*<MaturityLab entry=\{current\} \/>/);
+  assert.doesNotMatch(lesson10, /part="practice"/);
+  assert.match(cashDebt, /\{showDetail \? \(\s*<>\s*<section className=\{styles\.application\}/);
+  assert.match(toggle, /role="switch"/);
+  assert.match(toggle, /aria-checked=\{include\}/);
+  assert.equal((toggle.match(/markExplored\(\["cash-and-debt"\]\)/g) ?? []).length, 1);
+  // A company without longer-dated securities is told so, never shown a 0.
+  assert.match(toggle, /nonCurrentSecurities: number \| null/);
+  assert.match(toggle, /so the switch changes nothing here/);
+});
+
+test("maturity wording comes from the filing and makes no liquidity claim", async () => {
+  const sources = await Promise.all(
+    [
+      "lib/balance-sheet-learning.ts",
+      "components/cash-debt-learning.tsx",
+      "components/financial-position-snapshot.tsx",
+      "components/v3/lesson-position.tsx",
+      "components/v3/maturity-toggle.tsx",
+    ].map(readSource),
+  );
+  for (const source of sources) {
+    assert.doesNotMatch(source, /expect(?:s|ed)? to (?:turn|realise|become)|available right now|used within a year|beyond a year/i);
+  }
+  const lib = sources[0];
+  assert.match(lib, /based on each instrument's underlying\n\/\/ maturity/);
+  assert.match(lib, /AAPL: "they mature in more than a year"/);
+});
+
+test("each completed checkup line is one short fact; drafts state only their own lesson", async () => {
+  const [revenue, income, cash, position, sentences] = await Promise.all([
+    readSource("components/v3/lesson-revenue.tsx"),
+    readSource("components/v3/lesson-income.tsx"),
+    readSource("components/v3/lesson-cash.tsx"),
+    readSource("components/v3/lesson-position.tsx"),
+    readSource("components/v3/business-sentences.ts"),
+  ]);
+  const sentenceOf = (source, id) => {
+    const at = source.indexOf(`conceptId="${id}"`);
+    const start = source.indexOf("sentence={", at);
+    return source.slice(start, source.indexOf("lookAt=", start));
+  };
+  // Line 1: how the company gets paid, condensed.
+  assert.match(sentenceOf(revenue, "revenue-growth"), /^sentence=\{businessSentence\(selected\)\}/);
+  for (const short of sentences.matchAll(/short: "([^"]+)"/g)) {
+    assert.ok(short[1].split(/\s+/).length <= 30, short[1]);
+  }
+  // Line 2: per $100 kept, against the year before; no net income clause.
+  assert.doesNotMatch(sentenceOf(income, "net-profit-margin"), /net-income/);
+  assert.match(sentenceOf(income, "net-profit-margin"), /perHundred\(apple\)[^]*perHundred\(prior\)/);
+  // Line 3 and line 4: one clause each, not the drafts stacked together.
+  assert.match(sentenceOf(cash, "free-cash-flow"), /^sentence=\{<OperatingClause data=\{chain\} \/>\}/);
+  assert.match(sentenceOf(cash, "operating-cash-flow"), /^sentence=\{<OperatingDraft data=\{chain\} \/>\}/);
+  assert.match(sentenceOf(cash, "investing-financing-cash-flow"), /^sentence=\{<ActivityClause data=\{chain\} \/>\}/);
+  assert.match(sentenceOf(position, "cash-and-debt"), /^sentence=\{<CashBorrowDraft entry=\{current\} \/>\}/);
+  assert.match(sentenceOf(position, "three-statements-connect"), /^sentence=\{<PositionLine entry=\{position\} \/>\}/);
+});
+
+test("bars are a tinted track with a solid fill, never a bordered box", async () => {
+  const css = await readSource("components/v3/v3.module.css");
+  const track = css.match(/\.barTrack \{[^}]*\}/)?.[0] ?? "";
+  assert.doesNotMatch(track, /border/);
+  assert.match(css, /\.tone_navy \.barTrack \{\s*background: rgb\(255 250 243 \/ 16%\);\s*\}/);
 });

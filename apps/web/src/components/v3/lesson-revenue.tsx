@@ -5,7 +5,7 @@ import type { AnnualFinancialFact } from "@/lib/api";
 import { getBusinessModelProfile } from "@/content/business-models";
 import { formatRevenueGrowthRate, type RevenueGrowthRow } from "@/lib/history-insight";
 
-import { howItGetsPaid } from "./business-sentences";
+import { howItGetsPaidShort } from "./business-sentences";
 import { getLesson } from "@/lib/lesson-catalog";
 import type { LatestRevenue, RevenueLessonData } from "@/lib/v3-data";
 
@@ -83,10 +83,11 @@ function RevenueBars({ entries, selectedTicker }: { entries: LatestRevenue[]; se
 }
 
 /** The lesson 1 sentence for the selected company, which line 1 builds on. */
+/** The completed Part 1 line: how the company gets paid, condensed. */
 function businessSentence(selected: RevenueLessonData["selected"]): string {
   if (!selected) return "";
   try {
-    return howItGetsPaid(getBusinessModelProfile(selected.ticker));
+    return howItGetsPaidShort(getBusinessModelProfile(selected.ticker));
   } catch {
     return "";
   }
@@ -142,7 +143,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
             conceptId="revenue"
             sentence={
               <>
-                {businessSentence(selected)} In FY{current.latest.fiscalYear}, it took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum>.
+                In FY{current.latest.fiscalYear}, {shortCompanyName(current.company.name)} took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum>.
               </>
             }
             lookAt={[
@@ -285,24 +286,10 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
       ) : null}
 
       <Section label="What you can say now" title="Your line for Part 1, complete." tone="bone">
-        {current && latest ? (
+        {businessSentence(selected) ? (
           <SayLine
             conceptId="revenue-growth"
-            sentence={
-              <>
-                {businessSentence(selected)} In FY{latest.fiscalYear}, it took in{" "}
-                <InlineNum kind="reported">{formatBillions(latest.current.value)}</InlineNum>,{" "}
-                {latest.direction === "unchanged" ? (
-                  "the same as the year before"
-                ) : (
-                  <>
-                    <InlineNum kind="calculated">{absRate(latest)}</InlineNum>{" "}
-                    {latest.direction === "increase" ? "more" : "less"} than the year before
-                  </>
-                )}
-                .
-              </>
-            }
+            sentence={businessSentence(selected)}
             lookAt={[
               "Several years in a row, not just the latest one.",
               "Whether one unusual year makes the change look bigger or smaller.",
@@ -310,7 +297,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
             ]}
           />
         ) : (
-          <Unavailable>This line stays empty until two years of Revenue load.</Unavailable>
+          <Unavailable>This line stays empty until the company’s reviewed business description loads.</Unavailable>
         )}
       </Section>
 

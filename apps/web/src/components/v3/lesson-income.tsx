@@ -318,8 +318,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
             conceptId="net-profit-margin"
             sentence={
               <>
-                In FY{apple.statement.statement.fiscalYear}, Apple kept{" "}
-                <InlineNum kind="reported">{formatBillions(apple.lines["net-income"])}</InlineNum> after all costs and taxes: about{" "}
+                In FY{apple.statement.statement.fiscalYear}, Apple kept about{" "}
                 <InlineNum kind="calculated">{perHundred(apple)}</InlineNum> of every $100 in sales
                 {prior ? (
                   <>

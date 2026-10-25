@@ -166,7 +166,7 @@ export function ThreeStatementsLearning({ data, part }: Props & {
       </>
       ) : null}
 
-      {showPractice ? (
+      {showDetail ? (
       <>
       <section className="three-statements-stage" data-three-stage="trace">
         <p className="cash-section__number">{part === undefined ? "02 · " : null}Follow the reviewed links</p>
@@ -177,15 +177,11 @@ export function ThreeStatementsLearning({ data, part }: Props & {
               <small>Period performance</small>
             </header>
             <div className="statement-trace-equation">
-              {part === undefined ? (
-                <>
-                <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
-                <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
-                <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
-                <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
-                <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
-                </>
-              ) : null}
+              <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
+              <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
+              <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
+              <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
+              <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
               <div className="statement-trace-equation__result"><span>Net Income</span><strong>{formatBillions(values.netIncome)}</strong></div>
             </div>
             <p><b>{connectionLabels[incomeArithmetic.type]}</b> · {incomeArithmetic.label}</p>
@@ -204,13 +200,9 @@ export function ThreeStatementsLearning({ data, part }: Props & {
               <small>Apple reported · Net Income is not cash</small>
             </div>
             <div className="statement-trace-equation">
-              {part === undefined ? (
-                <>
-                <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
-                <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
-                <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
-                </>
-              ) : null}
+              <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
+              <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
+              <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
               <div className="statement-trace-equation__result"><span>Reported change in cash</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
             </div>
             <p><b>{connectionLabels[cashArithmetic.type]}</b> · {cashArithmetic.label}</p>
@@ -223,19 +215,13 @@ export function ThreeStatementsLearning({ data, part }: Props & {
               <span>Balance Sheet</span>
               <small>Position as of {filing.asOfDate}</small>
             </header>
-            {part === undefined ? (
-              <div className="statement-balance-bridge">
-                <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-                <b>+</b>
-                <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
-                <b>=</b>
-                <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-              </div>
-            ) : (
-              <div className="statement-trace-equation">
-                <div className="statement-trace-equation__result"><span>Ending cash, cash equivalents &amp; restricted cash</span><strong>{formatBillions(values.endingCash)}</strong></div>
-              </div>
-            )}
+            <div className="statement-balance-bridge">
+              <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+              <b>+</b>
+              <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
+              <b>=</b>
+              <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
+            </div>
             <p>
               The ending value and Balance Sheet Cash and cash equivalents match exactly in this reviewed Apple filing.
             </p>
@@ -256,33 +242,6 @@ export function ThreeStatementsLearning({ data, part }: Props & {
         </aside>
       </section>
       </>
-      ) : null}
-
-      {part === "detail" ? (
-      <section className="three-statements-stage" data-three-stage="lines">
-        <p className="cash-section__number">The lines behind the trace</p>
-        <div className="statement-trace-equation">
-          <div><span>Revenue</span><strong>{formatBillions(values.revenue)}</strong></div>
-          <div><span>Cost of Sales</span><strong>−{formatBillions(values.costOfSales)}</strong></div>
-          <div><span>Operating Expenses</span><strong>−{formatBillions(values.operatingExpenses)}</strong></div>
-          <div><span>Other Income/(Expense), net</span><strong>{formatSignedBillions(values.otherIncomeExpenseNet)}</strong></div>
-          <div><span>Tax</span><strong>−{formatBillions(values.incomeTaxProvision)}</strong></div>
-          <div className="statement-trace-equation__result"><span>Net Income</span><strong>{formatBillions(values.netIncome)}</strong></div>
-        </div>
-        <div className="statement-trace-equation">
-          <div><span>Operating activities</span><strong>{formatSignedBillions(values.operatingCashFlow)}</strong></div>
-          <div><span>Investing activities</span><strong>{formatSignedBillions(values.investingCashFlow)}</strong></div>
-          <div><span>Financing activities</span><strong>{formatSignedBillions(values.financingCashFlow)}</strong></div>
-          <div className="statement-trace-equation__result"><span>Reported change in cash</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
-        </div>
-        <div className="statement-balance-bridge">
-          <div><span>Beginning balance</span><strong>{formatBillions(values.beginningCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-          <b>+</b>
-          <div><span>Reported change</span><strong>{formatSignedBillions(values.netChangeInCash)}</strong></div>
-          <b>=</b>
-          <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
-        </div>
-      </section>
       ) : null}
 
       {showDetail ? (

@@ -4,6 +4,7 @@ import type { CompanyBalanceSheet, SupportedCompany } from "@/lib/api";
 import {
   buildCashDebtPresentation,
   cashAndSecuritiesLabel,
+  nonCurrentSecuritiesBasis,
   type CashDebtPresentation,
 } from "@/lib/balance-sheet-learning";
 import { EvidenceDataError } from "@/lib/evidence";
@@ -80,7 +81,11 @@ export function FinancialPositionSnapshot({ balanceSheet, company }: Props) {
         {statement.otherClaims.length ? " + separately presented claims" : ""} + Equity.
       </p>
       {cashDebt ? (
-        <CashDebtFigures companyName={company.name} presentation={cashDebt} />
+        <CashDebtFigures
+          basis={nonCurrentSecuritiesBasis(company.ticker)}
+          companyName={company.name}
+          presentation={cashDebt}
+        />
       ) : (
         <p className="financial-position__asset-note">
           FinPath could not build the cash, securities and borrowings comparison
@@ -103,9 +108,11 @@ export function FinancialPositionSnapshot({ balanceSheet, company }: Props) {
 // totals are labelled differently, and the total comes only from the shared
 // presentation (never a zero or partial stand-in).
 function CashDebtFigures({
+  basis,
   companyName,
   presentation,
 }: {
+  basis: string | null;
   companyName: string;
   presentation: CashDebtPresentation;
 }) {
@@ -125,7 +132,7 @@ function CashDebtFigures({
             <small>
               Company reported ·{" "}
               {security.horizon === "non-current"
-                ? "non-current: not expected to turn into cash within a year"
+                ? `non-current${basis ? `: ${basis}` : ""}`
                 : "current"}
             </small>
           </div>
@@ -163,9 +170,8 @@ function CashDebtFigures({
       </dl>
       {total?.includesNoncurrent ? (
         <p className="financial-position__asset-note" data-securities="includes-noncurrent">
-          The total includes non-current marketable securities, which {companyName}{" "}
-          does not expect to turn into cash within a year. It is not the same as
-          money available right now.
+          The total includes securities {companyName} classifies as non-current
+          {basis ? `: ${basis}` : ""}.
         </p>
       ) : null}
       {presentation.cashAndSecuritiesStatus === "no-reviewed-securities" ? (

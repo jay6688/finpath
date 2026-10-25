@@ -45,7 +45,18 @@ function cashVerb(amount: number): { verb: string; abs: number } {
   return amount >= 0 ? { verb: "added", abs: amount } : { verb: "used", abs: -amount };
 }
 
-/* Shared sentence fragments so the Part 3 line grows lesson by lesson. */
+/* Part 3 line. Each draft states only its own lesson's fact; lesson 8 completes
+   the line with the one fact that answers Part 3 (cash from operations next to
+   net income). A completed line stays within about 30 words. */
+function OperatingDraft({ data }: { data: CapstoneData }) {
+  return (
+    <>
+      In FY{data.filing.fiscalYear}, Apple’s day-to-day operations brought in{" "}
+      <InlineNum kind="reported">{formatBillions(value(data.cash.operatingCashFlow))}</InlineNum> of cash.
+    </>
+  );
+}
+
 function OperatingClause({ data }: { data: CapstoneData }) {
   return (
     <>
@@ -61,17 +72,8 @@ function ActivityClause({ data }: { data: CapstoneData }) {
   const financing = cashVerb(value(data.cash.activityEvidence.financing));
   return (
     <>
-      {" "}Investing activities {investing.verb} <InlineNum kind="reported">{formatBillions(investing.abs)}</InlineNum> and financing
+      In FY{data.filing.fiscalYear}, investing activities {investing.verb} <InlineNum kind="reported">{formatBillions(investing.abs)}</InlineNum> and financing
       activities {financing.verb} <InlineNum kind="reported">{formatBillions(financing.abs)}</InlineNum>.
-    </>
-  );
-}
-
-function FreeCashClause({ data }: { data: CapstoneData }) {
-  return (
-    <>
-      {" "}After money spent on property and equipment, <InlineNum kind="calculated">{formatBillions(data.cash.freeCashFlow.calculation.exactResult)}</InlineNum>{" "}
-      was left as free cash flow.
     </>
   );
 }
@@ -140,7 +142,10 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
               </div>
             ))}
           </div>
-          <p className={styles.fine}>Apple’s cash flow statement shows the adjustments between the two; the next section walks through them.</p>
+          <p className={styles.fine}>
+            {max > 0 && Math.abs(ni - ocf) / max < 0.05 ? "The bars are almost the same length: the gap is " : "The gap is "}<InlineNum kind="calculated">{formatBillions(Math.abs(ni - ocf))}</InlineNum>. Apple’s cash flow
+            statement shows the adjustments between the two; the next section walks through them.
+          </p>
         </Section>
       ) : null}
 
@@ -154,7 +159,7 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
         {chain ? (
           <SayLine
             conceptId="operating-cash-flow"
-            sentence={<OperatingClause data={chain} />}
+            sentence={<OperatingDraft data={chain} />}
             lookAt={[
               "Whether cash from operations stays close to net income over several years.",
               "Big one-off items that move one but not the other.",
@@ -265,12 +270,7 @@ export function V3ActivityLesson({ data }: { data: CashLessonData<CashActivityPr
         {chain ? (
           <SayLine
             conceptId="investing-financing-cash-flow"
-            sentence={
-              <>
-                <OperatingClause data={chain} />
-                <ActivityClause data={chain} />
-              </>
-            }
+            sentence={<ActivityClause data={chain} />}
             lookAt={[
               "Which specific lines drove investing and financing, not just the totals.",
               "Whether the same pattern repeats over several years.",
@@ -388,13 +388,7 @@ export function V3FreeCashLesson({ data }: { data: CashLessonData<FreeCashFlowPr
         {chain ? (
           <SayLine
             conceptId="free-cash-flow"
-            sentence={
-              <>
-                <OperatingClause data={chain} />
-                <ActivityClause data={chain} />
-                <FreeCashClause data={chain} />
-              </>
-            }
+            sentence={<OperatingClause data={chain} />}
             lookAt={[
               "Free cash flow over several years, not just one.",
               "Whether spending on property and equipment is unusually high or low this year.",

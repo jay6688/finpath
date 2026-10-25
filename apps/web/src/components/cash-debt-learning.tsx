@@ -8,6 +8,8 @@ import type { CompanyBalanceSheet } from "@/lib/api";
 import {
   buildBalanceSheetEvidence,
   cashAndSecuritiesLabel,
+  describeNonCurrentSecurities,
+  nonCurrentSecuritiesBasis,
   type CashDebtPresentation,
 } from "@/lib/balance-sheet-learning";
 
@@ -37,10 +39,10 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
   /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
   part?: "practice" | "detail";
 }) {
-  const showPractice = part !== "detail";
   const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { company, statement, dataStatus } = balanceSheet;
+  const nonCurrentBasis = nonCurrentSecuritiesBasis(company.ticker);
   const evidence = buildBalanceSheetEvidence(balanceSheet);
   const cashAndSecurities = presentation.cashAndSecuritiesPosition;
   const [selectedPosition, setSelectedPosition] = useState<string | null>(null);
@@ -137,8 +139,8 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
               <strong>{security.label}</strong>
               <small>
                 {security.horizon === "non-current"
-                  ? "Non-current: the company does not expect to turn these into cash within a year."
-                  : "Current: the company classifies these as assets it expects to realise within a year."}
+                  ? describeNonCurrentSecurities(company.ticker)
+                  : "Current: the company classifies these as current assets."}
               </small>
             </div>
             <div className={styles.track} aria-hidden="true">
@@ -225,9 +227,8 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
 
         {cashAndSecurities?.includesNoncurrent ? (
           <p className={styles.comparisonNote} data-securities="includes-noncurrent">
-            The total includes non-current marketable securities. {company.name}{" "}
-            does not expect to turn that portion into cash within a year, so it is
-            not the same as money available right now.
+            The total includes securities {company.name} classifies as non-current
+            {nonCurrentBasis ? `: ${nonCurrentBasis}` : ""}.
           </p>
         ) : null}
       </figure>
@@ -323,7 +324,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
               <h4>{selectedSecurity.position.label}</h4>
               <p>
                 {selectedSecurity.position.horizon === "non-current"
-                  ? "The company classifies these securities as non-current, so it does not expect to turn them into cash within a year."
+                  ? `The company classifies these securities as non-current${nonCurrentBasis ? `: ${nonCurrentBasis}` : ""}.`
                   : "The company classifies these as current assets, separate from cash and cash equivalents."}
               </p>
               <EvidenceInspector
@@ -413,7 +414,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
       </>
       ) : null}
 
-      {showPractice ? (
+      {showDetail ? (
       <>
 
       <section className={styles.application} aria-labelledby="cash-debt-check">
