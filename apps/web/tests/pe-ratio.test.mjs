@@ -76,7 +76,7 @@ test("Lesson 13 source preserves annual Diluted EPS, educational-price, and valu
     readSource("app/learn/company-analysis/pe-ratio/page.tsx"),
     readSource("components/pe-ratio-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("lib/lesson-catalog.ts"),
     readSource("app/explore/page.tsx"),
   ]);
   const [loader, v3Lesson, labs] = await Promise.all([

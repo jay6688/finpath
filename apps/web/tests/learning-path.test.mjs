@@ -276,14 +276,14 @@ test("Revenue and Revenue Growth keep independent meaningful completion triggers
   const [explorer, context, sequence] = await Promise.all([
     readSource("components/revenue-growth-explorer.tsx"),
     readSource("components/revenue-history-context.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("components/v3/pager.tsx"),
   ]);
   const progress = markConceptsExplored(createDefaultLearningProgress(), ["revenue"]);
 
   assert.deepEqual(progress.exploredConceptIds, ["revenue"]);
   assert.match(explorer, /id=\{part === "detail" \? undefined : "revenue-growth"\}/);
   assert.match(explorer, /markExplored\(\["revenue-growth"\]\)/);
-  assert.match(sequence, /completeCurrentOnNext[^]*markExplored\(\[currentConceptId\]\)/);
+  assert.match(sequence, /if \(completeCurrentOnNext\) markExplored\(\[conceptId\]\)/);
   assert.doesNotMatch(context, /markExplored|useLearningProgress/);
   assert.doesNotMatch(explorer, /useEffect\([^]*markExplored/);
 });
@@ -310,12 +310,11 @@ test("Profit and Net Profit Margin record meaningful use without requiring corre
 });
 
 test("Home and Learn expose derived states, real routes, and no fabricated duration", async () => {
-  const [home, path, navigation, catalog, chapters] = await Promise.all([
+  const [home, path, navigation, catalog] = await Promise.all([
     readSource("components/v3/progress.tsx"),
     readSource("components/v3/home.tsx"),
     readSource("components/app-navigation.tsx"),
     readSource("lib/lesson-catalog.ts"),
-    readSource("lib/lesson-chapters.ts"),
   ]);
 
   assert.match(home, /isHydrated \? deriveHomeRecommendation\(state\.progress\)/);
@@ -324,7 +323,7 @@ test("Home and Learn expose derived states, real routes, and no fabricated durat
   assert.match(home, /lessonParts\.map/);
   assert.match(home, /Course complete/);
   assert.match(path, /<LessonParts showGoals \/>/);
-  assert.match(chapters, /lessonIds\.map\(getLesson\)/);
+  assert.match(catalog, /export function lessonsInPart/);
   assert.match(catalog, /href: "\/learn\/company-analysis\/operating-cash-flow"/);
   assert.doesNotMatch(path, /href=.*More concepts coming/);
   assert.match(navigation, /href: "\/learn"/);

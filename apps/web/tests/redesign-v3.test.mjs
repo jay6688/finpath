@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-import { getLessonChapter, lessonChapters } from "../src/lib/lesson-chapters.ts";
 import {
   getLesson,
   lessonCatalog,
@@ -24,27 +23,19 @@ const readSource = (relativePath) =>
 
 test("five parts and a finishing lesson present every lesson exactly once, in catalog order", () => {
   assert.deepEqual(
-    lessonChapters.map((chapter) => [chapter.title, chapter.lessons.map((lesson) => lesson.id)]),
+    lessonParts.map((part) => [part.question, lessonsInPart(part.number).map((lesson) => lesson.id)]),
     [
       ["How does it make money?", ["business-model", "revenue", "revenue-growth"]],
       ["How much does it earn?", ["profit", "net-profit-margin"]],
       ["Does its profit show up as cash?", ["operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"]],
       ["What does it own, and what does it owe?", ["balance-sheet", "cash-and-debt", "three-statements-connect"]],
       ["At a price you choose, how many times its yearly earnings is that?", ["eps-and-share-count", "market-cap", "pe-ratio"]],
-      ["Finish: your company checkup", ["capstone"]],
     ],
   );
-  const grouped = lessonChapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id));
+  const grouped = [...lessonParts.flatMap((part) => lessonsInPart(part.number).map((lesson) => lesson.id)), "capstone"];
   assert.deepEqual(grouped, lessonCatalog.map((lesson) => lesson.id));
   assert.equal(new Set(grouped).size, 15);
-  assert.equal(getLessonChapter("capstone").id, "finish-the-checkup");
-
-  for (const part of lessonParts) {
-    assert.deepEqual(
-      lessonsInPart(part.number).map((lesson) => lesson.id),
-      lessonChapters[part.number - 1].lessons.map((lesson) => lesson.id),
-    );
-  }
+  assert.equal(getLesson("capstone").part, null);
   assert.deepEqual(lessonCatalog.map((lesson) => lesson.number), Array.from({ length: 15 }, (_, index) => index + 1));
 });
 
@@ -445,7 +436,7 @@ test("maturity wording comes from the filing and makes no liquidity claim", asyn
     [
       "lib/balance-sheet-learning.ts",
       "components/cash-debt-learning.tsx",
-      "components/financial-position-snapshot.tsx",
+      "components/v3/explore.tsx",
       "components/v3/lesson-position.tsx",
       "components/v3/maturity-toggle.tsx",
     ].map(readSource),

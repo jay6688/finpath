@@ -147,7 +147,7 @@ test("Lesson 12 source keeps educational input separate from provider-backed Mar
     readSource("app/learn/company-analysis/market-cap/page.tsx"),
     readSource("components/market-cap-learning.tsx"),
     readSource("components/shares-outstanding-evidence-inspector.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("lib/lesson-catalog.ts"),
     readSource("app/explore/page.tsx"),
   ]);
   const [loader, v3Lesson, labs] = await Promise.all([

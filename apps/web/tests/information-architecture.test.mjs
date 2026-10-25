@@ -60,23 +60,20 @@ test("all fifteen concepts have canonical Learn pages with learning identity", a
   }
 });
 
-test("lesson shell expresses Learn hierarchy, ordered navigation, and Explore cross-link", async () => {
-  const [shell, sequence, catalog] = await Promise.all([
-    readSource("components/lesson-shell.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+test("lesson frame expresses Learn hierarchy, ordered navigation, and company-preserving links", async () => {
+  const [ui, pager, catalog] = await Promise.all([
+    readSource("components/v3/ui.tsx"),
+    readSource("components/v3/pager.tsx"),
     readSource("lib/lesson-catalog.ts"),
   ]);
 
-  assert.match(shell, /Home/);
-  assert.match(shell, /href="\/learn"/);
-  assert.match(shell, /Company Analysis Basics/);
-  assert.match(shell, /Lesson \{lesson\.number\} of \{lessonCatalog\.length\}/);
-  assert.match(sequence, /Previous lesson/);
-  assert.match(sequence, /Next lesson/);
-  assert.match(sequence, /selectedCompany\?\.slug \?\? "aapl"/);
-  assert.match(sequence, /Explore \{selectedCompany\?\.ticker \?\? "AAPL"\}/);
-  assert.match(sequence, /More concepts coming/);
-  assert.doesNotMatch(sequence, /EPS|P\/E/);
+  assert.match(ui, /<Link href="\/learn">Learn<\/Link>/);
+  assert.match(ui, /Part \$\{part\.number\}: \$\{part\.question\}/);
+  assert.match(ui, /Lesson \{lesson\.number\} of \{lessonCatalog\.length\}/);
+  assert.match(pager, /getAdjacentLessons\(conceptId\)/);
+  assert.match(pager, /← Lesson \{previous\.number\}/);
+  assert.match(pager, /Lesson \{next\.number\} →/);
+  assert.match(pager, /companyAwareLessons\.has\(lesson\.id\) \? `\$\{lesson\.href\}\$\{query\}` : lesson\.href/);
 
   for (const [slug] of canonicalLessons) {
     assert.match(catalog, new RegExp(`/learn/company-analysis/${slug}`));

@@ -8,7 +8,7 @@
 // resolved price choice and a reviewed note.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { EvidenceDetails } from "@/components/capstone-learning";
+import { EvidenceDetails } from "@/components/capstone-evidence-details";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import type { CapstoneData } from "@/lib/capstone-data";
 import {

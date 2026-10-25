@@ -492,14 +492,13 @@ test("rejects wrong instant identity, unsafe source, missing facts, and bad arit
 });
 
 test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", async () => {
-  const [page, component, styles, catalog, progress, companyPage, snapshot] = await Promise.all([
+  const [page, component, styles, catalog, progress, companyPage] = await Promise.all([
     readFile(new URL("../src/app/learn/company-analysis/balance-sheet/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/balance-sheet-learning.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/components/balance-sheet-learning.module.css", import.meta.url), "utf8"),
     readFile(new URL("../src/lib/lesson-catalog.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/lib/learning-progress.ts", import.meta.url), "utf8"),
     readFile(new URL("../src/app/company/[ticker]/page.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/financial-position-snapshot.tsx", import.meta.url), "utf8"),
   ]);
 
   // V3 page: the loader validates and builds; the V3 lesson places the V2 body.
@@ -513,7 +512,7 @@ test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", a
   assert.match(loaderV3, /validateBalanceSheetForLesson/);
   assert.match(loaderV3, /buildBalanceSheetPresentation/);
   assert.match(lessonV3, /<BalanceSheetLearning[^>]*presentation=\{current\.position\}/);
-  assert.match(component, /financial position at one\s+reporting\s+date/i);
+  assert.match(component, /owned and owed at one\s+reporting\s+date/i);
   assert.match(component, /resources recognized on the Balance Sheet/i);
   assert.match(component, /obligations recognized on the Balance Sheet/i);
   assert.match(component, /residual accounting interest after liabilities/i);
@@ -536,9 +535,7 @@ test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", a
   const explore = await readFile(new URL("../src/components/v3/explore.tsx", import.meta.url), "utf8");
   assert.match(explore, /What it owns and owes/);
   assert.match(explore, /\/learn\/company-analysis\/balance-sheet\$\{q\}/);
-  assert.match(snapshot, /Financial position/);
-  assert.match(snapshot, /Understand the Balance Sheet/);
-  assert.doesNotMatch(`${page}${component}${companyPage}${snapshot}`, /359241000000|758376000000|284668000000/);
+  assert.doesNotMatch(`${page}${component}${companyPage}${explore}`, /359241000000|758376000000|284668000000/);
 });
 
 test("Balance Sheet anchor selection cannot write progress and completion stays submission-only", async () => {

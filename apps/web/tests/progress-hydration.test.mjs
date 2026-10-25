@@ -75,30 +75,26 @@ test("blocked localStorage resolves to the honest default only after the read at
 });
 
 test("the provider exposes one readiness contract shared by Home and Learn", async () => {
-  const [provider, home, learn, summary, sequence] = await Promise.all([
+  const [provider, progress] = await Promise.all([
     readSource("components/learning-progress-provider.tsx"),
     readSource("components/v3/progress.tsx"),
-    readSource("components/v3/progress.tsx"),
-    readSource("components/lesson-progress-summary.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
   ]);
 
   assert.match(provider, /createPendingLearningProgressState/);
   assert.match(provider, /resolveLearningProgressState/);
   assert.match(provider, /isHydrated/);
 
-  for (const consumer of [home, learn, summary, sequence]) {
+  // V3 Home and Learn read progress through one module.
+  for (const consumer of [progress]) {
     assert.match(consumer, /useLearningProgress/);
     assert.match(consumer, /isHydrated/);
   }
 });
 
 test("progress-sensitive surfaces render neutral pending copy before deriving claims", async () => {
-  const [home, learn, summary, sequence] = await Promise.all([
+  const [home, learn] = await Promise.all([
     readSource("components/v3/progress.tsx"),
     readSource("components/v3/progress.tsx"),
-    readSource("components/lesson-progress-summary.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
   ]);
 
   // V3 Home and Learn share one progress module with neutral pending copy.
@@ -106,10 +102,7 @@ test("progress-sensitive surfaces render neutral pending copy before deriving cl
   assert.match(home, /isHydrated \? deriveHomeRecommendation/);
   assert.match(learn, /if \(!recommendation\)[^]*Open the course/);
   assert.match(learn, /state\.isHydrated &&[^]*every/);
-  assert.match(summary, /Loading saved progress/);
-  assert.match(sequence, /isHydrated[^]*Loading saved progress/);
-
-  for (const consumer of [home, learn, summary]) {
+  for (const consumer of [home, learn]) {
     assert.doesNotMatch(consumer, /shimmer|animate-pulse/i);
   }
 });

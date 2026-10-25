@@ -144,7 +144,7 @@ test("lesson copy preserves weighted-average, reported-vs-verification, and mark
     readSource("app/learn/company-analysis/eps-and-share-count/page.tsx"),
     readSource("components/eps-share-count-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/company-example-selector.tsx"),
+    readSource("components/v3/ui.tsx"),
   ]);
 
   assert.match(page, /searchParams/);
@@ -159,13 +159,13 @@ test("lesson copy preserves weighted-average, reported-vs-verification, and mark
   assert.match(evidence, /Company-reported EPS/);
   assert.match(evidence, /FinPath verification/);
   assert.match(evidence, /eps\.unit/);
-  assert.match(selector, /router\.push/);
+  // Company switching is a plain link that keeps the lesson and changes ?company=.
+  assert.match(selector, /export function CompanySwitcher[^]*<Link[^]*href=\{hrefFor\(company\.slug\)\}/);
 });
 
 test("Explore adds an EPS snapshot and preserves the selected company in its deep link", async () => {
-  const [companyPage, snapshot, api] = await Promise.all([
+  const [companyPage, api] = await Promise.all([
     readSource("app/company/[ticker]/page.tsx"),
-    readSource("components/earnings-per-share-snapshot.tsx"),
     readSource("lib/api.ts"),
   ]);
 
@@ -174,10 +174,8 @@ test("Explore adds an EPS snapshot and preserves the selected company in its dee
   assert.match(exploreData, /can\.earningsPerShare/);
   assert.match(explore, /Diluted EPS/);
   assert.match(explore, /eps-and-share-count\$\{q\}/);
-  assert.match(snapshot, /Basic EPS/);
-  assert.match(snapshot, /Diluted EPS/);
-  assert.match(snapshot, /eps-and-share-count\?company=\$\{company\.slug\}/);
-  assert.doesNotMatch(snapshot, /market price|market cap|P\/E/i);
+  assert.match(explore, /Basic EPS/);
+  assert.match(explore, /FinPath has no approved price data/);
   assert.match(api, /earnings-per-share/);
 });
 
@@ -185,7 +183,8 @@ test("React source contains no hard-coded company EPS or share-count fallback va
   const sources = await Promise.all([
     readSource("components/eps-share-count-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/earnings-per-share-snapshot.tsx"),
+    readSource("components/v3/explore.tsx"),
+    readSource("components/v3/lesson-per-share.tsx"),
     readSource("app/learn/company-analysis/eps-and-share-count/page.tsx"),
   ]);
   const combined = sources.join("\n");

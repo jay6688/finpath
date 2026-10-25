@@ -179,7 +179,7 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
       <>
       <form className={styles.completion} onSubmit={submit}>
         <fieldset disabled={submitted}>
-          <legend>Which share count belongs in an annual EPS denominator?</legend>
+          <legend>Which share count should yearly EPS divide by?</legend>
           <p>Choose one, then submit. Any answer finishes the lesson; this isn’t a test.</p>
           <label>
             <input checked={answer === "period"} name="eps-denominator" onChange={() => setAnswer("period")} type="radio" />

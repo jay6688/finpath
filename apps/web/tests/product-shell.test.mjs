@@ -29,7 +29,6 @@ test("Home presents the V3 question path with real progress and destinations", a
 
 test("Company research keeps provenance and mobile-native exact records", async () => {
   const company = await readSource("components/v3/explore.tsx");
-  const snapshot = await readSource("components/revenue-metric-snapshot.tsx");
   const exactRecords = await readSource("components/revenue-exact-records.tsx");
 
   // V3 Explore: every row carries its SEC source and exact value; sections fold on phones.
@@ -41,7 +40,6 @@ test("Company research keeps provenance and mobile-native exact records", async 
   assert.doesNotMatch(company, /LearningUpNext|Understand the number/);
   const panel = await readSource("components/v3/panel.tsx");
   assert.match(panel, /matchMedia\("\(max-width: 640px\)"\)/);
-  assert.match(snapshot, /SEC \{latest\.form\}/);
   assert.match(exactRecords, /className="mobile-records"/);
   assert.match(exactRecords, /Open SEC filing/);
   assert.match(exactRecords, /fact\.accession/);

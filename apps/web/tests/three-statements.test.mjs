@@ -222,7 +222,7 @@ test("Lesson 10 is an Apple-only statement connection trace with truthful bounda
     readSource("components/three-statements-learning.tsx"),
     readSource("lib/lesson-catalog.ts"),
     readSource("lib/learning-progress.ts"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("components/v3/pager.tsx"),
     readSource("lib/three-statements-data.ts"),
   ]);
 
