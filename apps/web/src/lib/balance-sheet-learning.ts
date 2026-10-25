@@ -99,6 +99,28 @@ const securityHorizons = new Map<BalanceSheetLineId, "current" | "non-current">(
   ["noncurrent-marketable-securities", "non-current"],
 ]);
 
+// Why a company calls securities non-current, only where its own filing says
+// so. Apple FY2025 10-K, Note 1: it "classifies marketable debt securities as
+// either current or non-current based on each instrument's underlying
+// maturity." Classification describes maturity, not whether the securities
+// could be sold sooner, so FinPath does not turn it into a liquidity claim.
+const reviewedNonCurrentBasis: Partial<Record<string, string>> = {
+  AAPL: "they mature in more than a year",
+};
+
+/** The reviewed reason a company classifies securities as non-current, or null. */
+export function nonCurrentSecuritiesBasis(ticker: string): string | null {
+  return reviewedNonCurrentBasis[ticker.toUpperCase()] ?? null;
+}
+
+/** "Non-current: they mature in more than a year." or a neutral fallback. */
+export function describeNonCurrentSecurities(ticker: string): string {
+  const basis = nonCurrentSecuritiesBasis(ticker);
+  return basis
+    ? `Non-current: ${basis}.`
+    : "Non-current: the company classifies these as long-term on its Balance Sheet.";
+}
+
 export type CashDebtSecurityPosition = {
   kind: "reported-balance-sheet-position";
   id: BalanceSheetLineId;
@@ -505,6 +527,7 @@ function buildCashAndSecuritiesEvidence(
     0,
   );
   const includesNoncurrent = securities.some(({ horizon }) => horizon === "non-current");
+  const basis = nonCurrentSecuritiesBasis(response.company.ticker);
   return {
     kind: "derived",
     metric: { id: "cash-and-securities", label: cashAndSecuritiesLabel },
@@ -522,7 +545,7 @@ function buildCashAndSecuritiesEvidence(
     },
     limitation: `This is not a company-reported total.${
       includesNoncurrent
-        ? " It includes non-current securities, which the company does not expect to turn into cash within a year."
+        ? ` It includes securities the company classifies as non-current${basis ? `: ${basis}` : ""}.`
         : ""
     } It is not every financial resource the company has, and this number alone does not prove financial strength, weakness, solvency, valuation, or investment quality.`,
   };
