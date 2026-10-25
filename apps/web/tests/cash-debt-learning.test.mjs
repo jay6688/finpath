@@ -75,7 +75,9 @@ test("Cash & Debt shows securities and their total in the default comparison", a
   assert.match(figure, /data-total="cash-and-securities"/);
   assert.match(figure, /data-position=\{cashAndSecurities\.kind\}/);
   assert.match(figure, /data-position=\{security\.kind\}/);
-  assert.match(figure, /does not expect to turn these into cash within a year/);
+  assert.match(figure, /classifies as non-current/);
+  assert.match(figure, /nonCurrentBasis/);
+  assert.doesNotMatch(figure, /expect to turn|available right now/);
   assert.match(figure, /cashAndSecurities\?\.includesNoncurrent/);
   assert.match(figure, /only cash and cash equivalents are counted\./);
   assert.doesNotMatch(details, /securityPositions|supplementalFinancialAssets/);
@@ -122,7 +124,9 @@ test("Explore snapshot reuses the Cash & Debt presentation for securities", asyn
   assert.match(snapshot, /data-evidence="derived"/);
   assert.match(snapshot, /FinPath-derived: Cash and cash equivalents/);
   // Non-current boundary, Walmart cash-only note, and honest unavailable total.
-  assert.match(snapshot, /not expected to turn into cash within a year/);
+  assert.match(snapshot, /classifies as non-current/);
+  assert.match(snapshot, /nonCurrentSecuritiesBasis\(company\.ticker\)/);
+  assert.doesNotMatch(snapshot, /expect(?:ed)? to turn|available right now/);
   assert.match(snapshot, /includesNoncurrent/);
   assert.match(snapshot, /"no-reviewed-securities"[\s\S]*only cash and cash equivalents are counted/);
   assert.match(snapshot, /"unavailable-unclassified-line"[\s\S]*Unavailable/);
