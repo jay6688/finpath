@@ -34,7 +34,7 @@ export const appleBusinessModelProfile = {
   company,
   filing,
   summary:
-    "Apple designs and sells devices and related services. Its reviewed filing separates what it offers from the geographic segments management uses to report the business.",
+    "Apple designs and sells devices and related services. Its filing keeps what it sells separate from the regions management uses to report the business.",
   offerings: [
     {
       id: "apple-devices",

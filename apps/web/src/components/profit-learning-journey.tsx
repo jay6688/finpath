@@ -160,7 +160,7 @@ export function ProfitLearningJourney({
   );
   const exactRecord = (
       <details className={styles.exactRecord}>
-        <summary>Verify Apple’s exact record and SEC provenance</summary>
+        <summary>Check Apple’s exact numbers and where they come from</summary>
         <div className={styles.recordMeta}>
           <dl>
             <div>

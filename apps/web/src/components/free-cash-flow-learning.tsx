@@ -92,7 +92,7 @@ export function FreeCashFlowLearning({ cashFlowStatement,
   const textEquivalent = [
     `Reported Operating Cash Flow ${formatSignedBillions(presentation.operatingCashFlow.amount)}`,
     `reported PP&E statement cash effect ${formatSignedBillions(presentation.propertyPlantEquipment.statementCashEffect)}`,
-    `formula deduction magnitude ${formatMagnitudeBillions(presentation.propertyPlantEquipment.deductionMagnitude)}`,
+    `amount taken away ${formatMagnitudeBillions(presentation.propertyPlantEquipment.deductionMagnitude)}`,
     `FinPath-derived Free Cash Flow ${formatSignedBillions(presentation.freeCashFlow.amount)}`,
   ].join("; ");
 
@@ -183,7 +183,7 @@ export function FreeCashFlowLearning({ cashFlowStatement,
           data-kind={presentation.freeCashFlow.kind}
         >
           <div className={styles.termIdentity}>
-            <span>FinPath-derived</span>
+            <span>FinPath calculated</span>
             <strong>FinPath simple Free Cash Flow</strong>
           </div>
           <div className={styles.quantitativeArea} aria-hidden="true">
@@ -206,7 +206,7 @@ export function FreeCashFlowLearning({ cashFlowStatement,
       <>
       <aside className={styles.boundaries} aria-labelledby="fcf-boundaries">
         <p className="eyebrow" id="fcf-boundaries">Read the definition before the result</p>
-        <p><strong>Reported vs derived.</strong> {lessonContent.definition}</p>
+        <p><strong>Reported and calculated.</strong> {lessonContent.definition}</p>
         <p><strong>The word “Free.”</strong> {lessonContent.freeNameBoundary}</p>
         <p><strong>Definition boundary.</strong> {lessonContent.definitionBoundary}</p>
       </aside>

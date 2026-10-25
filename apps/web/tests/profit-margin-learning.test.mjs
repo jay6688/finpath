@@ -158,14 +158,14 @@ test("reviewed content keeps reported facts, derived calculation, and limitation
 
   assert.equal(content.accession, "0000320193-25-000079");
   assert.match(content.formula.heading, /derived/i);
-  assert.match(content.ruler.normalizedLabel, /Normalized Revenue reference/i);
+  assert.match(content.ruler.normalizedLabel, /Every \$100 of sales/i);
   assert.match(content.ruler.remainingBoundary, /not one expense line/i);
   assert.match(content.ruler.anchors["revenue-reference"].meaning, /whole being compared/i);
   assert.match(content.ruler.anchors["net-income-part"].meaning, /part measured against Revenue/i);
   assert.match(content.ruler.anchors["margin-relationship"].meaning, /derives this percentage/i);
   assert.match(content.misconceptionBoundary, /Revenue fell/i);
   assert.match(content.misconceptionBoundary, /cash/i);
-  assert.match(content.misconceptionBoundary, /reported by Apple/i);
+  assert.match(content.misconceptionBoundary, /number Apple reports/i);
   assert.match(content.terminology, /uses Net Income/i);
   assert.match(content.terminology, /not Apple’s ‘Gross margin’ dollar subtotal/i);
   assert.match(content.ratioBoundary, /does not mean.*cash/i);

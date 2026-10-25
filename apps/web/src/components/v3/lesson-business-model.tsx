@@ -142,7 +142,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
       </Section>
 
       <LessonPager conceptId="business-model" companySlug={company.slug} />
-      <NumberKey dataNote="Business descriptions reviewed from each company’s 10-K. Revenue from SEC company facts." />
+      <NumberKey dataNote="Business descriptions from each company’s 10-K, put in plain words by FinPath. Revenue from SEC company facts." />
     </V3Page>
   );
 }

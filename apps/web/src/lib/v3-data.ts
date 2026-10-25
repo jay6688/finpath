@@ -168,7 +168,7 @@ export type IncomeResult = ReconciledIncome | (Unavailable & { company: CompanyI
 export async function loadIncome(company: SupportedCompany, fiscalYear: number): Promise<IncomeResult> {
   const reviewedYears = company.reviewedFiscalYears?.incomeStatement ?? [company.reviewedFiscalYear];
   if (!company.capabilities.incomeStatement || !reviewedYears.includes(fiscalYear)) {
-    return { state: "unavailable", company: identity(company), fiscalYear, message: "No reviewed income statement yet" };
+    return { state: "unavailable", company: identity(company), fiscalYear, message: "FinPath hasn’t checked its income statement yet" };
   }
   try {
     const statement = await getCompanyIncomeStatement(company.ticker, fiscalYear);

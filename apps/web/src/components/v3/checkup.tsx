@@ -393,7 +393,7 @@ export function CheckupEvidence({ capstone }: { capstone: CapstoneData }) {
                 <span>
                   <strong>{record.label}</strong> · {record.displayValue}{" "}
                   <small>
-                    {record.provenance === "finpath-derived" ? "▲ FinPath calculated" : record.provenance === "reported" ? "■ reported" : "reviewed description"}
+                    {record.provenance === "finpath-derived" ? "▲ FinPath calculated" : record.provenance === "reported" ? "■ reported" : "from the filing’s description"}
                   </small>
                 </span>
                 <details>

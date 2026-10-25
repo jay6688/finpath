@@ -157,7 +157,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
             data-total="cash-and-securities"
           >
             <div className={styles.positionIdentity}>
-              <span>FinPath-derived balance-sheet position</span>
+              <span>FinPath calculated from the balance sheet</span>
               <strong>{cashAndSecurities.label}</strong>
               <small>
                 Cash and cash equivalents +{" "}
@@ -213,7 +213,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
           data-position={presentation.borrowingPosition.kind}
         >
           <div className={styles.positionIdentity}>
-            <span>FinPath-derived balance-sheet position</span>
+            <span>FinPath calculated from the balance sheet</span>
             <strong>FinPath simple borrowings</strong>
             <small>{statement.simpleBorrowings.definition}</small>
           </div>
@@ -307,7 +307,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
         <div aria-live="polite" className={styles.inspector}>
           {selectedPosition === "cash" ? (
             <>
-              <p className="eyebrow">Company reported · instant fact</p>
+              <p className="eyebrow">Company reported · on one day</p>
               <h4>Cash and cash equivalents</h4>
               <p>
                 This exact Balance Sheet concept is narrower than every financial
@@ -320,7 +320,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
             </>
           ) : selectedSecurity ? (
             <>
-              <p className="eyebrow">Company reported · instant fact</p>
+              <p className="eyebrow">Company reported · on one day</p>
               <h4>{selectedSecurity.position.label}</h4>
               <p>
                 {selectedSecurity.position.horizon === "non-current"
@@ -350,7 +350,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
               <p className="eyebrow">FinPath-derived · same-date reported inputs</p>
               <h4>FinPath simple borrowings</h4>
               <p>
-                This is the sum of the reviewed borrowing lines shown above, not a
+                This is the sum of the borrowing lines shown above, not a
                 company-reported Total Debt line.
               </p>
               <EvidenceInspector
@@ -360,11 +360,11 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
             </>
           ) : (
             <>
-              <p className="eyebrow">Reported vs derived</p>
+              <p className="eyebrow">Reported and calculated</p>
               <h4>Choose a position to inspect it.</h4>
               <p>
-                Selection adds source detail. It does not change any amount,
-                the shared scale, or lesson progress.
+                Choosing a line only shows where it comes from. It doesn’t change any amount,
+                the bar scale, or your progress.
               </p>
             </>
           )}
@@ -390,7 +390,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
             <h3>The comparison is not every resource</h3>
             <p>
               {cashAndSecurities
-                ? "The comparison counts cash and cash equivalents and the reviewed securities lines only."
+                ? "The comparison counts cash and cash equivalents and the securities lines only."
                 : presentation.cashAndSecuritiesStatus === "unavailable-unclassified-line"
                   ? "The comparison lists the reported lines but withholds a combined total."
                   : "The comparison counts cash and cash equivalents only."}{" "}

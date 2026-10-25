@@ -30,7 +30,7 @@ export function SharesOutstandingEvidenceInspector({ response }: Props) {
           <h3>{fact.reportedLabel}</h3>
           <p>
             {company.name} reported {exactInteger.format(fact.value)} shares as
-            of {formatDate(fact.asOfDate)}. This is an instant fact, not a
+            of {formatDate(fact.asOfDate)}. This is a count on one day, not a
             weighted average across the year.
           </p>
         </header>
@@ -42,7 +42,7 @@ export function SharesOutstandingEvidenceInspector({ response }: Props) {
             <small>Unit: {fact.unit}</small>
           </div>
           <div>
-            <dt>Taxonomy</dt>
+            <dt>SEC data label</dt>
             <dd>dei:EntityCommonStockSharesOutstanding</dd>
             <small>{fact.taxonomyLabel}</small>
           </div>

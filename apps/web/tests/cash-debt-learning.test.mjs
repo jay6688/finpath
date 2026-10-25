@@ -51,7 +51,7 @@ test("Lesson 09 keeps reported, derived and no-judgement boundaries explicit", a
   ]);
 
   assert.match(component, /Company-reported borrowing components/);
-  assert.match(component, /FinPath-derived balance-sheet position/);
+  assert.match(component, /FinPath calculated from the balance sheet/);
   assert.match(component, /Debt is not automatically distress/);
   assert.match(component, /Cash does not automatically imply strength/);
   assert.match(component, /does not provide an investment verdict/);

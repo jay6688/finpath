@@ -113,7 +113,7 @@
 }
 
 .mobileNavigation a[aria-current="page"]::before {
-  background: #ff5a1f;
+  background: #0f1733;
   border-color: #0f1733;
   box-shadow: none;
 }
@@ -153,7 +153,7 @@
     bottom: 0;
     left: 50%;
     height: 3px;
-    background: #ff5a1f;
+    background: #0f1733;
     content: "";
     transition: right var(--fp-v2-motion-quick) var(--fp-v2-ease), left var(--fp-v2-motion-quick) var(--fp-v2-ease);
   }

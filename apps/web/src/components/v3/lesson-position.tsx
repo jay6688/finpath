@@ -337,7 +337,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
             </div>
           ))}
         </div>
-        <p className={styles.fine}>“Cash only” means the company’s reviewed balance sheet has no marketable securities line, so only cash is counted.</p>
+        <p className={styles.fine}>“Cash only” means the company’s balance sheet has no marketable securities line, so only cash is counted.</p>
       </Section>
 
       {current ? (
@@ -499,7 +499,7 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
           notes={[
             "The income statement and cash flow cover a year; the balance sheet is one day.",
             "Net income starts the cash flow statement, but cash and profit then go separate ways.",
-            "This connection is reviewed for Apple FY2025 only.",
+            "FinPath has checked this connection for Apple’s FY2025 filing only.",
           ]}
           more={connection ? <ThreeStatementsLearning data={connection} part="detail" /> : undefined}
         />

@@ -186,7 +186,7 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
         <div>
           <p>
             Apple-reported lines · FY{statement.fiscalYear} · USD billions.
-            Signed amounts reconcile Net Income to operating cash. FinPath’s two
+            The plus and minus amounts take net income to operating cash. FinPath’s two
             group totals are derived from these lines; Apple did not report the
             grouped totals as separate statement lines.
           </p>

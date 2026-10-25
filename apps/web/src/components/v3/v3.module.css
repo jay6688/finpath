@@ -267,7 +267,6 @@
 .tone_bone { background: var(--bone); }
 .tone_white { background: var(--paper); }
 .tone_sky { background: var(--sky); }
-.tone_orange { background: var(--orange); }
 .tone_navy { color: var(--paper); background: var(--navy); }
 .tone_navy .numReported .numValue { color: var(--paper); }
 .tone_navy .numReported .numSource { color: var(--navy); background: var(--paper); }
@@ -399,7 +398,7 @@
   content: counter(note, decimal-leading-zero);
   position: absolute;
   left: 0;
-  color: var(--orange);
+  color: var(--ink-soft);
   font-family: var(--num);
   font-weight: 800;
 }
@@ -522,7 +521,7 @@
 }
 
 .arrow {
-  color: var(--orange);
+  color: var(--ink-soft);
   font-family: var(--num);
   font-size: 1.4rem;
   font-weight: 800;
@@ -561,7 +560,7 @@
 }
 
 .way[data-selected] {
-  border-top-color: var(--orange);
+  border-top-color: var(--navy);
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 
@@ -858,7 +857,7 @@
   font-family: var(--num);
   font-size: 1.6rem;
   font-weight: 800;
-  color: var(--orange);
+  color: var(--navy);
 }
 
 .checkupQ {
@@ -946,8 +945,8 @@
 .lessonLink[data-state="current"] {
   margin: 0.4rem 0;
   padding: 1rem;
-  color: var(--ink) !important;
-  background: var(--orange);
+  color: var(--paper) !important;
+  background: var(--navy);
   border: 0;
   font-family: var(--display);
   font-size: clamp(1.1rem, 2.2vw, 1.5rem);
@@ -1126,7 +1125,7 @@
 
 .basisHint::before {
   content: "● ";
-  color: var(--orange);
+  color: var(--ink);
 }
 
 .judge {
@@ -1568,7 +1567,7 @@
 
 .compareRow[data-selected] .compareName strong {
   text-decoration: underline;
-  text-decoration-color: var(--orange);
+  text-decoration-color: var(--paper);
   text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }
@@ -1731,7 +1730,7 @@
   position: absolute;
   top: 0.4rem;
   left: -0.7rem;
-  color: var(--orange-text);
+  color: var(--ink-soft);
   font-family: var(--num);
   font-weight: 800;
 }
@@ -1903,11 +1902,12 @@
   --trace-dark: var(--ink);
 }
 
-.workBridge :global(:is(.three-statements-lesson, .evidence-inspector, .cash-feedback)) :is(h2, h3, h4, legend, p, dd, dt, b, strong, small, span, label, li, button) {
+.workBridge.workBridge :global(:is(.three-statements-lesson, .evidence-inspector, .cash-feedback, .history-context__body, .eps-evidence__body)) :is(h2, h3, h4, legend, p, dd, dt, b, strong, small, span, label, li, button) {
   font-family: var(--body);
 }
 
-.workBridge.workBridge :global(:is(.statement-trace-equation, .statement-balance-bridge, .statement-trace-start, .evidence-reported-value, .evidence-equation)) :is(strong, dd, b) {
+.workBridge.workBridge :global(:is(.statement-trace-equation, .statement-balance-bridge, .statement-trace-start, .evidence-reported-value, .evidence-equation)) :is(strong, dd, b),
+.workBridge.workBridge :global(.eps-evidence__formula) span {
   font-family: var(--num);
   font-variant-numeric: tabular-nums;
 }

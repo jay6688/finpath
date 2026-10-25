@@ -99,9 +99,9 @@ test("Lesson 13 source preserves annual Diluted EPS, educational-price, and valu
   assert.match(lab, /Not filled in yet/);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /annual Diluted EPS/i);
-  assert.match(lesson, /FinPath simple annual P\/E/i);
-  assert.match(lesson, /educational price per share[^]*company-reported Diluted EPS/is);
-  assert.match(lesson, /not a current, TTM,[^]*or Forward P\/E/i);
+  assert.match(lesson, /This P\/E uses the price you chose and the diluted EPS the company reported/i);
+  assert.match(lesson, /price you chose[^]*diluted EPS the company reported/is);
+  assert.match(lesson, /isn’t a current, trailing-twelve-month or forward P\/E/i);
   assert.match(lesson, /does not mean[^]*payback/i);
   assert.match(lesson, /price doubles[^]*P\/E doubles/is);
   assert.match(lesson, /markExplored\(\["pe-ratio"\]\)/);
@@ -128,9 +128,9 @@ test("Production P/E is a provenance-explicit ratio lens with honest denominator
   assert.match(lesson, /Reported \/ reviewed/);
   assert.match(lesson, /FinPath-derived scenario/);
   assert.match(lesson, /Price per share[^]*÷[^]*Annual Diluted EPS[^]*Hypothetical P\/E/is);
-  assert.match(lesson, /not Apple-reported/i);
+  assert.match(lesson, /isn’t reported by the company/i);
   assert.match(lesson, /not automatically expensive[^]*not automatically cheap/is);
-  assert.match(lesson, /does not persist[^]*refresh/i);
+  assert.match(lesson, /isn’t saved[^]*refreshing/i);
   assert.match(lesson, /markExplored\(\["pe-ratio"\]\)/);
   assert.doesNotMatch(lesson, /calculate\([^)]*\)[^}]*markExplored/s);
   assert.match(model, /P\/E is undefined when annual Diluted EPS is zero/);

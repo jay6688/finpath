@@ -118,10 +118,10 @@ export function ThreeStatementsLearning({ data, part }: Props & {
       {showDetail ? (
       <>
       <header className="three-statements-lesson__header">
-        <p className="eyebrow">Statement Connection Trace · one reviewed filing</p>
+        <p className="eyebrow">Three statements · one filing</p>
         <h2 id="three-statements-title">Three views of the same company.</h2>
         <p>
-          Trace how {company.name}&apos;s FY{filing.fiscalYear} performance,
+          See how {company.name}&apos;s FY{filing.fiscalYear} performance,
           cash movement, and reporting-date position connect—without treating
           every relationship as an equation.
         </p>
@@ -169,7 +169,7 @@ export function ThreeStatementsLearning({ data, part }: Props & {
       {showDetail ? (
       <>
       <section className="three-statements-stage" data-three-stage="trace">
-        <p className="cash-section__number">{part === undefined ? "02 · " : null}Follow the reviewed links</p>
+        <p className="cash-section__number">{part === undefined ? "02 · " : null}Follow the links</p>
         <div className="statement-connection-trace" aria-label="Statement Connection Trace">
           <article className="statement-trace-node">
             <header>
@@ -223,7 +223,7 @@ export function ThreeStatementsLearning({ data, part }: Props & {
               <div><span>Ending balance</span><strong>{formatBillions(values.endingCash)}</strong><small>Cash, cash equivalents &amp; restricted cash</small></div>
             </div>
             <p>
-              The ending value and Balance Sheet Cash and cash equivalents match exactly in this reviewed Apple filing.
+              The ending value and Balance Sheet Cash and cash equivalents match exactly in this Apple filing.
             </p>
           </article>
         </div>
@@ -249,8 +249,8 @@ export function ThreeStatementsLearning({ data, part }: Props & {
       <section className="three-statements-stage" data-three-stage="evidence">
         <p className="cash-section__number">{part === undefined ? "03 · " : null}Inspect the reported facts</p>
         <p>
-          The trace reuses reported filing facts. Its grouping and connection labels are
-          FinPath presentation; they are not new Apple-reported metrics.
+          The links use numbers from the filing. Their grouping and labels are
+          FinPath’s layout; they aren’t new numbers from Apple.
         </p>
         <div className="three-evidence-grid" aria-label="Statement connection evidence">
           <EvidenceItem evidence={evidence.incomeNetIncome} id="three-statements-income-net-income-evidence" label="Income Statement · Net Income" />
@@ -306,7 +306,7 @@ export function ThreeStatementsLearning({ data, part }: Props & {
         ) : null}
         {part === undefined ? (
           <p className="three-statements-boundary">
-            This trace does not claim Net Income is cash, every Income Statement line maps
+            This doesn’t say net income is cash, every Income Statement line maps
             directly to the Balance Sheet, or these figures make {company.name} a good or
             bad investment.
           </p>
@@ -317,7 +317,7 @@ export function ThreeStatementsLearning({ data, part }: Props & {
 
       {part === "detail" ? (
         <p className="three-statements-boundary">
-          This trace does not claim Net Income is cash, every Income Statement line maps
+          This doesn’t say net income is cash, every Income Statement line maps
           directly to the Balance Sheet, or these figures make {company.name} a good or
           bad investment.
         </p>

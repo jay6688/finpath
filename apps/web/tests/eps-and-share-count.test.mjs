@@ -105,7 +105,7 @@ test("Production EPS uses the reviewed period denominator and keeps instant shar
   assert.match(loader, /validateEarningsPerShareForLesson/);
   assert.doesNotMatch(loader, /15004697000|14776353000|7\.46/);
   assert.match(lesson, /Net Income[^]*÷[^]*diluted weighted-average shares[^]*Diluted EPS/is);
-  assert.match(lesson, /Reported denominator/);
+  assert.match(lesson, /Bottom of the fraction/);
   assert.match(lesson, /Point-in-time shares outstanding/);
   assert.match(lesson, /not the EPS denominator/i);
   assert.match(lesson, /asOfDate/);

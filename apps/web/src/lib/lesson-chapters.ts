@@ -47,7 +47,7 @@ const chapterDefinitions = [
   {
     id: "part-3-profit-and-cash",
     title: "Does its profit show up as cash?",
-    purpose: "Trace how operating, investing and financing activity changes cash.",
+    purpose: "See how operating, investing and financing activity changes cash.",
     objectLabel: "Part 3",
     tone: "cobalt",
     lessonIds: ["operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"],

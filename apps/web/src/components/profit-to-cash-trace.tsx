@@ -74,8 +74,8 @@ export function ProfitToCashTrace({
     <section className={styles.trace} aria-labelledby="profit-to-cash-trace-title">
       <header className={styles.header}>
         <div>
-          <p className="eyebrow">Signed Profit-to-Cash Trace</p>
-          <h3 id="profit-to-cash-trace-title">Follow the reconciliation</h3>
+          <p className="eyebrow">From net income to cash</p>
+          <h3 id="profit-to-cash-trace-title">Follow the adjustments</h3>
         </div>
         <p className={styles.scaleNote}>
           Shared adjustment scale · {formatBillions(presentation.adjustmentScale.referenceAmount)}
@@ -100,7 +100,7 @@ export function ProfitToCashTrace({
         <div className={styles.intermediate}>
           <span>After non-cash effects</span>
           <strong>{formatBillions(nonCashGroup.afterAmount)}</strong>
-          <small>FinPath-derived cumulative state</small>
+          <small>FinPath calculated running total</small>
         </div>
         <GroupStep
           copy={groupCopy[timingGroup.id]}
@@ -116,7 +116,7 @@ export function ProfitToCashTrace({
               presentation.netAdjustment.direction,
             )}
           </strong>
-          {" · "}{presentation.netAdjustment.magnitudePercent.toFixed(1)}% of the shared adjustment reference
+          {" · "}{presentation.netAdjustment.magnitudePercent.toFixed(1)}% of the bar scale
         </p>
         <Endpoint
           amount={presentation.result.amount}
@@ -139,7 +139,7 @@ export function ProfitToCashTrace({
             <p className="eyebrow">Inspect an effect</p>
             <p>
               Choose either signed group to see the Apple-reported lines beneath
-              FinPath’s derived total. The trace geometry will not change.
+              FinPath’s total. The bars won’t move.
             </p>
           </div>
         )}

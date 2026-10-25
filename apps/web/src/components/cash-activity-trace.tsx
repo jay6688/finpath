@@ -96,11 +96,11 @@ export function CashActivityTrace({
   return (
     <section className={styles.trace} aria-labelledby={headingId}>
       <header className={styles.traceHeader}>
-        <p className="eyebrow">Cash Activity Trace · one shared scale</p>
+        <p className="eyebrow">Three activities · one scale</p>
         <h3 id={headingId}>Classify the activity before judging the sign.</h3>
         <p>
-          All three reported section totals share one zero-centered scale. Bar length
-          encodes magnitude; left or right encodes cash direction.
+          All three totals use the same scale. A longer bar is a bigger amount; left
+          means cash went out, right means cash came in.
         </p>
       </header>
 
@@ -218,7 +218,7 @@ export function CashActivityTrace({
           ) : (
             <>
               <p className="eyebrow">Classification → direction → magnitude</p>
-              <h4>Choose a line to trace it.</h4>
+              <h4>Choose a line to see where it sits.</h4>
               <p>
                 {view === "full"
                   ? "The three totals and balance reconciliation are already complete. "

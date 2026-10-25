@@ -61,8 +61,8 @@ export function RevenueRuler({
   const derivation = (
     <section className={styles.derivation} aria-labelledby={`${headingId}-derivation`}>
       <header>
-        <p id={`${headingId}-derivation`}>Derivation trace</p>
-        <span>Reported inputs → FinPath-derived ratio</span>
+        <p id={`${headingId}-derivation`}>How FinPath worked it out</p>
+        <span>Reported numbers → a ratio FinPath calculates</span>
       </header>
       <div>
         <span>
@@ -80,7 +80,7 @@ export function RevenueRuler({
         <span>
           <small>Net Profit Margin</small>
           <strong>{percentDisplay}%</strong>
-          <em>FinPath-derived</em>
+          <em>FinPath calculated</em>
         </span>
       </div>
       {mode === "derivation" ? (
@@ -109,7 +109,7 @@ export function RevenueRuler({
       {mode === "full" ? (
       <div className={styles.meaning}>
         <div>
-          <small>Net Profit Margin · FinPath-derived</small>
+          <small>Net profit margin · FinPath calculated</small>
           <strong>{percentDisplay}%</strong>
         </div>
         <p>

@@ -113,7 +113,7 @@ export function RevenueLearning({
       {showPractice ? (
       <section className={styles.inspection} aria-labelledby="revenue-inspection-heading">
         <div>
-          <p className="eyebrow">Inspect the object</p>
+          <p className="eyebrow">Look closer</p>
           <h3 id="revenue-inspection-heading">Keep three meanings separate</h3>
         </div>
         <div className={styles.controls} role="group" aria-label="Revenue meaning lenses">
@@ -141,7 +141,7 @@ export function RevenueLearning({
 
       {showDetail ? (
       <details className={styles.teachingNotes}>
-        <summary>Teaching notes and 中文解释</summary>
+        <summary>Notes, and 中文解释</summary>
         <div>
           <p>{revenueConcept.locales.en.whyItMatters}</p>
           <p lang="zh-CN">{revenueConcept.locales["zh-CN"].simpleDefinition}</p>

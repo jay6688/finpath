@@ -91,7 +91,7 @@ test("the migrated body preserves evidence, exact records, and source access", a
   assert.match(content.boundary, /does not show when cash moved/i);
   assert.match(journey, /<EvidenceInspector/);
   assert.match(journey, /Check my reasoning/);
-  assert.match(journey, /Verify Apple.+exact record and SEC provenance/s);
+  assert.match(journey, /Check Apple.+exact numbers and where they come from/s);
   assert.match(journey, /href=\{statement\.sourceUrl\}/);
   assert.match(journey, /Open official SEC filing index/);
   assert.match(journey, /dataStatus\.state === "stale"/);

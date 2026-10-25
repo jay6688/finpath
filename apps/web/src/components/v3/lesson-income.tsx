@@ -100,7 +100,7 @@ function OtherCompanies({ others, render }: { others: IncomeResult[]; render: (i
           {result.state === "available" ? (
             render(result)
           ) : (
-            <Num kind="unknown" size="sm" source="Not available yet" value="No reviewed income statement yet" />
+            <Num kind="unknown" size="sm" source="Not available yet" value="Income statement not checked yet" />
           )}
         </div>
       ))}
@@ -281,7 +281,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
                     </div>
                   </div>
                 ) : (
-                  <Num kind="unknown" size="sm" source="Not available yet" value="No reviewed income statement yet" />
+                  <Num kind="unknown" size="sm" source="Not available yet" value="Income statement not checked yet" />
                 )}
               </div>
             );

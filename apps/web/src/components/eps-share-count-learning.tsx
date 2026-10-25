@@ -71,7 +71,7 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
       {showDetail ? (
       <>
       <header className={styles.introduction}>
-        <p className="eyebrow">Earnings denominator lens</p>
+        <p className="eyebrow">What EPS divides by</p>
         <h2 id="eps-question">What does earnings per share actually divide?</h2>
         <p>
           EPS relates company earnings to a weighted-average share count across
@@ -103,21 +103,21 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
 
         <div className={styles.equation} aria-label={`${basis} earnings per share verification`}>
           <div className={styles.numerator}>
-            <span>Reported numerator · Net Income</span>
+            <span>Top of the fraction · net income</span>
             <strong>{formatUsdBillions(statement.earningsNumerator.value)}</strong>
             <small>{statement.earningsNumerator.reportedLabel}</small>
           </div>
           <b aria-hidden="true">÷</b>
           <div className={styles.denominator}>
-            <span>Reported denominator</span>
+            <span>Bottom of the fraction</span>
             <strong>{formatShares(shareFact.value)}</strong>
             <small>{basis} weighted-average shares · {statement.startDate} to {statement.endDate}</small>
           </div>
           <b aria-hidden="true">→</b>
           <div className={styles.result}>
-            <span>Company-reported result</span>
+            <span>EPS the company reported</span>
             <strong>${epsFact.value}</strong>
-            <small>FinPath verification before rounding: ${verification.unroundedResult}</small>
+            <small>FinPath’s check before rounding: ${verification.unroundedResult}</small>
           </div>
         </div>
 
@@ -138,13 +138,13 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
       <>
       <section className={styles.instantContrast} aria-labelledby="instant-shares-heading">
         <div>
-          <p className="eyebrow">A different share-count object</p>
+          <p className="eyebrow">A different share count</p>
           <h3 id="instant-shares-heading">Point-in-time shares outstanding</h3>
           <strong>{formatShares(sharesOutstanding.fact.value)}</strong>
           <p>Reported as of {formatDate(sharesOutstanding.fact.asOfDate)}</p>
         </div>
         <div className={styles.notDenominator}>
-          <strong>Separate on purpose</strong>
+          <strong>Kept apart on purpose</strong>
           <p>
             This instant share count is not the EPS denominator. It supports the
             Market Cap lesson; it must not silently replace weighted-average shares
@@ -159,7 +159,7 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
       {showDetail ? (
       <>
       <section className={styles.boundaries} aria-labelledby="eps-boundaries-heading">
-        <h3 id="eps-boundaries-heading">Keep the object boundaries intact</h3>
+        <h3 id="eps-boundaries-heading">What EPS is not</h3>
         <p>
           EPS is not the same as a share price, dividend, cash per share or Market
           Cap. Shares outstanding is not automatically the share count used for EPS,
@@ -180,7 +180,7 @@ export function EpsShareCountLearning({ response, sharesOutstanding, part }: Pro
       <form className={styles.completion} onSubmit={submit}>
         <fieldset disabled={submitted}>
           <legend>Which share count belongs in an annual EPS denominator?</legend>
-          <p>Choose one, then submit. Participation—not correctness—records completion.</p>
+          <p>Choose one, then submit. Any answer finishes the lesson; this isn’t a test.</p>
           <label>
             <input checked={answer === "period"} name="eps-denominator" onChange={() => setAnswer("period")} type="radio" />
             <span>Weighted-average shares across the reporting period</span>

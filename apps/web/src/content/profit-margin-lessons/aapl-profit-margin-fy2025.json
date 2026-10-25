@@ -11,7 +11,7 @@
   "introduction": "Use Revenue as the full reference, then measure Net Income as one part of that same whole.",
   "ruler": {
     "title": "Measure Net Income against the Revenue whole",
-    "normalizedLabel": "Normalized Revenue reference · $100",
+    "normalizedLabel": "Every $100 of sales",
     "remainingBoundary": "Outside the Net Income share — not one expense line.",
     "anchors": {
       "revenue-reference": {
@@ -34,7 +34,7 @@
     "resultLabel": "Net Profit Margin"
   },
   "ratioBoundary": "This is a comparison ratio. It does not mean this amount of cash moved, was generated, or was retained.",
-  "misconceptionBoundary": "This does not mean Revenue fell by this percentage, and the normalized amount is not cash retained or a value reported by Apple. The portion outside Net Income is not one expense line.",
+  "misconceptionBoundary": "This does not mean Revenue fell by this percentage, and the amount per $100 isn’t cash Apple kept or a number Apple reports. The portion outside Net Income is not one expense line.",
   "terminology": "Net Profit Margin uses Net Income. It is not Apple’s ‘Gross margin’ dollar subtotal from the previous lesson.",
   "question": {
     "prompt": "If Revenue were $100 and the margin stayed the same, about how much would be Net Income?",

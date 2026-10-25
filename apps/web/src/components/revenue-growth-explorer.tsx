@@ -147,7 +147,7 @@ export function RevenueGrowthExplorer({
       <section className={styles.bridge} aria-labelledby="growth-bridge-heading" aria-live="polite">
         <div className={styles.bridgeHeading}>
           <div>
-            <span className={styles.derived}>FinPath-derived comparison</span>
+            <span className={styles.derived}>FinPath calculated</span>
             <h3 id="growth-bridge-heading">{comparisonLabel(selectedRow)}</h3>
           </div>
           <strong data-direction={selectedRow.direction}>
@@ -157,7 +157,7 @@ export function RevenueGrowthExplorer({
 
         <dl className={styles.amounts}>
           <div>
-            <dt>Previous Revenue · denominator</dt>
+            <dt>Previous Revenue · what you divide by</dt>
             <dd>{formatBillions(selectedRow.previous.value)}</dd>
             <small>Reported · FY{selectedRow.previous.fiscalYear}</small>
           </div>
@@ -169,12 +169,12 @@ export function RevenueGrowthExplorer({
           <div>
             <dt>Dollar change</dt>
             <dd>{formatSignedBillions(selectedRow.absoluteChange)}</dd>
-            <small>FinPath-derived</small>
+            <small>FinPath calculated</small>
           </div>
           <div>
             <dt>Growth rate</dt>
             <dd>{formatRevenueGrowthRate(selectedRow.percentageChange)}</dd>
-            <small>FinPath-derived</small>
+            <small>FinPath calculated</small>
           </div>
         </dl>
 
@@ -206,7 +206,7 @@ export function RevenueGrowthExplorer({
         ) : null}
 
         <p className={styles.misconception}>
-          Learners sometimes read “{formatRevenueGrowthRate(selectedRow.percentageChange)} growth”
+          People sometimes read “{formatRevenueGrowthRate(selectedRow.percentageChange)} growth”
           as that percentage of current Revenue. It is not: the earlier Revenue is
           the denominator and reference. It does not show Profit or explain why
           Revenue changed.

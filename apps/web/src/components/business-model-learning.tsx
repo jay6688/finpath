@@ -68,11 +68,11 @@ export function BusinessModelLearning({ profile, part }: Props) {
         <div className={styles.tracePanel}>
           <div className={styles.sectionHeading}>
             <div>
-              <p className={styles.kicker}>All reviewed Revenue paths</p>
+              <p className={styles.kicker}>Every way it gets paid</p>
               <h3 id="origin-trace-heading">Follow each exchange to Revenue.</h3>
             </div>
             <p>
-              Equal visual weight means no contribution percentages were reviewed.
+              Every path is drawn the same size because the filing doesn’t say how much each brings in.
               The paths are relationships, not a size comparison.
             </p>
           </div>
@@ -112,7 +112,7 @@ export function BusinessModelLearning({ profile, part }: Props) {
             <div><dt>Counterparty</dt><dd>{selectedPath.counterparty}</dd></div>
             <div><dt>Exchange</dt><dd>{selectedPath.exchange}</dd></div>
             <div><dt>Destination</dt><dd>Revenue</dd></div>
-            <div><dt>Contribution size</dt><dd>Unknown · not reviewed</dd></div>
+            <div><dt>How much it brings in</dt><dd>Not stated in the filing</dd></div>
           </dl>
           <BusinessModelEvidence
             evidenceIds={selectedPath.evidenceIds}
@@ -204,7 +204,7 @@ export function BusinessModelLearning({ profile, part }: Props) {
 
       {showDetail ? (
       <section className={styles.boundaries} aria-labelledby="business-boundaries-heading">
-        <h3 id="business-boundaries-heading">What this trace does not establish</h3>
+        <h3 id="business-boundaries-heading">What this can’t tell you</h3>
         <ul>{profile.boundaries.map((boundary) => <li key={boundary}>{boundary}</li>)}</ul>
       </section>
       ) : null}

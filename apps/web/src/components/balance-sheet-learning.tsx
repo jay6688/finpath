@@ -130,7 +130,7 @@ export function BalanceSheetLearning({ balanceSheet, presentation, part }: Props
           What does a Balance Sheet tell us about the company at one point in time?
         </h2>
         <p>
-          Read {company.name}&apos;s reviewed financial position at one reporting
+          Read what {company.name} owned and owed at one reporting
           date, then inspect how the accounting equation fits together.
         </p>
         <p className={styles.period}>

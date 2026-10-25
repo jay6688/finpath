@@ -507,8 +507,8 @@ test("the reusable UI keeps source context, fallback, and Level 3 boundaries hon
   assert.match(component, /How FinPath calculated this/);
   assert.match(component, /data-evidence-kind="reported"/);
   assert.match(component, /data-evidence-kind="derived"/);
-  assert.match(component, /FinPath-rendered context from \{evidence\.company\.name\}/);
-  assert.match(component, /Not a filing screenshot or exact HTML locator/);
+  assert.match(component, /FinPath’s retelling of \{evidence\.company\.name\}&apos;s filing, not a screenshot of it/);
+  assert.match(component, /Use the SEC link to read the original/);
   // Fallback: say where the number comes from, without implying it is broken.
   assert.match(component, /comes directly from the company’s SEC filing data/);
   assert.match(component, /FinPath shows it as filed, without the company’s statement layout/);

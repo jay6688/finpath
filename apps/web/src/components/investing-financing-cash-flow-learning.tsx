@@ -132,7 +132,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       <aside className={styles.boundaries} aria-labelledby="cash-activity-boundaries">
         <p className="eyebrow" id="cash-activity-boundaries">Read the signs carefully</p>
         <p><strong>Direction is not quality.</strong> {lessonContent.signBoundary}</p>
-        <p><strong>Reported vs teaching.</strong> {lessonContent.presentationBoundary}</p>
+        <p><strong>Reported and FinPath’s layout.</strong> {lessonContent.presentationBoundary}</p>
         <p>{lessonContent.remainingBoundary}</p>
         <p><strong>Reported change boundary.</strong> {lessonContent.fxBoundary}</p>
       </aside>
@@ -154,8 +154,8 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
         <div>
           <p>
             Apple-reported lines · FY{statement.fiscalYear} · USD billions. Each
-            line uses one shared child scale whose reference is the largest reviewed
-            line. The section totals remain on the primary activity scale above.
+            line uses the same scale, sized against the largest line. The section totals
+            keep the scale above.
           </p>
           {presentation.activities.slice(1).map((activity) => (
             <section key={activity.id}>
@@ -237,7 +237,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       {showDetail ? (
       <>
       <aside className={styles.limitation} aria-labelledby="cash-activity-limit">
-        <p className="eyebrow" id="cash-activity-limit">What this trace cannot tell you</p>
+        <p className="eyebrow" id="cash-activity-limit">What this can’t tell you</p>
         <p>
           This classification and reconciliation do not tell you whether Apple is a
           good investment. They do not replace analysis of strategy, sustainability,

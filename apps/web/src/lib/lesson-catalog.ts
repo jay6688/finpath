@@ -88,7 +88,7 @@ export const lessonCatalog = [
     part: 3,
     question: "After the investment it needs, how much is left to spend freely?",
     title: "Free Cash Flow",
-    shortGoal: "Derive one simple analytical measure from reported cash-flow inputs.",
+    shortGoal: "Work out what’s left after spending on property and equipment.",
     href: "/learn/company-analysis/free-cash-flow",
   },
   {
@@ -133,7 +133,7 @@ export const lessonCatalog = [
     part: 5,
     question: "If each share cost $X, what would the whole company cost?",
     title: "Market Cap",
-    shortGoal: "Connect point-in-time shares to an educational price per share.",
+    shortGoal: "Multiply the shares on one day by a price you choose.",
     href: "/learn/company-analysis/market-cap",
   },
   {
@@ -142,7 +142,7 @@ export const lessonCatalog = [
     part: 5,
     question: "How many times its yearly earnings is the price you choose?",
     title: "P/E Ratio",
-    shortGoal: "Connect an educational price per share to reviewed annual Diluted EPS.",
+    shortGoal: "Divide a price you choose by one year of earnings per share.",
     href: "/learn/company-analysis/pe-ratio",
   },
   {
@@ -151,7 +151,7 @@ export const lessonCatalog = [
     part: null,
     question: "Write your own Apple checkup",
     title: "Company Analysis Capstone",
-    shortGoal: "Synthesize reviewed evidence without reaching beyond what it supports.",
+    shortGoal: "Put the five lines together and give your own view on each.",
     href: "/learn/company-analysis/capstone",
   },
 ] as const;

@@ -383,7 +383,7 @@ test("lessons 9 and 10 check their own capability and switch company by URL", as
   assert.match(balancePage, /loadPositionLesson\(\(await searchParams\)\.company, "balanceSheet"\)/);
   assert.match(cashDebtPage, /loadPositionLesson\(\(await searchParams\)\.company, "cashDebt"\)/);
   assert.equal((position.match(/<CompanySwitcher/g) ?? []).length, 2);
-  assert.match(position, /reviewed for Apple FY2025 only/);
+  assert.match(position, /checked this connection for Apple’s FY2025 filing only/);
   assert.doesNotMatch(`${loader}${position}`, /112010000000|111482000000|35934000000|359241000000/);
 });
 

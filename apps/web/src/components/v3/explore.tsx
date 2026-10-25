@@ -147,7 +147,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
         </nav>
         <h1 className={styles.lessonTitle}>{company.name}</h1>
         <p className={styles.concept}>
-          {company.ticker} · CIK {company.cik} · reviewed FY{company.reviewedFiscalYear}
+          {company.ticker} · CIK {company.cik} · checked through FY{company.reviewedFiscalYear}
         </p>
         <div style={{ marginTop: "1rem" }}>
           <CompanySwitcher companies={companies} selectedTicker={company.ticker} hrefFor={(slug) => `/company/${slug}`} />
@@ -472,7 +472,7 @@ export function V3ExploreDirectory({
                 <Link href={`/company/${company.slug}`}>{company.name} →</Link>
               </h2>
               <p className={styles.fine}>
-                {company.ticker} · reviewed FY{company.reviewedFiscalYear}
+                {company.ticker} · checked through FY{company.reviewedFiscalYear}
               </p>
               {record?.state === "available" ? (
                 <Num kind="reported" size="md" source={`Revenue · FY${record.latest.fiscalYear}`} value={formatBillions(record.latest.value)} />

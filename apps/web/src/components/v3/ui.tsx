@@ -103,7 +103,7 @@ export function Section({
   label: string;
   title: string;
   children: ReactNode;
-  tone?: "bone" | "navy" | "sky" | "orange" | "white";
+  tone?: "bone" | "navy" | "sky" | "white";
 }) {
   return (
     <section className={`${styles.section} ${styles[`tone_${tone}`]}`} aria-label={title}>
