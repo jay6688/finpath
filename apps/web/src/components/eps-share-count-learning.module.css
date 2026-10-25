@@ -15,7 +15,8 @@
 .equation { display: grid; grid-template-rows: auto auto auto; gap: var(--fp-v2-space-3); align-items: stretch; }
 .equation > div { padding: var(--fp-v2-space-4); display: grid; gap: .35rem; background: var(--fp-v2-neutral); border-top: 4px solid var(--fp-v2-cobalt); }
 .equation > b { align-self: center; justify-self: center; font-family: var(--fp-v2-font-number); font-size: 1.5rem; }
-.equation span, .equation small { color: var(--fp-v2-ink-soft); font-size: .66rem; }
+.equation span, .equation small { color: var(--fp-v2-ink-soft); font-size: .66rem; overflow-wrap: anywhere; }
+.equation > div { min-width: 0; }
 .equation strong { font-family: var(--fp-v2-font-number); font-size: clamp(1.1rem, 4vw, 1.6rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .equation .denominator { border-top-color: var(--fp-v2-coral); }
 .equation .result { background: var(--fp-v2-jade-soft); border-top-color: var(--fp-v2-jade); }

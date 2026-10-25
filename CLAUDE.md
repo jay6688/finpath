@@ -67,6 +67,37 @@ files outside `D:\gpt work\finpath` unless asked.
 A visual redesign must not change lesson IDs or order, the progress key or
 format, hydration, completion semantics or previous/next routing.
 
+## Lesson structure (Redesign V3)
+
+- Every lesson page renders a V3 lesson from `apps/web/src/components/v3/`
+  (`lesson-*.tsx`, `price-labs.tsx`, `checkup.tsx`) with data from
+  `lib/v3-data.ts`, `v3-data-b.ts`, `v3-data-c.ts` (Explore: `v3-explore.ts`).
+  Loaders reuse the existing validators and return `unavailable`, never 0.
+- Skeleton per lesson: question H1 → one real number → receipt (collapsed) →
+  compare → **Work it through** (practice only) → checkup line → "look at" →
+  three notes + **More detail** → pager → number key.
+- The V2 lesson bodies take `part="practice" | "detail"`. Practice holds only
+  what the skeleton has not already shown and keeps the lesson's completion
+  trigger; everything else goes to More detail. Never delete teaching content;
+  place it.
+- Checkup lines: each Part's last lesson writes its line with the shared
+  components in `components/v3/checkup-lines.tsx`, and lesson 15 repeats them
+  word for word. One fact per completed line, about 30 words at most. The
+  checkup is Apple's only: on a lesson that can switch company, another
+  company's sentence is labelled as its own version (`SayLine company`).
+- Numbers in the body use one decimal (`formatBillions`); exact values belong
+  in receipts and More detail. A gap shown next to rounded numbers is worked
+  out from the rounded numbers (`shownGap`). EPS and P/E keep two decimals.
+- Colour carries evidence meaning: ■ navy reported, ▲ sky calculated,
+  ● orange "you chose it". Orange is reserved for ● plus the home headline
+  question and the primary button hover; V2 accent colours are mapped to
+  neutrals inside `.workBridge`.
+- Non-current securities are described by maturity only where the company's
+  own filing says so (`nonCurrentSecuritiesBasis`); never as a liquidity claim.
+- `lib/balance-sheet-learning.ts` compares the API's borrowing definition text
+  exactly; it is validation, not display copy. Change it only together with
+  `apps/api/app/domain/balance_sheet.py`.
+
 ## Financial truth rules
 
 - **Reported ≠ Derived ≠ Learner input.** Keep evidence roles distinct.

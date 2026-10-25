@@ -2127,3 +2127,8 @@
 .directoryName a:hover {
   text-decoration: underline;
 }
+
+/* "Next up" sits on a navy list too; an outline keeps it distinct without orange. */
+.tone_navy .lessonLink[data-state="current"] {
+  box-shadow: inset 0 0 0 2px var(--paper);
+}

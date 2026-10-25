@@ -22,3 +22,25 @@ rather than as a side effect of other work.
   and that only the company's own statement wording and layout are not
   recreated here. Keep the truth boundary: do not imply a reviewed
   presentation exists.
+
+**Status: done on `redesign-v3-rollout` (Redesign V3, phase A).** The fallback
+now says the number "comes directly from the company’s SEC filing data" and
+that FinPath "shows it as filed, without the company’s statement layout".
+
+## Plain-language pass (Redesign V3, phase D)
+
+Engineering words were rewritten across the V2 lesson bodies, inspectors and
+lesson content (about 110 strings): for example "Participation—not
+correctness—records completion" became "Any answer finishes the lesson; this
+isn’t a test", "FinPath-derived" became "FinPath calculated", "Taxonomy tag"
+became "SEC data label", and "instant fact" became "a count on one day".
+
+Kept on purpose, because they are the finance terms a learner needs:
+reconciliation, weighted-average shares, diluted, non-current, accession.
+
+Still open:
+
+- Validation constants that the API also sends are not display copy. The
+  borrowing definition "The sum of the reviewed borrowing lines used in this
+  lesson." still appears in Cash & Debt More detail; changing it needs the API
+  (`apps/api/app/domain/balance_sheet.py`) and the web check together.
