@@ -9,7 +9,7 @@ import { nonCurrentSecuritiesBasis } from "@/lib/balance-sheet-learning";
 import type { DerivedEvidence, ReportedEvidence } from "@/lib/evidence";
 import { formatRevenueGrowthRate } from "@/lib/history-insight";
 import type { ExploreData, Missing } from "@/lib/v3-explore";
-import type { Unavailable as UnavailableState } from "@/lib/v3-data";
+import type { LatestRevenue, Unavailable as UnavailableState } from "@/lib/v3-data";
 
 import { capabilityLabels, formatBillions, formatDate, formatExactCount, formatExactUsd } from "./format";
 import { Panel } from "./panel";
@@ -221,6 +221,20 @@ export function V3Explore({ data }: { data: ExploreData }) {
                   })}
                 </tbody>
               </table>
+              <details className={styles.more}>
+                <summary>More detail</summary>
+                <div className={styles.moreBody}>
+                  <p className={styles.fine}>Each year’s number comes from this filing. The accession number finds it on SEC EDGAR.</p>
+                  <ul className={styles.filingList}>
+                    {[...revenue.series].reverse().map((fact) => (
+                      <li key={`${fact.accession}-${fact.fiscalYear}`}>
+                        <span className={styles.tnum}>FY{fact.fiscalYear}</span> · Form {fact.form} filed {formatDate(fact.filedAt)} · accession{" "}
+                        <span className={styles.tnum}>{fact.accession}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
             </div>
           ) : (
             <NotReviewed state={revenue} />
@@ -426,6 +440,71 @@ export function V3Explore({ data }: { data: ExploreData }) {
       </div>
 
       <NumberKey dataNote={`${company.name}’s annual 10-K filings via SEC company facts. Exact USD values are shown next to the rounded ones.`} />
+    </V3Page>
+  );
+}
+
+/* ---------------- /explore · the company index ---------------- */
+
+export function V3ExploreDirectory({
+  companies,
+  revenue,
+}: {
+  companies: SupportedCompany[];
+  revenue: LatestRevenue[];
+}) {
+  return (
+    <V3Page>
+      <div className={styles.lessonTop} style={{ width: "min(100% - 2rem, 84rem)" }}>
+        <p className={styles.crumb}>Explore</p>
+        <h1 className={styles.lessonTitle}>Pick a company and read its records.</h1>
+        <p className={styles.lede}>
+          Every number comes from the company’s own annual filing with the SEC, with a link to the source. This is a list of what
+          FinPath has checked, not a ranking.
+        </p>
+      </div>
+      <div className={styles.exploreGrid}>
+        {companies.map((company) => {
+          const record = revenue.find((item) => item.company.ticker === company.ticker);
+          return (
+            <section key={company.ticker} className={styles.panel} aria-label={company.name}>
+              <h2 className={styles.directoryName}>
+                <Link href={`/company/${company.slug}`}>{company.name} →</Link>
+              </h2>
+              <p className={styles.fine}>
+                {company.ticker} · reviewed FY{company.reviewedFiscalYear}
+              </p>
+              {record?.state === "available" ? (
+                <Num kind="reported" size="md" source={`Revenue · FY${record.latest.fiscalYear}`} value={formatBillions(record.latest.value)} />
+              ) : (
+                <Num kind="unknown" size="md" source="Revenue" value="Not available yet" />
+              )}
+              <p className={styles.coverage} style={{ marginTop: "0.75rem" }}>
+                {capabilityKeys.map((key) => (
+                  <span key={key} className={`${styles.chip} ${company.capabilities[key] ? "" : styles.chipMissing}`}>
+                    {company.capabilities[key] ? "✓" : "○"} {capabilityLabels[key]}
+                  </span>
+                ))}
+              </p>
+            </section>
+          );
+        })}
+      </div>
+      <NumberKey dataNote="○ means FinPath hasn’t checked that record for this company yet. It is never shown as zero." />
+    </V3Page>
+  );
+}
+
+export function V3ExploreUnavailable() {
+  return (
+    <V3Page>
+      <div className={styles.lessonTop}>
+        <p className={styles.crumb}>Explore</p>
+        <h1 className={styles.lessonTitle}>Company research is temporarily unavailable.</h1>
+        <p className={styles.unavailable} role="status">
+          FinPath could not reach its list of checked companies. No company or number has been put in its place.
+        </p>
+      </div>
     </V3Page>
   );
 }

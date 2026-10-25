@@ -319,7 +319,7 @@ test("the margin page writes the per-$100 amount with one decimal in V3", async 
 
 test("each part has one checkup line: earlier lessons draft it, the last lesson completes it", async () => {
   const ui = await readSource("components/v3/ui.tsx");
-  assert.match(ui, /export function SayLine\(\{ conceptId/);
+  assert.match(ui, /export function SayLine\(\{\s*conceptId/);
   assert.match(ui, /lessonsInPart\(lesson\.part\)/);
   assert.match(ui, /complete \? "complete" : `draft \$\{step\} of \$\{partLessons\.length\}`/);
   const expected = [
@@ -471,8 +471,11 @@ test("each completed checkup line is one short fact; drafts state only their own
     const start = source.indexOf("sentence={", at);
     return source.slice(start, source.indexOf("lookAt=", start));
   };
-  // Line 1: how the company gets paid, condensed.
-  assert.match(sentenceOf(revenue, "revenue-growth"), /^sentence=\{businessSentence\(selected\)\}/);
+  // Line 1: how the company gets paid, how big, and which way it moved.
+  assert.match(sentenceOf(revenue, "revenue-growth"), /^sentence=\{\s*<BusinessLine\s+opener=\{businessSentence\(selected\)\}/);
+  const lineSource = await readSource("components/v3/checkup-lines.tsx");
+  assert.match(lineSource, /\{opener\}; sales reached <InlineNum kind="reported">/);
+  assert.match(lineSource, /growthPercent > 0 \? "up" : "down"/);
   for (const short of sentences.matchAll(/short: "([^"]+)"/g)) {
     assert.ok(short[1].split(/\s+/).length <= 30, short[1]);
   }
@@ -495,4 +498,51 @@ test("bars are a tinted track with a solid fill, never a bordered box", async ()
   const track = css.match(/\.barTrack \{[^}]*\}/)?.[0] ?? "";
   assert.doesNotMatch(track, /border/);
   assert.match(css, /\.tone_navy \.barTrack \{\s*background: rgb\(255 250 243 \/ 16%\);\s*\}/);
+});
+
+/* ---------------- Phase C review fixes ---------------- */
+
+test("the checkup is Apple's: another company's sentence is labelled and never counted", async () => {
+  const ui = await readSource("components/v3/ui.tsx");
+  assert.match(ui, /export const checkupCompany = \{ ticker: "AAPL"/);
+  assert.match(ui, /company\.ticker !== checkupCompany\.ticker/);
+  assert.match(ui, /’s version · not in your checkup/);
+  assert.match(ui, /Your checkup uses \{checkupCompany\.shortName\}/);
+  // Every lesson that can switch company passes the company to its line.
+  const switchers = [
+    ["lesson-business-model", "business-model", "company={company}"],
+    ["lesson-revenue", "revenue", "company={selected}"],
+    ["lesson-revenue", "revenue-growth", "company={selected}"],
+    ["lesson-position", "balance-sheet", "company={data.selected}"],
+    ["lesson-position", "cash-and-debt", "company={data.selected}"],
+    ["lesson-per-share", "eps-and-share-count", "company={data.selected}"],
+    ["price-labs", "market-cap", "company={company}"],
+    ["price-labs", "pe-ratio", "company={company}"],
+  ];
+  for (const [file, id, prop] of switchers) {
+    const source = await readSource(`components/v3/${file}.tsx`);
+    const at = source.indexOf(`<SayLine\n`, source.indexOf(`conceptId="${id}"`) - 60);
+    assert.ok(source.slice(at, at + 200).includes(prop), `${id} passes its company`);
+  }
+});
+
+test("body numbers use one decimal and gaps are worked out from the numbers shown", async () => {
+  const format = await readSource("components/v3/format.ts");
+  assert.match(format, /export function shownGap\(a: number, b: number\)/);
+  assert.match(format, /formatShareBillions[^]*oneDecimal\.format/);
+  const toggle = await readSource("components/v3/maturity-toggle.tsx");
+  assert.match(toggle, /const gap = shownGap\(held, borrowings\)/);
+  for (const file of [
+    "balance-sheet-learning",
+    "cash-activity-trace",
+    "cash-debt-learning",
+    "eps-share-count-learning",
+    "free-cash-flow-learning",
+    "operating-cash-flow-learning",
+    "profit-to-cash-trace",
+    "quantitative-ledger",
+    "three-statements-learning",
+  ]) {
+    assert.doesNotMatch(await readSource(`components/${file}.tsx`), /minimumFractionDigits: 3|toFixed\(3\)/, file);
+  }
 });

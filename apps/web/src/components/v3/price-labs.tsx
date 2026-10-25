@@ -184,6 +184,7 @@ export function MarketCapLab({
       <Section label="What you can say now" title="Your line for Part 5, continued." tone="bone">
         <SayLine
           conceptId="market-cap"
+          company={company}
           sentence={
             result && chosen ? (
               <>
@@ -315,6 +316,7 @@ export function PeLab({ response, more }: { response: CompanyEarningsPerShare; m
       <Section label="What you can say now" title="Your line for Part 5, complete." tone="bone">
         <SayLine
           conceptId="pe-ratio"
+          company={company}
           sentence={
             scenario.result ? (
               <PeLine name={name} fiscalYear={statement.fiscalYear} price={scenario.result.normalizedPrice} ratio={scenario.result.displayRatio} />

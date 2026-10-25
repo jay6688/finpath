@@ -7,13 +7,13 @@ import type { BusinessModelProfile, RevenueOriginTrace } from "@/content/busines
 
 type PlainPath = { payer: string; gets: string; pays: string };
 
-// `short` is the completed Part 1 checkup line: the same paths, fewer words.
+// `short` opens the completed Part 1 line (no full stop): the same paths, fewer words.
 const copy: Record<string, { accession: string; sentence: string; short: string; paths: Record<string, PlainPath> }> = {
   AAPL: {
     accession: "0000320193-25-000079",
     sentence:
       "Apple gets paid when people buy its devices, and again when they pay for services such as subscriptions, AppleCare, advertising or licensing.",
-    short: "Apple gets paid when people buy its devices, and again when they pay for services.",
+    short: "Apple gets paid when people buy its devices and pay for services",
     paths: {
       "apple-product-sale": { payer: "People, and stores that resell Apple products", gets: "An Apple device or accessory", pays: "They buy it" },
       "apple-subscription": { payer: "Subscribers", gets: "Digital content and services", pays: "A recurring subscription" },
@@ -25,7 +25,7 @@ const copy: Record<string, { accession: string; sentence: string; short: string;
     accession: "0001193125-26-323660",
     sentence:
       "Microsoft gets paid for software and devices, for ongoing cloud and subscription access, for the cloud resources customers use, for advertising, and for support work.",
-    short: "Microsoft gets paid for software and devices, for cloud subscriptions and usage, and for advertising and support.",
+    short: "Microsoft gets paid for software, devices, cloud subscriptions and usage, advertising and support",
     paths: {
       "msft-license-sale": { payer: "Businesses, people and device makers", gets: "Software or a device", pays: "A license or a purchase" },
       "msft-subscription": { payer: "Organizations and people who subscribe", gets: "Ongoing cloud software or content", pays: "A recurring subscription" },
@@ -38,7 +38,7 @@ const copy: Record<string, { accession: string; sentence: string; short: string;
     accession: "0000104169-26-000055",
     sentence:
       "Walmart gets paid when people buy goods in its stores, clubs and online, plus membership fees and services it sells to brands and sellers.",
-    short: "Walmart gets paid when people buy goods in its stores, clubs and online, plus memberships and seller services.",
+    short: "Walmart gets paid when people buy goods in its stores, clubs and online, plus memberships and seller services",
     paths: {
       "wmt-merchandise-sale": { payer: "Shoppers and club members", gets: "Goods bought in stores, clubs or online", pays: "They buy it" },
       "wmt-membership-fee": { payer: "Walmart+ and Sam’s Club members", gets: "Membership benefits", pays: "A membership fee" },
@@ -58,7 +58,7 @@ export function howItGetsPaid(profile: BusinessModelProfile): string {
 
 /** The completed Part 1 line: the lesson 1 sentence, condensed. */
 export function howItGetsPaidShort(profile: BusinessModelProfile): string {
-  return boundCopy(profile)?.short ?? howItGetsPaid(profile);
+  return boundCopy(profile)?.short ?? howItGetsPaid(profile).replace(/[.!?]$/u, "");
 }
 
 export function plainPaths(

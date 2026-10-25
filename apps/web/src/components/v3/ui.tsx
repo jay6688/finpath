@@ -156,21 +156,44 @@ export function ReceiptRow({ label, children }: { label: ReactNode; children: Re
  * single checkup line. Earlier lessons in a part show a draft of that line;
  * the part's last lesson completes it.
  */
-export function SayLine({ conceptId, sentence, lookAt }: { conceptId: ConceptId; sentence: ReactNode; lookAt: string[] }) {
+/** The checkup (lesson 15) is written for this company only. */
+export const checkupCompany = { ticker: "AAPL", slug: "aapl", shortName: "Apple" } as const;
+
+export function SayLine({
+  conceptId,
+  sentence,
+  lookAt,
+  company,
+}: {
+  conceptId: ConceptId;
+  sentence: ReactNode;
+  lookAt: string[];
+  /** The company the sentence is about, on lessons that can switch company. */
+  company?: { ticker: string; name: string } | null;
+}) {
   const lesson = getLesson(conceptId);
   if (lesson.part === null) throw new Error(`${conceptId} has no checkup line`);
   const partLessons = lessonsInPart(lesson.part);
   const step = partLessons.findIndex((item) => item.id === conceptId) + 1;
   const complete = step === partLessons.length;
   const finisher = partLessons.at(-1);
+  // Another company's sentence is practice, never a line of the Apple checkup.
+  const other = company && company.ticker !== checkupCompany.ticker ? shortCompanyName(company.name) : null;
   return (
     <div className={styles.say}>
-      <div className={styles.sayCard} data-stage={complete ? "complete" : "draft"}>
+      <div className={styles.sayCard} data-stage={other ? "other" : complete ? "complete" : "draft"}>
         <span className={styles.sayTag}>
-          Checkup line {lesson.part} · {complete ? "complete" : `draft ${step} of ${partLessons.length}`}
+          {other
+            ? `${other}’s version · not in your checkup`
+            : `Checkup line ${lesson.part} · ${complete ? "complete" : `draft ${step} of ${partLessons.length}`}`}
         </span>
         <p className={styles.saySentence}>{sentence}</p>
-        {!complete && finisher ? (
+        {other ? (
+          <p className={styles.sayNext}>
+            Your checkup uses {checkupCompany.shortName}.{" "}
+            <Link href={`${lesson.href}?company=${checkupCompany.slug}`}>See {checkupCompany.shortName}’s line →</Link>
+          </p>
+        ) : !complete && finisher ? (
           <p className={styles.sayNext}>Lesson {finisher.number} finishes this line.</p>
         ) : null}
       </div>

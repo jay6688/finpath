@@ -122,6 +122,7 @@ export function V3EpsLesson({ data }: { data: PerShareLessonData }) {
         {s ? (
           <SayLine
             conceptId="eps-and-share-count"
+            company={data.selected}
             sentence={
               <>
                 In FY{s.fiscalYear}, {name} earned <InlineNum kind="reported">${s.dilutedEps.value}</InlineNum> per diluted share.

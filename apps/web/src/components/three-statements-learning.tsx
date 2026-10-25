@@ -15,8 +15,8 @@ type Props = { data: ThreeStatementConnectionData };
 const billions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 const connectionLabels: Record<StatementConnection["type"], string> = {

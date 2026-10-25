@@ -239,6 +239,7 @@ export function V3BalanceSheetLesson({ data }: { data: PositionLessonData }) {
         {current ? (
           <SayLine
             conceptId="balance-sheet"
+            company={data.selected}
             sentence={<OwnOweClause entry={current} />}
             lookAt={[
               "Which of the things it owns could turn into cash quickly.",
@@ -349,6 +350,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
         {current ? (
           <SayLine
             conceptId="cash-and-debt"
+            company={data.selected}
             sentence={<CashBorrowDraft entry={current} />}
             lookAt={[
               "When the borrowings are due, not just how big they are.",

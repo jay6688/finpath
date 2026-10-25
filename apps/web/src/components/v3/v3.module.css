@@ -2077,3 +2077,53 @@
   background: none;
   border: 0;
 }
+
+/* Another company's sentence on a switchable lesson: practice, not the checkup. */
+.sayCard[data-stage="other"] {
+  background: var(--paper);
+  border-color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.sayCard[data-stage="other"] .sayTag {
+  color: var(--ink);
+  background: var(--bone);
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+
+/* ---------- V2 accent colours inside V3 ----------
+   V2 used cobalt, coral, amber and violet for borders, labels and some bars.
+   In V3 colour carries evidence meaning only (■ navy, ▲ sky, ● orange), so the
+   V2 accents become neutrals here. Where a V2 bar used colour for direction,
+   the sign and the words next to it still say which way it goes. */
+.workBridge {
+  --fp-v2-cobalt: var(--ink-soft);
+  --fp-v2-cobalt-soft: var(--bone);
+  --fp-v2-coral: var(--ink);
+  --fp-v2-coral-ink: var(--ink);
+  --fp-v2-amber: #6f7488;
+  --fp-v2-amber-ink: var(--ink);
+  --fp-v2-violet: var(--ink-soft);
+  --fp-v2-research: var(--ink-soft);
+}
+
+.filingList {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.directoryName {
+  margin: 0 0 0.25rem;
+  font: 700 1.35rem/1.2 var(--display);
+}
+
+.directoryName a {
+  text-decoration: none;
+}
+
+.directoryName a:hover {
+  text-decoration: underline;
+}

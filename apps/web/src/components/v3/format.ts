@@ -26,8 +26,9 @@ export function formatBillions(value: number, digits: 1 | 2 = 1): string {
   return `${sign(value)}$${formatter.format(Math.abs(value) / 1_000_000_000)}B`;
 }
 
+/** Share counts in the body, one decimal like other amounts; exact counts sit in receipts. */
 export function formatShareBillions(value: number): string {
-  return `${twoDecimals.format(value / 1_000_000_000)}B`;
+  return `${oneDecimal.format(value / 1_000_000_000)}B`;
 }
 
 export function formatDate(iso: string): string {
@@ -65,3 +66,17 @@ export const capabilityLabels = {
   earningsPerShare: "EPS",
   sharesOutstanding: "Shares",
 } as const;
+
+/** A USD amount rounded the way formatBillions shows it (one decimal of a billion). */
+export function roundToShownBillions(value: number): number {
+  return Math.round(value / 100_000_000) * 100_000_000;
+}
+
+/**
+ * The gap between two amounts as a reader would work it out from the page:
+ * from the rounded numbers shown, so "$132.4B − $98.7B" reads as $33.7B.
+ * Exact amounts stay in the receipt.
+ */
+export function shownGap(a: number, b: number): number {
+  return roundToShownBillions(a) - roundToShownBillions(b);
+}

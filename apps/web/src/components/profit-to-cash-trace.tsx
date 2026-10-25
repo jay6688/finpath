@@ -31,8 +31,8 @@ type ProfitToCashTraceProps = {
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatBillions(value: number): string {
@@ -116,7 +116,7 @@ export function ProfitToCashTrace({
               presentation.netAdjustment.direction,
             )}
           </strong>
-          {" · "}{presentation.netAdjustment.magnitudePercent.toFixed(3)}% of the shared adjustment reference
+          {" · "}{presentation.netAdjustment.magnitudePercent.toFixed(1)}% of the shared adjustment reference
         </p>
         <Endpoint
           amount={presentation.result.amount}
@@ -210,7 +210,7 @@ function GroupStep({
         />
       </div>
       <small className={styles.magnitudeLabel}>
-        {group.magnitudePercent.toFixed(3)}% of shared adjustment reference
+        {group.magnitudePercent.toFixed(1)}% of shared adjustment reference
       </small>
     </div>
   );
@@ -256,7 +256,7 @@ function GroupInspector({
                 />
               </div>
               <small>
-                {line.magnitudePercent.toFixed(3)}% of the same{" "}
+                {line.magnitudePercent.toFixed(1)}% of the same{" "}
                 {formatBillions(referenceAmount)} reference
               </small>
             </li>

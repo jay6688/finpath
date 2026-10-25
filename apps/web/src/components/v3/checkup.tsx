@@ -28,7 +28,7 @@ import type { ReconciledIncome } from "@/lib/v3-data";
 import type { PositionEntry } from "@/lib/v3-data-b";
 
 import { howItGetsPaidShort } from "./business-sentences";
-import { MarginLine, OperatingClause, PeLine, PositionLine } from "./checkup-lines";
+import { BusinessLine, MarginLine, OperatingClause, PeLine, PositionLine } from "./checkup-lines";
 import { formatDate } from "./format";
 import styles from "./v3.module.css";
 
@@ -158,7 +158,16 @@ export function Checkup({
   }
 
   const lines: Array<{ sentence: ReactNode; extra?: ReactNode }> = [
-    { sentence: howItGetsPaidShort(capstone.business.profile) },
+    {
+      sentence: (
+        <BusinessLine
+          opener={howItGetsPaidShort(capstone.business.profile)}
+          revenue={capstone.performance.revenue.reportedFact.value}
+          fiscalYear={capstone.filing.fiscalYear}
+          growthPercent={capstone.performance.revenueGrowth?.calculation.displayedResult ?? null}
+        />
+      ),
+    },
     { sentence: <MarginLine income={income} prior={priorIncome} /> },
     { sentence: <OperatingClause data={capstone} /> },
     { sentence: <PositionLine entry={position} /> },

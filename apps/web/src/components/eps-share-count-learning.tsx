@@ -19,8 +19,8 @@ type Props = {
 
 const exactInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const exactBillions = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatUsdBillions(value: number): string {

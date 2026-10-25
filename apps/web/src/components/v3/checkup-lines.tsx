@@ -11,7 +11,39 @@ import { InlineNum, shortCompanyName } from "./ui";
 
 type AvailablePosition = Extract<PositionEntry, { state: "available" }>;
 
-export const perHundred = (income: ReconciledIncome) => `$${income.derivation.displayPercent.toFixed(1)}`;
+/**
+ * Line 1 (lesson 3): how it gets paid, how big, and which way it moved.
+ * `growthPercent` is the FinPath year-over-year change; null when there is no
+ * reviewed earlier year, and then the line says nothing about direction.
+ */
+export function BusinessLine({
+  opener,
+  revenue,
+  fiscalYear,
+  growthPercent,
+}: {
+  opener: string;
+  revenue: number;
+  fiscalYear: number;
+  growthPercent: number | null;
+}) {
+  const rounded = growthPercent === null ? null : Math.round(Math.abs(growthPercent) * 10) / 10;
+  return (
+    <>
+      {opener}; sales reached <InlineNum kind="reported">{formatBillions(revenue)}</InlineNum> in FY{fiscalYear}
+      {growthPercent === null || rounded === null ? null : rounded === 0 ? (
+        <>, about the same as the year before</>
+      ) : (
+        <>
+          , {growthPercent > 0 ? "up" : "down"} <InlineNum kind="calculated">{`${rounded.toFixed(1)}%`}</InlineNum>
+        </>
+      )}
+      .
+    </>
+  );
+}
+
+export const perHundred =(income: ReconciledIncome) => `$${income.derivation.displayPercent.toFixed(1)}`;
 
 /** Line 2 (lesson 5): per $100 of sales kept, against the year before when reviewed. */
 export function MarginLine({ income, prior }: { income: ReconciledIncome; prior: ReconciledIncome | null }) {

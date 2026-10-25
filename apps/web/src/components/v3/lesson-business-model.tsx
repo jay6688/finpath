@@ -107,6 +107,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
       <Section label="What you can say now" title="Your first checkup line, started." tone="bone">
         <SayLine
           conceptId="business-model"
+          company={company}
           sentence={howItGetsPaid(profile)}
           lookAt={[
             "Which payments happen once (a purchase) and which repeat (a subscription or a fee).",

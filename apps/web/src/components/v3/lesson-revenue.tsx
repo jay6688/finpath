@@ -9,6 +9,7 @@ import { howItGetsPaidShort } from "./business-sentences";
 import { getLesson } from "@/lib/lesson-catalog";
 import type { LatestRevenue, RevenueLessonData } from "@/lib/v3-data";
 
+import { BusinessLine } from "./checkup-lines";
 import { LessonPager } from "./pager";
 import {
   CompanySwitcher,
@@ -82,8 +83,7 @@ function RevenueBars({ entries, selectedTicker }: { entries: LatestRevenue[]; se
   );
 }
 
-/** The lesson 1 sentence for the selected company, which line 1 builds on. */
-/** The completed Part 1 line: how the company gets paid, condensed. */
+/** The opening of the completed Part 1 line: how the company gets paid, condensed. */
 function businessSentence(selected: RevenueLessonData["selected"]): string {
   if (!selected) return "";
   try {
@@ -141,6 +141,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
         {current ? (
           <SayLine
             conceptId="revenue"
+            company={selected}
             sentence={
               <>
                 In FY{current.latest.fiscalYear}, {shortCompanyName(current.company.name)} took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum>.
@@ -286,10 +287,18 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
       ) : null}
 
       <Section label="What you can say now" title="Your line for Part 1, complete." tone="bone">
-        {businessSentence(selected) ? (
+        {businessSentence(selected) && current && latest ? (
           <SayLine
             conceptId="revenue-growth"
-            sentence={businessSentence(selected)}
+            company={selected}
+            sentence={
+              <BusinessLine
+                opener={businessSentence(selected)}
+                revenue={latest.current.value}
+                fiscalYear={latest.fiscalYear}
+                growthPercent={latest.percentageChange}
+              />
+            }
             lookAt={[
               "Several years in a row, not just the latest one.",
               "Whether one unusual year makes the change look bigger or smaller.",
@@ -297,7 +306,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
             ]}
           />
         ) : (
-          <Unavailable>This line stays empty until the company’s reviewed business description loads.</Unavailable>
+          <Unavailable>This line stays empty until the business description and two years of Revenue load.</Unavailable>
         )}
       </Section>
 
