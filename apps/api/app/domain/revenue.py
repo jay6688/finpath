@@ -17,9 +17,18 @@ class RevenueUnavailableError(ValueError):
 
 
 @dataclass(frozen=True)
+class NewerAnnualFiling:
+    filed_at: date
+    accession: str
+
+
+@dataclass(frozen=True)
 class RevenueSeries:
     taxonomy_tag: str
     facts: list[AnnualFinancialFact]
+    # An annual filing newer than the reviewed one exists in SEC data. Its
+    # facts are not used until that filing is reviewed.
+    newer_annual_filing: NewerAnnualFiling | None = None
 
 
 def extract_annual_revenue(
@@ -33,12 +42,26 @@ def extract_annual_revenue(
         raise RevenueUnavailableError("Revenue profile has an invalid CIK context.")
 
     raw_facts = _facts_for_tag(company_facts, profile.taxonomy_tag)
-    normalized = _normalize_facts(raw_facts, cik=cik)
+    # Rebuild the series as it stood on the reviewed filing date. A later
+    # 10-K re-reports earlier years as comparatives; those must not replace
+    # the reviewed record or the history it was reviewed with.
+    candidates = [
+        fact for raw in raw_facts if (fact := _normalize_fact(raw, cik=cik)) is not None
+    ]
+    as_reviewed = [fact for fact in candidates if fact.filed_at <= profile.filed_at]
+    later = [fact for fact in candidates if fact.filed_at > profile.filed_at]
+    normalized = _deduplicate(as_reviewed)
     selected = normalized[-years:]
     if selected and _matches_reviewed_profile(selected[-1], profile):
+        newest = max(later, key=lambda fact: (fact.filed_at, fact.accession), default=None)
         return RevenueSeries(
             taxonomy_tag=profile.taxonomy_tag,
             facts=selected,
+            newer_annual_filing=(
+                NewerAnnualFiling(filed_at=newest.filed_at, accession=newest.accession)
+                if newest is not None
+                else None
+            ),
         )
 
     raise RevenueUnavailableError(
@@ -70,16 +93,11 @@ def _facts_for_tag(
     return facts if isinstance(facts, list) else []
 
 
-def _normalize_facts(
-    raw_facts: list[dict[str, Any]], *, cik: str
-) -> list[AnnualFinancialFact]:
+def _deduplicate(candidates: list[AnnualFinancialFact]) -> list[AnnualFinancialFact]:
+    """One fact per period end: the latest filing, then 10-K/A, then accession."""
     by_period_end: dict[date, AnnualFinancialFact] = {}
 
-    for raw in raw_facts:
-        candidate = _normalize_fact(raw, cik=cik)
-        if candidate is None:
-            continue
-
+    for candidate in candidates:
         existing = by_period_end.get(candidate.end_date)
         if existing is None or (
             candidate.filed_at,
