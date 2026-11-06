@@ -33,6 +33,8 @@ def test_aapl_overview_http_contract_from_offline_sec_fixture() -> None:
             "000032019325000079/0000320193-25-000079-index.htm"
         ),
     }
+    # The fixture has no later 10-K, so nothing newer is reported.
+    assert payload["newerAnnualFiling"] is None
 
 
 def test_supported_company_list_is_a_stable_non_financial_contract() -> None:

@@ -24,6 +24,8 @@ export type CompanyOverview = {
     taxonomyTag: string;
   };
   series: AnnualFinancialFact[];
+  /** An annual filing newer than the reviewed one; its facts are not used yet. */
+  newerAnnualFiling?: { filedAt: string; accession: string } | null;
   dataStatus: {
     state: DataState;
     retrievedAt: string;

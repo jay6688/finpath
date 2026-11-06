@@ -247,10 +247,20 @@ class DataStatus(ApiModel):
     retrieved_at: datetime = Field(alias="retrievedAt")
 
 
+class NewerAnnualFiling(ApiModel):
+    """An annual filing newer than the reviewed one; its facts are not used yet."""
+
+    filed_at: date = Field(alias="filedAt")
+    accession: str
+
+
 class CompanyOverviewResponse(ApiModel):
     company: CompanyIdentity
     metric: MetricMetadata
     series: list[AnnualFinancialFact]
+    newer_annual_filing: NewerAnnualFiling | None = Field(
+        default=None, alias="newerAnnualFiling"
+    )
     data_status: DataStatus = Field(alias="dataStatus")
 
 
