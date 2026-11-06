@@ -33,6 +33,7 @@ from app.schemas.company import (
     CompanySharesOutstandingResponse,
     DataStatus,
     MetricMetadata,
+    NewerAnnualFiling,
     ReportedSharesOutstandingFact,
 )
 from app.services.sec.client import SecPayload
@@ -81,6 +82,14 @@ class CompanyOverviewService:
                 taxonomyTag=revenue.taxonomy_tag,
             ),
             series=revenue.facts,
+            newerAnnualFiling=(
+                NewerAnnualFiling(
+                    filedAt=revenue.newer_annual_filing.filed_at,
+                    accession=revenue.newer_annual_filing.accession,
+                )
+                if revenue.newer_annual_filing is not None
+                else None
+            ),
             dataStatus=DataStatus(
                 state=facts_payload.state,
                 retrievedAt=facts_payload.retrieved_at,
