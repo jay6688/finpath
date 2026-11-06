@@ -2132,3 +2132,14 @@
 .tone_navy .lessonLink[data-state="current"] {
   box-shadow: inset 0 0 0 2px var(--paper);
 }
+
+/* A newer annual report exists that FinPath hasn't checked yet. */
+.newerFiling {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+  background: var(--paper);
+  border-left: 3px solid var(--ink-soft);
+}

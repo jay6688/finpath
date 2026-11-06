@@ -66,6 +66,8 @@ export type LatestRevenue =
       growth: RevenueGrowthRow[];
       dataState: DataState;
       retrievedAt: string;
+      /** A newer annual filing FinPath hasn't checked yet; its numbers aren't used. */
+      newerFiling: { filedAt: string; accession: string } | null;
     }
   | (Unavailable & { company: CompanyIdentity });
 
@@ -89,6 +91,7 @@ export async function loadRevenue(company: SupportedCompany): Promise<LatestReve
       growth: buildRevenueGrowthRows(series),
       dataState: overview.dataStatus.state,
       retrievedAt: overview.dataStatus.retrievedAt,
+      newerFiling: overview.newerAnnualFiling ?? null,
     };
   } catch (error) {
     return { state: "unavailable", company: identity(company), message: describe(error, "Revenue is unavailable right now.") };

@@ -2,7 +2,7 @@ import { capabilityLabels, dataStateLabel, formatBillions, formatDate } from "@/
 import type { HomeData } from "@/lib/v3-data";
 
 import { CheckupProgress, LessonParts, PrimaryCta } from "./progress";
-import { NumberKey, Num, V3Page } from "./ui";
+import { NewerFilingNote, NumberKey, Num, V3Page } from "./ui";
 import styles from "./v3.module.css";
 
 const capabilityKeys = Object.keys(capabilityLabels) as (keyof typeof capabilityLabels)[];
@@ -30,6 +30,9 @@ export function V3Home({ data }: { data: HomeData }) {
             "Learn to read a real company, one question at a time."
           )}
         </h1>
+        {apple ? (
+          <NewerFilingNote companyName={apple.company.name} newerFiling={apple.newerFiling} fiscalYear={apple.latest.fiscalYear} />
+        ) : null}
         <PrimaryCta />
       </section>
 

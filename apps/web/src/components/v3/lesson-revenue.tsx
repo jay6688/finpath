@@ -24,6 +24,7 @@ import {
   SayLine,
   Section,
   SourceLink,
+  NewerFilingNote,
   Unavailable,
   V3Page,
   WorkItThrough,
@@ -114,6 +115,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
             <Num kind="reported" size="xl" source={`${current.company.name} reported · FY${current.latest.fiscalYear}`} value={formatBillions(current.latest.value)}>
               came in from customers in one year ({period(current.latest)})
             </Num>
+            <NewerFilingNote companyName={current.company.name} newerFiling={current.newerFiling} fiscalYear={current.latest.fiscalYear} />
           </div>
         ) : (
           <Unavailable>{entry?.state === "unavailable" ? entry.message : data.error} FinPath won’t show a guessed number.</Unavailable>
@@ -201,6 +203,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
             <Num kind="calculated" size="xl" source={`FinPath calculated from ${current.company.name}’s filings`} value={formatRevenueGrowthRate(latest.percentageChange)}>
               Revenue in FY{latest.fiscalYear} compared with FY{latest.previous.fiscalYear}
             </Num>
+            <NewerFilingNote companyName={current.company.name} newerFiling={current.newerFiling} fiscalYear={latest.fiscalYear} />
           </div>
         ) : (
           <Unavailable>

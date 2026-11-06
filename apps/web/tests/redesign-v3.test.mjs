@@ -537,3 +537,20 @@ test("body numbers use one decimal and gaps are worked out from the numbers show
     assert.doesNotMatch(await readSource(`components/${file}.tsx`), /minimumFractionDigits: 3|toFixed\(3\)/, file);
   }
 });
+
+test("a newer annual filing is named, not used, wherever the latest Revenue is the headline", async () => {
+  const [ui, data, home, revenue, explore] = await Promise.all([
+    readSource("components/v3/ui.tsx"),
+    readSource("lib/v3-data.ts"),
+    readSource("components/v3/home.tsx"),
+    readSource("components/v3/lesson-revenue.tsx"),
+    readSource("components/v3/explore.tsx"),
+  ]);
+  assert.match(ui, /export function NewerFilingNote/);
+  assert.match(ui, /if \(!newerFiling\) return null;/);
+  assert.match(ui, /FinPath hasn’t checked it yet, so these\s+numbers stay at FY\{fiscalYear\}/);
+  assert.match(data, /newerFiling: overview\.newerAnnualFiling \?\? null/);
+  assert.match(home, /<NewerFilingNote companyName=\{apple\.company\.name\}/);
+  assert.equal((revenue.match(/<NewerFilingNote /g) ?? []).length, 2);
+  assert.match(explore, /<NewerFilingNote/);
+});

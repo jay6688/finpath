@@ -232,6 +232,35 @@ export function SourceLink({ href, children }: { href?: string | null; children:
   );
 }
 
+/**
+ * The company has filed a newer annual report than the one FinPath checked.
+ * Its numbers are not used until it is checked; say so plainly.
+ */
+export function NewerFilingNote({
+  companyName,
+  newerFiling,
+  fiscalYear,
+}: {
+  companyName: string;
+  newerFiling: { filedAt: string; accession: string } | null | undefined;
+  fiscalYear: number;
+}) {
+  if (!newerFiling) return null;
+  const [year, month, day] = newerFiling.filedAt.slice(0, 10).split("-").map(Number);
+  const filed = new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  return (
+    <p className={styles.newerFiling}>
+      {shortCompanyName(companyName)} filed a newer annual report on {filed}. FinPath hasn’t checked it yet, so these
+      numbers stay at FY{fiscalYear}.
+    </p>
+  );
+}
+
 export function Unavailable({ children }: { children: ReactNode }) {
   return <p className={styles.unavailable} role="status">{children}</p>;
 }

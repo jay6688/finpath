@@ -13,7 +13,7 @@ import type { LatestRevenue, Unavailable as UnavailableState } from "@/lib/v3-da
 
 import { capabilityLabels, formatBillions, formatDate, formatExactCount, formatExactUsd } from "./format";
 import { Panel } from "./panel";
-import { CompanySwitcher, NumberKey, Num, SourceLink, V3Page, shortCompanyName } from "./ui";
+import { CompanySwitcher, NewerFilingNote, NumberKey, Num, SourceLink, V3Page, shortCompanyName } from "./ui";
 import styles from "./v3.module.css";
 
 const capabilityKeys = Object.keys(capabilityLabels) as (keyof typeof capabilityLabels)[];
@@ -184,6 +184,11 @@ export function V3Explore({ data }: { data: ExploreData }) {
         <Panel id="ex-rev" title="Revenue by year" wide meta={`Every 10-K FinPath has for ${name} · change is FinPath calculated`}>
           {revenue.state === "available" ? (
             <div className={styles.tableScroll}>
+              <NewerFilingNote
+                companyName={company.name}
+                newerFiling={revenue.newerFiling}
+                fiscalYear={revenue.series.at(-1)?.fiscalYear ?? company.reviewedFiscalYear}
+              />
               <table className={styles.dataTable}>
                 <thead>
                   <tr>

@@ -24,7 +24,14 @@ export type ExploreData = {
   state: "available";
   companies: SupportedCompany[];
   company: SupportedCompany;
-  revenue: { state: "available"; series: AnnualFinancialFact[]; growth: RevenueGrowthRow[] } | Unavailable;
+  revenue:
+    | {
+        state: "available";
+        series: AnnualFinancialFact[];
+        growth: RevenueGrowthRow[];
+        newerFiling: { filedAt: string; accession: string } | null;
+      }
+    | Unavailable;
   income: IncomeResult | Missing;
   /** Reviewed cash flow, with its activity totals and free cash flow. */
   cash: { state: "available"; data: CapstoneData } | Unavailable | Missing;
@@ -64,7 +71,12 @@ export async function loadExplore(
 
   const revenue: ExploreData["revenue"] =
     revenueData.overview && revenueData.overview.series.length > 0
-      ? { state: "available", series: revenueData.overview.series, growth: buildRevenueGrowthRows(revenueData.overview.series) }
+      ? {
+          state: "available",
+          series: revenueData.overview.series,
+          growth: buildRevenueGrowthRows(revenueData.overview.series),
+          newerFiling: revenueData.overview.newerAnnualFiling ?? null,
+        }
       : { state: "unavailable", message: revenueData.dataError ?? "Revenue history is unavailable right now." };
 
   const pick = <T,>(
