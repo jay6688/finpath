@@ -100,7 +100,8 @@ export function Section({
   children,
   tone = "bone",
 }: {
-  label: string;
+  /** A small label above the title, only where the title does not already say it. */
+  label?: string;
   title: string;
   children: ReactNode;
   tone?: "bone" | "navy" | "sky" | "white";
@@ -108,7 +109,7 @@ export function Section({
   return (
     <section className={`${styles.section} ${styles[`tone_${tone}`]}`} aria-label={title}>
       <div className={styles.sectionInner}>
-        <p className={styles.sectionLabel}>{label}</p>
+        {label ? <p className={styles.sectionLabel}>{label}</p> : null}
         <h2 className={styles.sectionTitle}>{title}</h2>
         {children}
       </div>
@@ -127,7 +128,7 @@ export function WorkItThrough({ title, children }: { title: string; children: Re
       <div className={styles.sectionInner}>
         <p className={styles.sectionLabel}>Work it through</p>
         <h2 className={styles.sectionTitle}>{title}</h2>
-        <div className={styles.workBridge}>{children}</div>
+        <div className={`${styles.workBridge} ${styles.practice}`}>{children}</div>
       </div>
     </section>
   );
@@ -184,14 +185,14 @@ export function SayLine({
       <div className={styles.sayCard} data-stage={other ? "other" : complete ? "complete" : "draft"}>
         <span className={styles.sayTag}>
           {other
-            ? `${other}’s version · not in your checkup`
-            : `Checkup line ${lesson.part} · ${complete ? "complete" : `draft ${step} of ${partLessons.length}`}`}
+            ? `${other}’s version, not in your checkup`
+            : `Checkup line ${lesson.part}, ${complete ? "complete" : `draft ${step} of ${partLessons.length}`}`}
         </span>
         <p className={styles.saySentence}>{sentence}</p>
         {other ? (
           <p className={styles.sayNext}>
             Your checkup uses {checkupCompany.shortName}.{" "}
-            <Link href={`${lesson.href}?company=${checkupCompany.slug}`}>See {checkupCompany.shortName}’s line →</Link>
+            <Link href={`${lesson.href}?company=${checkupCompany.slug}`}>See {checkupCompany.shortName}’s line</Link>
           </p>
         ) : !complete && finisher ? (
           <p className={styles.sayNext}>Lesson {finisher.number} finishes this line.</p>
@@ -211,9 +212,10 @@ export function SayLine({
 export function Notes({ notes, more }: { notes: string[]; more?: ReactNode }) {
   return (
     <div className={styles.notes}>
-      <ol>
+      {/* Not a sequence, so not numbered (A9). */}
+      <ul>
         {notes.slice(0, 3).map((note) => <li key={note}>{note}</li>)}
-      </ol>
+      </ul>
       {more ? (
         <details className={styles.more}>
           <summary>More detail</summary>

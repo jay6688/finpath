@@ -308,7 +308,7 @@ test("the concept check is low-pressure and the component exposes feedback and p
   ]);
 
   assert.equal(content.question.supportedChoiceId, "could-fall");
-  assert.match(content.question.hint, /practice, not a score/i);
+  assert.equal(content.question.hint, "Choose one.");
   assert.match(content.question.supportedFeedback, /Net Income may be lower/);
   assert.doesNotMatch(
     JSON.stringify(content.question),

@@ -66,8 +66,8 @@ export function V3EpsLesson({ data }: { data: PerShareLessonData }) {
       </Hero>
 
       {eps && s ? (
-        <Section label="How we got this number" title="Net income, shared across the average number of shares." tone="white">
-          <Receipt>
+        <Section title="Net income, shared across the average number of shares" tone="white">
+          <Receipt summary={`How we got ${s.dilutedEps.value}`}>
             <ReceiptRow label={s.earningsNumerator.reportedLabel}>
               <Num kind="reported" size="sm" source={`${name} reported`} value={formatExactUsd(s.earningsNumerator.value)} />
             </ReceiptRow>
@@ -88,7 +88,7 @@ export function V3EpsLesson({ data }: { data: PerShareLessonData }) {
       ) : null}
 
       {s ? (
-        <Section label="Compare" title="Basic and diluted, same company, same year." tone="navy">
+        <Section title="Basic and diluted, same company, same year" tone="navy">
           <div className={styles.compareRows}>
             {(
               [
@@ -118,7 +118,7 @@ export function V3EpsLesson({ data }: { data: PerShareLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 5, started." tone="bone">
+      <Section title="Your line for Part 5, started" tone="bone">
         {s ? (
           <SayLine
             conceptId="eps-and-share-count"
@@ -139,7 +139,7 @@ export function V3EpsLesson({ data }: { data: PerShareLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "EPS is net income divided by the average number of shares over the year.",

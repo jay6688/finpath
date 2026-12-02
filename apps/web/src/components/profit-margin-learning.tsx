@@ -162,7 +162,7 @@ export function ProfitMarginLearning({
       <aside className={styles.boundaries} aria-labelledby="margin-boundaries-heading">
         <p className="eyebrow" id="margin-boundaries-heading">Read the ratio carefully</p>
         <p>{marginContent.misconceptionBoundary}</p>
-        <p><strong>Keep the terms separate.</strong> {marginContent.terminology}</p>
+        <p>{marginContent.terminology}</p>
       </aside>
 
       <section className={styles.application} aria-labelledby="margin-check-title">

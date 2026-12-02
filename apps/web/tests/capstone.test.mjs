@@ -341,7 +341,7 @@ test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and 
   assert.match(component, /clearCapstoneDraft/);
   assert.match(component, /Saved only in this browser, for this filing/);
   assert.doesNotMatch(component, /type="range"/);
-  assert.match(home, /Course complete · Review your checkup/);
+  assert.match(home, /Course complete: review your checkup/);
   assert.match(home, /Filled/);
   assert.doesNotMatch(production, /current P\/E[^]*\$|current Market Cap[^]*\$/i);
   assert.doesNotMatch(production, /\bLLM\b|generateText|chatCompletion/i);

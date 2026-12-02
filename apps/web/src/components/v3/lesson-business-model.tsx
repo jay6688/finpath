@@ -69,13 +69,12 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
             <Num kind="unknown" size="md" source="Revenue" value="Not available yet" />
           )}
           <p>
-            Every path above ends here. The filing describes these paths but doesn’t say how much each
-            one brings in, so they’re drawn the same size.
+            The filing doesn’t say how much each path brings in, so they’re drawn the same size.
           </p>
         </div>
       </Hero>
 
-      <Section label="Compare" title="Three companies, three different ways to get paid." tone="white">
+      <Section title="Three companies, three different ways to get paid" tone="white">
         <div className={styles.threeWays}>
           {data.all.map(({ profile: other, trace: otherTrace }) => (
             <article
@@ -104,7 +103,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
         <BusinessModelLearning key={`${company.ticker}:${profile.filing.accession}`} profile={profile} part="practice" />
       </WorkItThrough>
 
-      <Section label="What you can say now" title="Your first checkup line, started." tone="bone">
+      <Section title="Your first checkup line, started" tone="bone">
         <SayLine
           conceptId="business-model"
           company={company}
@@ -112,7 +111,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
           lookAt={[
             "Which payments happen once (a purchase) and which repeat (a subscription or a fee).",
             "Whether most paths depend on one product or one kind of customer.",
-            "How much each path brings in. That needs the Revenue numbers, not this description.",
+            "How much each path brings in (next lesson).",
           ]}
         />
         <Receipt summary="Where this comes from">
@@ -130,7 +129,7 @@ export function V3BusinessModelLesson({ data }: { data: BusinessModelData }) {
         </Receipt>
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "This lesson shows how money arrives, not how much each path brings in.",

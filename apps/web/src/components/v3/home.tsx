@@ -38,31 +38,26 @@ export function V3Home({ data }: { data: HomeData }) {
 
       <section className={`${styles.section} ${styles.tone_white}`} aria-labelledby="home-goal">
         <div className={styles.sectionInner}>
-          <p className={styles.sectionLabel}>Where you’ll end up</p>
-          <h2 id="home-goal" className={styles.sectionTitle}>A five-line checkup of Apple, written by you.</h2>
+          <h2 id="home-goal" className={styles.sectionTitle}>A five-line checkup of Apple, written by you</h2>
           <p className={styles.lede}>
-            Each part of the course fills one line with facts from Apple’s own filing. In the last
-            lesson you add your view to each line.
+            Each part fills one line from Apple’s filing. In lesson 15 you add your view.
           </p>
           <CheckupProgress />
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.tone_navy}`} id="lessons" aria-labelledby="home-lessons">
+      <section className={`${styles.section} ${styles.tone_bone}`} id="lessons" aria-labelledby="home-lessons">
         <div className={styles.sectionInner}>
-          <p className={styles.sectionLabel}>15 lessons · 5 parts</p>
-          <h2 id="home-lessons" className={styles.sectionTitle}>Every lesson is a question you’d actually ask.</h2>
+          <h2 id="home-lessons" className={styles.sectionTitle}>Every lesson is a question</h2>
           <LessonParts />
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.tone_bone}`} aria-labelledby="home-companies">
+      <section className={`${styles.section} ${styles.tone_white}`} aria-labelledby="home-companies">
         <div className={styles.sectionInner}>
-          <p className={styles.sectionLabel}>Companies</p>
-          <h2 id="home-companies" className={styles.sectionTitle}>Three companies, checked by hand.</h2>
+          <h2 id="home-companies" className={styles.sectionTitle}>Three companies, checked by hand</h2>
           <p className={styles.lede}>
-            Apple has every record the course uses. Microsoft and Walmart are there for comparison
-            where their records have been checked; elsewhere they show as not available yet.
+            Apple has every record the course uses. Microsoft and Walmart appear where their records are checked.
           </p>
           {data.companies.length > 0 ? (
             <div className={styles.tableScroll}>
@@ -122,7 +117,7 @@ export function V3Learn() {
     <V3Page>
       <div className={styles.lessonTop}>
         <p className={styles.crumb}>Learn</p>
-        <h1 className={styles.lessonTitle}>Fifteen questions, one company, your own checkup.</h1>
+        <h1 className={styles.lessonTitle}>15 questions about one real company</h1>
         <p className={styles.lede}>
           Each part answers one question about Apple with numbers from its own filing. Finish with a
           five-line checkup you write yourself.
@@ -131,14 +126,13 @@ export function V3Learn() {
           <PrimaryCta />
         </div>
       </div>
-      <section className={`${styles.section} ${styles.tone_navy}`} aria-label="All lessons">
+      <section className={`${styles.section} ${styles.tone_bone}`} aria-label="All lessons">
         <div className={styles.sectionInner}>
           <LessonParts showGoals />
         </div>
       </section>
       <section className={`${styles.section} ${styles.tone_white}`} aria-labelledby="learn-goal">
         <div className={styles.sectionInner}>
-          <p className={styles.sectionLabel}>Where you’ll end up</p>
           <h2 id="learn-goal" className={styles.sectionTitle}>Your five-line checkup</h2>
           <CheckupProgress />
         </div>

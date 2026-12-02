@@ -340,7 +340,7 @@ test("lesson shows the signed trace immediately and preserves deliberate complet
   assert.match(page, /<V3OperatingCashLesson/);
   assert.match(loaderV3, /validateCashFlowStatementForLesson/);
   assert.match(loaderV3, /buildOperatingCashFlowPresentation\(statement\.statement\)/);
-  assert.equal(content.finalQuestion.hint, "Choose one. This is practice, not a score.");
+  assert.equal(content.finalQuestion.hint, "Choose one.");
   assert.match(component, /markExplored\(\["operating-cash-flow"\]\)/);
   assert.equal(
     (component.match(/markExplored\(\["operating-cash-flow"\]\)/g) ?? []).length,

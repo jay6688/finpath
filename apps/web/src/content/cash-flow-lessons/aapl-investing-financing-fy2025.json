@@ -37,7 +37,7 @@
   "remainingBoundary": "A positive or negative section total is not automatically good or bad. Inspect the underlying activities and business context.",
   "finalQuestion": {
     "prompt": "Where does Apple report PP&E purchases and share repurchases?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "supportedChoiceId": "investing-financing",
     "choices": [
       { "id": "investing-financing", "label": "PP&E → Investing; share repurchases → Financing" },

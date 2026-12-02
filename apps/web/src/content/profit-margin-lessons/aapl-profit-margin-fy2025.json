@@ -34,11 +34,11 @@
     "resultLabel": "Net Profit Margin"
   },
   "ratioBoundary": "This is a comparison ratio. It does not mean this amount of cash moved, was generated, or was retained.",
-  "misconceptionBoundary": "This does not mean Revenue fell by this percentage, and the amount per $100 isn’t cash Apple kept or a number Apple reports. The portion outside Net Income is not one expense line.",
-  "terminology": "Net Profit Margin uses Net Income. It is not Apple’s ‘Gross margin’ dollar subtotal from the previous lesson.",
+  "misconceptionBoundary": "The amount per $100 is a ratio FinPath calculates. It isn’t cash Apple kept.",
+  "terminology": "Net profit margin uses net income, not the gross margin subtotal.",
   "question": {
     "prompt": "If Revenue were $100 and the margin stayed the same, about how much would be Net Income?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "supportedChoiceId": "net-income-share",
     "supportedFeedback": "That uses the Net Profit Margin as the Net Income share of a $100 Revenue scale.",
     "unsupportedFeedback": "That is the remainder of the $100 comparison scale, not the Net Income share. It is not one Apple-reported expense line."

@@ -239,7 +239,9 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
   );
   assert.match(lesson, /onSubmit/);
   assert.match(lesson, /markExplored\(\["business-model"\]\)/);
-  assert.match(lesson, /practice, not a score/i);
+  // A low-pressure check: one clear instruction, no score to deny.
+  assert.match(lesson, /Choose one and submit\./);
+  assert.doesNotMatch(lesson, /\bscore\b/i);
   assert.match(lesson, /You reviewed \{profile\.company\.name/);
   assert.match(lesson, /current Capstone uses Apple/);
   assert.doesNotMatch(lesson, /onChange[^]*markExplored/s);

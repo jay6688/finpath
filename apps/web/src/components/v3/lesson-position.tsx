@@ -173,8 +173,8 @@ export function V3BalanceSheetLesson({ data }: { data: PositionLessonData }) {
       </Hero>
 
       {current ? (
-        <Section label="How we got these numbers" title="Owned = owed + what belongs to shareholders." tone="white">
-          <Receipt>
+        <Section title="Owned = owed + what belongs to shareholders" tone="white">
+          <Receipt summary="Show the lines and the filing">
             <ReceiptRow label={current.balanceSheet.statement.assets.reportedLabel}>
               <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(current.balanceSheet.statement.assets.value)} />
             </ReceiptRow>
@@ -202,7 +202,7 @@ export function V3BalanceSheetLesson({ data }: { data: PositionLessonData }) {
         </Section>
       ) : null}
 
-      <Section label="Compare" title="What each company owned and owed." tone="navy">
+      <Section title="What each company owned and owed" tone="navy">
         <div className={styles.compareRows}>
           {data.entries.map((item) => (
             <div key={item.company.ticker} className={styles.compareRow} data-selected={item.company.ticker === data.selected?.ticker ? "" : undefined}>
@@ -235,7 +235,7 @@ export function V3BalanceSheetLesson({ data }: { data: PositionLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 4, started." tone="bone">
+      <Section title="Your line for Part 4, started" tone="bone">
         {current ? (
           <SayLine
             conceptId="balance-sheet"
@@ -252,7 +252,7 @@ export function V3BalanceSheetLesson({ data }: { data: PositionLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "A balance sheet is a snapshot of one day, not a whole year.",
@@ -291,8 +291,8 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
       </Hero>
 
       {current ? (
-        <Section label="How we got these numbers" title="Cash and securities on one side, borrowings on the other." tone="white">
-          <Receipt>
+        <Section title="Cash and securities on one side, borrowings on the other" tone="white">
+          <Receipt summary="Show the lines and the filing">
             <ReceiptRow label={current.cashDebt.cashPosition.label}>
               <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(current.cashDebt.cashPosition.amount)} />
             </ReceiptRow>
@@ -314,7 +314,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
         </Section>
       ) : null}
 
-      <Section label="Compare" title="Cash and securities against borrowings, three companies." tone="navy">
+      <Section title="Cash and securities against borrowings, three companies" tone="navy">
         <div className={styles.compareRows}>
           {data.entries.map((item) => (
             <div key={item.company.ticker} className={styles.compareRow} data-selected={item.company.ticker === data.selected?.ticker ? "" : undefined}>
@@ -346,7 +346,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 4, continued." tone="bone">
+      <Section title="Your line for Part 4, continued" tone="bone">
         {current ? (
           <SayLine
             conceptId="cash-and-debt"
@@ -363,7 +363,7 @@ export function V3CashDebtLesson({ data }: { data: PositionLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Borrowings here are a FinPath grouping of the company’s debt lines, not every amount it owes.",
@@ -421,8 +421,8 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
       </Hero>
 
       {connection && v ? (
-        <Section label="How we got these numbers" title="Every link is a reported line from the same filing." tone="white">
-          <Receipt>
+        <Section title="Every link is a reported line from the same filing" tone="white">
+          <Receipt summary="Show the lines and the filing">
             <ReceiptRow label="Cash at the start of the year">
               <Num kind="reported" size="sm" source="Apple reported" value={formatExactUsd(v.beginningCash)} />
             </ReceiptRow>
@@ -441,7 +441,7 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
       ) : null}
 
       {connection && v ? (
-        <Section label="Compare" title="The same number, seen from two statements." tone="navy">
+        <Section title="The same number, seen from two statements" tone="navy">
           <div className={styles.tableScroll}>
             <table className={styles.dataTable}>
               <caption className={styles.srOnly}>Figures that appear in two statements</caption>
@@ -478,7 +478,7 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 4, complete." tone="bone">
+      <Section title="Your line for Part 4, complete" tone="bone">
         {position ? (
           <SayLine
             conceptId="three-statements-connect"
@@ -494,7 +494,7 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "The income statement and cash flow cover a year; the balance sheet is one day.",

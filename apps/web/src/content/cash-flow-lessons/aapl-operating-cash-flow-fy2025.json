@@ -68,7 +68,7 @@
   },
   "finalQuestion": {
     "prompt": "What does Apple’s Operating Cash Flow figure tell you?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "supportedChoiceId": "operating-flow",
     "choices": [
       {

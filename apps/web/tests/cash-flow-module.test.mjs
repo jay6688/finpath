@@ -363,8 +363,8 @@ test("both lessons use low-pressure checks, evidence, and completion", async () 
     readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
   ]);
 
-  assert.equal(investingContent.finalQuestion.hint, "Choose one. This is practice, not a score.");
-  assert.equal(freeCashFlowContent.question.hint, "Choose one. This is practice, not a score.");
+  assert.equal(investingContent.finalQuestion.hint, "Choose one.");
+  assert.equal(freeCashFlowContent.question.hint, "Choose one.");
   assert.match(investing, /EvidenceInspector/);
   assert.match(freeCashFlow, /EvidenceInspector/);
   assert.doesNotMatch(`${investing}${freeCashFlow}`, /\bXP\b|correct answer/i);

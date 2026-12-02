@@ -17,7 +17,7 @@
   },
   "question": {
     "prompt": "What does the number FinPath calculated here represent?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "supportedChoiceId": "finpath-derived",
     "choices": [
       { "id": "finpath-derived", "label": "Free cash flow, as FinPath calculates it in this lesson" },

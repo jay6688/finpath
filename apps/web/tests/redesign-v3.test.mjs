@@ -199,7 +199,7 @@ test("lessons 12-14: own price is yours, never saved or fetched; completion need
   assert.match(labs, /disabled=\{!ready \|\| done\}/);
   assert.equal((labs.match(/markExplored\(/g) ?? []).length, 2);
   // Lesson 12 compares within the company (basic vs diluted), not across companies.
-  assert.match(perShare, /Basic and diluted, same company, same year\./);
+  assert.match(perShare, /Basic and diluted, same company, same year"/);
   assert.match(perShare, /<EpsShareCountLearning part="practice"/);
   assert.match(perShare, /<EpsShareCountLearning part="detail"/);
   assert.match(perShare, /<MarketCapLearning part="detail"/);
@@ -497,7 +497,7 @@ test("the checkup is Apple's: another company's sentence is labelled and never c
   const ui = await readSource("components/v3/ui.tsx");
   assert.match(ui, /export const checkupCompany = \{ ticker: "AAPL"/);
   assert.match(ui, /company\.ticker !== checkupCompany\.ticker/);
-  assert.match(ui, /’s version · not in your checkup/);
+  assert.match(ui, /’s version, not in your checkup/);
   assert.match(ui, /Your checkup uses \{checkupCompany\.shortName\}/);
   // Every lesson that can switch company passes the company to its line.
   const switchers = [
@@ -553,4 +553,36 @@ test("a newer annual filing is named, not used, wherever the latest Revenue is t
   assert.match(home, /<NewerFilingNote companyName=\{apple\.company\.name\}/);
   assert.equal((revenue.match(/<NewerFilingNote /g) ?? []).length, 2);
   assert.match(explore, /<NewerFilingNote/);
+});
+
+/* ---------------- "AI-made look" review fixes ---------------- */
+
+test("review fixes: no redundant eyebrows, numbered notes, title full stops, coloured phrase or button arrows", async () => {
+  const { readdir } = await import("node:fs/promises");
+  const dir = new URL("../src/components/v3/", import.meta.url);
+  const files = (await readdir(dir)).filter((name) => name.endsWith(".tsx"));
+  const sources = Object.fromEntries(await Promise.all(files.map(async (name) => [name, await readFile(new URL(name, dir), "utf8")])));
+  for (const [name, source] of Object.entries(sources)) {
+    // A8: these eyebrows only repeated the title.
+    assert.doesNotMatch(source, /label="(Compare|What you can say now|How we got this number|How we got these numbers|Keep in mind)"/, name);
+    // B29: section titles end without a full stop.
+    for (const match of source.matchAll(/<(?:Section|WorkItThrough)\b[^>]*?title="([^"]*)"/g)) {
+      assert.doesNotMatch(match[1], /[.。]$/, `${name}: ${match[1]}`);
+    }
+  }
+  // A9 / C2: notes are a plain list, not 01 / 02 / 03.
+  const css = await readSource("components/v3/v3.module.css");
+  assert.match(sources["ui.tsx"], /<ul>\n\s*\{notes\.slice\(0, 3\)/);
+  assert.doesNotMatch(css, /counter\(note/);
+  // A6: the Home heading is one colour.
+  assert.doesNotMatch(css, /\.homeLine em \{[^}]*var\(--orange/);
+  // A5: arrows only on previous / next lessons.
+  assert.doesNotMatch(sources["progress.tsx"], /→/);
+  assert.doesNotMatch(sources["explore.tsx"].replace(/\{[a-z.]*startDate\} → \{[a-z.]*endDate\}|startDate\} → \$\{/g, ""), /→<\/Link>|} →</);
+  // A7: sentence case except table headers.
+  assert.match(css, /\.workBridge :not\(th\):not\(thead \*\) \{\n  text-transform: none !important;/);
+  // B1: no second frame inside Work it through.
+  assert.match(sources["ui.tsx"], /\$\{styles\.workBridge\} \$\{styles\.practice\}/);
+  // M0: short feedback, off for reduced motion.
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.root :is\(button, a, summary\) \{\n    transition: none;/);
 });

@@ -43,7 +43,7 @@ const latestGrowth = (entry: AvailableRevenue): AvailableGrowth | null =>
 
 function FactReceipt({ fact, companyName }: { fact: AnnualFinancialFact; companyName: string }) {
   return (
-    <Receipt>
+    <Receipt summary={`How we got ${formatBillions(fact.value)}`}>
       <ReceiptRow label="Revenue, exactly as reported">
         <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(fact.value)} />
       </ReceiptRow>
@@ -123,12 +123,12 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
       </Hero>
 
       {current ? (
-        <Section label="How we got this number" title="One line from the annual filing." tone="white">
+        <Section title="One line from the annual filing" tone="white">
           <FactReceipt fact={current.latest} companyName={current.company.name} />
         </Section>
       ) : null}
 
-      <Section label="Compare" title="Same question, three companies." tone="navy">
+      <Section title="Same question, three companies" tone="navy">
         <RevenueBars entries={data.all} selectedTicker={selected?.ticker ?? ""} />
         <p className={styles.fine}>Each company’s year ends in a different month, so these years overlap but aren’t identical.</p>
       </Section>
@@ -139,7 +139,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 1, continued." tone="bone">
+      <Section title="Your line for Part 1, continued" tone="bone">
         {current ? (
           <SayLine
             conceptId="revenue"
@@ -160,7 +160,7 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Revenue is money from sales before any costs are taken out.",
@@ -213,8 +213,8 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
       </Hero>
 
       {current && latest ? (
-        <Section label="How we got this number" title="This year minus last year, divided by last year." tone="white">
-          <Receipt>
+        <Section title="This year minus last year, divided by last year" tone="white">
+          <Receipt summary={`How we got ${formatRevenueGrowthRate(latest.percentageChange)}`}>
             <ReceiptRow label={`FY${latest.fiscalYear} Revenue`}>
               <Num kind="reported" size="sm" source="Company reported" value={formatExactUsd(latest.current.value)} />
             </ReceiptRow>
@@ -235,7 +235,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
         </Section>
       ) : null}
 
-      <Section label="Compare" title={`${shortName} against its own past years.`} tone="navy">
+      <Section title={`${shortName} against its own past years`} tone="navy">
         {history.length > 0 ? (
           <div className={styles.tableScroll}>
             <table className={styles.dataTable}>
@@ -289,7 +289,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 1, complete." tone="bone">
+      <Section title="Your line for Part 1, complete" tone="bone">
         {businessSentence(selected) && current && latest ? (
           <SayLine
             conceptId="revenue-growth"
@@ -313,7 +313,7 @@ export function V3GrowthLesson({ data }: { data: RevenueLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Growth compares two years. It doesn’t predict the next one.",

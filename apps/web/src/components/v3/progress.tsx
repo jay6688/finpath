@@ -37,20 +37,20 @@ export function PrimaryCta() {
   if (!recommendation) {
     return (
       <Link className={styles.cta} href="/learn">
-        Open the course →
+        Open the course
       </Link>
     );
   }
   if (recommendation.action === "Review") {
     return (
       <Link className={styles.cta} href={recommendation.href}>
-        Course complete · Review your checkup →
+        Course complete: review your checkup
       </Link>
     );
   }
   return (
     <Link className={styles.cta} href={recommendation.href}>
-      {recommendation.action}: {recommendation.title} →
+      {recommendation.action}: {recommendation.title}
     </Link>
   );
 }
@@ -86,7 +86,7 @@ export function CheckupProgress() {
 }
 
 const stateLabel: Record<ConceptProgressState | "pending", string> = {
-  current: "Next up →",
+  current: "Next up",
   explored: "Done",
   available: "",
   pending: "",
@@ -98,7 +98,7 @@ export function LessonParts({ showGoals = false }: { showGoals?: boolean }) {
   const groups = [
     ...lessonParts.map((part) => ({
       key: `part-${part.number}`,
-      title: `Part ${part.number} · ${part.question}`,
+      title: `Part ${part.number}: ${part.question}`,
       lessons: lessonsInPart(part.number),
     })),
     { key: "finish", title: "Finish", lessons: lessonCatalog.filter((lesson) => lesson.part === null) },
@@ -118,7 +118,7 @@ export function LessonParts({ showGoals = false }: { showGoals?: boolean }) {
                     <span>{String(lesson.number).padStart(2, "0")}</span>
                     <span>
                       {lesson.question}
-                      {showGoals ? <small className={styles.lessonGoal}>{lesson.title} · {lesson.shortGoal}</small> : null}
+                      {showGoals ? <small className={styles.lessonGoal}>{lesson.title}: {lesson.shortGoal}</small> : null}
                     </span>
                     <span className={styles.stateTag}>{stateLabel[state]}</span>
                   </Link>

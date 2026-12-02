@@ -138,7 +138,6 @@ export function BusinessModelLearning({ profile, part }: Props) {
             </article>
           ))}
         </div>
-        <p className={styles.structureBoundary}>{profile.businessStructure.boundary}</p>
         <ul className={styles.distinctions}>
           <li><strong>Offering ≠ reportable segment.</strong> One segment can contain several offerings.</li>
           <li><strong>Customer / user ≠ payer in every case.</strong> A counterparty may pay while someone else uses the offering.</li>
@@ -150,7 +149,7 @@ export function BusinessModelLearning({ profile, part }: Props) {
         <div>
           <p className={styles.kicker}>Low-pressure mapping check</p>
           <h3 id="mapping-check-heading">Which sequence traces Revenue to its origin?</h3>
-          <p>Choose one and submit. This is practice, not a score.</p>
+          <p>Choose one and submit.</p>
         </div>
         <form onSubmit={submitMapping}>
           <fieldset>

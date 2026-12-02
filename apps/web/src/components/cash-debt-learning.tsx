@@ -425,7 +425,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
               Can a company report both cash and cash equivalents and borrowings on
               the same Balance Sheet date?
             </legend>
-            <p>Choose one. This is practice, not a score.</p>
+            <p>Choose one.</p>
             <div className={styles.choices}>
               {[
                 ["yes", "Yes — they are different positions"],

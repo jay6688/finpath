@@ -240,7 +240,6 @@ export function Checkup({
         })}
         <footer className={styles.docFoot}>
           <span>■ {name} reported · ▲ FinPath calculated · ● you chose</span>
-          <span>No buy or sell advice. Your views are your own.</span>
         </footer>
       </article>
 

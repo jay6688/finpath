@@ -131,8 +131,8 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
       </Hero>
 
       {apple ? (
-        <Section label="How we got this number" title="From Revenue down to Net income." tone="white">
-          <Receipt>
+        <Section title="From Revenue down to Net income" tone="white">
+          <Receipt summary={`How we got ${formatBillions(apple.lines["net-income"])}`}>
             {PROFIT_LINE_ORDER.map((id) => (
               <ReceiptRow key={id} label={reviewedLabels[id]?.reportedLabel ?? id}>
                 <Num kind="reported" size="sm" source="Apple reported" value={formatExactUsd(apple.lines[id])} />
@@ -143,7 +143,7 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
         </Section>
       ) : null}
 
-      <Section label="Compare" title="Apple against its own previous year." tone="navy">
+      <Section title="Apple against its own previous year" tone="navy">
         {apple && prior ? (
           <>
             <PriorYearTable current={apple} prior={prior} lineIds={["total-net-sales", "income-tax-provision", "net-income"]} />
@@ -172,7 +172,7 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 2, started." tone="bone">
+      <Section title="Your line for Part 2, started" tone="bone">
         {apple ? (
           <SayLine
             conceptId="profit"
@@ -193,7 +193,7 @@ export function V3ProfitLesson({ data }: { data: IncomeLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Net income is what’s left after every cost, expense and tax.",
@@ -240,8 +240,8 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
       </Hero>
 
       {apple ? (
-        <Section label="How we got this number" title="Net income ÷ revenue, scaled to $100." tone="white">
-          <Receipt>
+        <Section title="Net income ÷ revenue, scaled to $100" tone="white">
+          <Receipt summary={`How we got ${perHundred(apple)}`}>
             <ReceiptRow label="Net income">
               <Num kind="reported" size="sm" source="Apple reported" value={formatExactUsd(apple.derivation.netIncome)} />
             </ReceiptRow>
@@ -259,7 +259,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
         </Section>
       ) : null}
 
-      <Section label="Compare" title="Last year, and other companies." tone="navy">
+      <Section title="Last year, and other companies" tone="navy">
         <div className={styles.compareRows}>
           {[prior, ...data.others].map((result, index) => {
             if (index === 0 && !result) return null;
@@ -311,7 +311,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
         </WorkItThrough>
       ) : null}
 
-      <Section label="What you can say now" title="Your line for Part 2, complete." tone="bone">
+      <Section title="Your line for Part 2, complete" tone="bone">
         {apple ? (
           <SayLine
             conceptId="net-profit-margin"
@@ -327,7 +327,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
         )}
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Keeping part of every $100 doesn’t mean that money is sitting in cash. That’s Part 3.",

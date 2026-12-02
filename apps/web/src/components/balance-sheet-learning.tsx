@@ -298,7 +298,7 @@ export function BalanceSheetLearning({ balanceSheet, presentation, part }: Props
             <legend id="balance-check">
               Which statement shows financial position at a specific reporting date?
             </legend>
-            <p>Choose one. This is practice, not a score.</p>
+            <p>Choose one.</p>
             <div className={styles.choices}>
               {[
                 ["balance-sheet", "Balance Sheet"],

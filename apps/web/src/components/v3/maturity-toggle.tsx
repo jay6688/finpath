@@ -109,7 +109,7 @@ export function MaturityToggle({
           </>
         )}
       </p>
-      {!touched ? <p className={styles.fine}>Try the switch. This is practice; there’s no score.</p> : null}
+      {!touched ? <p className={styles.fine}>Try the switch.</p> : null}
     </div>
   );
 }

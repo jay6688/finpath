@@ -15,17 +15,17 @@ export function V3CheckupLesson({ data }: { data: CheckupData }) {
       {data.state === "available" ? (
         <Checkup capstone={data.capstone} position={data.position} income={data.income} priorIncome={data.priorIncome} />
       ) : (
-        <Section label="Your checkup" title="Not available right now." tone="white">
+        <Section label="Your checkup" title="Not available right now" tone="white">
           <Unavailable>{data.message} FinPath won’t write a checkup from incomplete or mismatched records.</Unavailable>
         </Section>
       )}
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "Each line is a fact from one filing. Your views are yours; FinPath doesn’t grade them.",
             "“Not sure” is a real answer. Saying what you’d need to know is part of the checkup.",
-            "Nothing here says whether to buy or sell. The price on line 5 is one you chose.",
+            "The price on line 5 is one you chose."
           ]}
           more={data.state === "available" ? <CheckupEvidence capstone={data.capstone} /> : undefined}
         />

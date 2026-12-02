@@ -143,11 +143,10 @@ export function V3Explore({ data }: { data: ExploreData }) {
       <div className={styles.lessonTop} style={{ width: "min(100% - 2rem, 84rem)" }}>
         <nav className={styles.crumb} aria-label="Breadcrumb">
           <Link href="/explore">Explore</Link>
-          <span> · company records</span>
         </nav>
         <h1 className={styles.lessonTitle}>{company.name}</h1>
         <p className={styles.concept}>
-          {company.ticker} · CIK {company.cik} · checked through FY{company.reviewedFiscalYear}
+          {company.ticker}, CIK {company.cik}, checked through FY{company.reviewedFiscalYear}
         </p>
         <div style={{ marginTop: "1rem" }}>
           <CompanySwitcher companies={companies} selectedTicker={company.ticker} hrefFor={(slug) => `/company/${slug}`} />
@@ -181,7 +180,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
       </div>
 
       <div className={styles.exploreGrid}>
-        <Panel id="ex-rev" title="Revenue by year" wide meta={`Every 10-K FinPath has for ${name} · change is FinPath calculated`}>
+        <Panel id="ex-rev" title="Revenue by year" wide meta={`Every 10-K FinPath has for ${name}`}>
           {revenue.state === "available" ? (
             <div className={styles.tableScroll}>
               <NewerFilingNote
@@ -408,7 +407,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
           <ul className={styles.learnLinks}>
             {learnLinks(company).map(([label, href]) => (
               <li key={href}>
-                <Link href={href}>{label} →</Link>
+                <Link href={href}>{label}</Link>
               </li>
             ))}
           </ul>
@@ -474,10 +473,10 @@ export function V3ExploreDirectory({
           return (
             <section key={company.ticker} className={styles.panel} aria-label={company.name}>
               <h2 className={styles.directoryName}>
-                <Link href={`/company/${company.slug}`}>{company.name} →</Link>
+                <Link href={`/company/${company.slug}`}>{company.name}</Link>
               </h2>
               <p className={styles.fine}>
-                {company.ticker} · checked through FY{company.reviewedFiscalYear}
+                {company.ticker}, checked through FY{company.reviewedFiscalYear}
               </p>
               {record?.state === "available" ? (
                 <Num kind="reported" size="md" source={`Revenue · FY${record.latest.fiscalYear}`} value={formatBillions(record.latest.value)} />

@@ -127,8 +127,8 @@ export function MarketCapLab({
         </p>
       </div>
 
-      <Section label="How we got this number" title="Shares on one day, times your price." tone="white">
-        <Receipt>
+      <Section title="Shares on one day, times your price" tone="white">
+        <Receipt summary="How we got the total">
           <ReceiptRow label={fact.reportedLabel}>
             <Num kind="reported" size="sm" source={`${name} reported`} value={formatExactCount(fact.value)} />
           </ReceiptRow>
@@ -181,7 +181,7 @@ export function MarketCapLab({
         />
       </WorkItThrough>
 
-      <Section label="What you can say now" title="Your line for Part 5, continued." tone="bone">
+      <Section title="Your line for Part 5, continued" tone="bone">
         <SayLine
           conceptId="market-cap"
           company={company}
@@ -203,7 +203,7 @@ export function MarketCapLab({
         />
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "The price is yours. FinPath doesn’t show real share prices.",
@@ -257,7 +257,7 @@ export function PeLab({ response, more }: { response: CompanyEarningsPerShare; m
         </p>
       </div>
 
-      <Section label="How we got this number" title="One year of earnings for each share." tone="white">
+      <Section title="One year of earnings for each share" tone="white">
         <Receipt summary={`How we got $${eps}`}>
           <ReceiptRow label={statement.earningsNumerator.reportedLabel}>
             <Num kind="reported" size="sm" source={`${name} reported`} value={formatExactUsd(statement.earningsNumerator.value)} />
@@ -277,7 +277,7 @@ export function PeLab({ response, more }: { response: CompanyEarningsPerShare; m
         </Receipt>
       </Section>
 
-      <WorkItThrough title="The price changes. The earnings per share doesn’t.">
+      <WorkItThrough title="The price changes. The earnings per share doesn’t">
         <table className={styles.peTable}>
           <caption className={styles.srOnly}>
             P/E at different prices you could choose, with {name}’s FY{statement.fiscalYear} diluted EPS
@@ -313,7 +313,7 @@ export function PeLab({ response, more }: { response: CompanyEarningsPerShare; m
         />
       </WorkItThrough>
 
-      <Section label="What you can say now" title="Your line for Part 5, complete." tone="bone">
+      <Section title="Your line for Part 5, complete" tone="bone">
         <SayLine
           conceptId="pe-ratio"
           company={company}
@@ -332,7 +332,7 @@ export function PeLab({ response, more }: { response: CompanyEarningsPerShare; m
         />
       </Section>
 
-      <Section label="Keep in mind" title="Three things." tone="white">
+      <Section title="Keep in mind" tone="white">
         <Notes
           notes={[
             "The price is yours. FinPath doesn’t show real share prices.",

@@ -117,7 +117,7 @@ test("Explore remains company research and provides deliberate Learn links", asy
 
   assert.match(page, /<V3Explore/);
   assert.match(company, /href="\/explore">Explore</);
-  assert.match(company, /company records/);
+  assert.match(company, /Explore<\/Link>/);
   assert.match(company, /\/learn\/company-analysis\/revenue\$\{q\}/);
   assert.match(company, /\/learn\/company-analysis\/revenue-growth\$\{q\}/);
   assert.match(company, /\/learn\/company-analysis\/business-model\$\{q\}/);
