@@ -267,14 +267,16 @@
   font-weight: 850;
 }
 
+/* A light panel, not another navy block inside practice (lesson 5 review). */
 .explanation {
-  padding: var(--fp-v2-space-4);
-  color: var(--fp-v2-paper);
-  background: var(--fp-v2-ink);
+  padding: var(--fp-v2-space-3) var(--fp-v2-space-4);
+  color: var(--fp-v2-ink);
+  background: var(--fp-v2-neutral);
+  border-left: 4px solid var(--fp-v2-ink);
 }
 
 .explanation p {
-  color: #d2dedb;
+  color: var(--fp-v2-ink-soft);
 }
 
 .explanation h3 {
@@ -288,7 +290,7 @@
   max-width: 48rem;
   margin-top: var(--fp-v2-space-2);
   display: block;
-  color: #edf3f1;
+  color: var(--fp-v2-ink);
   font-size: .84rem;
   line-height: 1.6;
 }
@@ -383,5 +385,20 @@
   .ruler * {
     scroll-behavior: auto !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* Narrow screens: the three relationships side by side. */
+@media (max-width: 47.99rem) {
+  .anchorGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .anchorGrid button {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.2rem;
+    padding: 0.55rem;
+    font-size: 0.78rem;
   }
 }

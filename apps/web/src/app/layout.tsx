@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { AppNavigation } from "@/components/app-navigation";
 import shellStyles from "@/components/app-shell.module.css";
 import { LearningProgressProvider } from "@/components/learning-progress-provider";
+import { interTight, manrope, syne } from "@/components/v3/fonts";
 
 import "@/styles/visual-system-v2.css";
 import "./globals.css";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${syne.variable} ${manrope.variable} ${interTight.variable}`}>
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -28,13 +29,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <header className={shellStyles.header}>
             <div className={shellStyles.headerInner}>
               <Link className={shellStyles.brand} href="/" aria-label="FinPath home">
-                <span className={shellStyles.brandMark} aria-hidden="true">
-                  F
-                </span>
-                <span>FinPath</span>
+                <span>FINPATH</span>
               </Link>
               <AppNavigation variant="desktop" />
-              <span className={shellStyles.shellNote}>Real companies · connected records</span>
             </div>
           </header>
           <main className={shellStyles.main} id="main-content" tabIndex={-1}>{children}</main>

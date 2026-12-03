@@ -6,14 +6,15 @@ const readSource = (relativePath) =>
   readFile(new URL(`../src/${relativePath}`, import.meta.url), "utf8");
 
 test("the Profit route keeps its identity and uses the production Ledger body", async () => {
-  const [page, journey] = await Promise.all([
+  const [page, v3Lesson, journey] = await Promise.all([
     readSource("app/learn/company-analysis/profit/page.tsx"),
+    readSource("components/v3/lesson-income.tsx"),
     readSource("components/profit-learning-journey.tsx"),
   ]);
 
-  assert.match(page, /<LessonShell conceptId="profit"/);
-  assert.match(page, /<ProfitLearningJourney incomeStatement=\{incomeStatement\}/);
-  assert.match(page, /will not replace missing or mismatched SEC facts with hard-coded values/i);
+  assert.match(page, /<V3ProfitLesson/);
+  assert.match(v3Lesson, /<WorkItThrough[^]*<ProfitLearningJourney incomeStatement=\{apple\.statement\}/);
+  assert.match(v3Lesson, /won’t show a guessed number/);
   assert.match(journey, /buildProfitLedgerPresentation/);
   assert.match(journey, /<QuantitativeLedger/);
   assert.doesNotMatch(`${page}\n${journey}`, /MetricDossier|NumberPassport/);
@@ -90,7 +91,7 @@ test("the migrated body preserves evidence, exact records, and source access", a
   assert.match(content.boundary, /does not show when cash moved/i);
   assert.match(journey, /<EvidenceInspector/);
   assert.match(journey, /Check my reasoning/);
-  assert.match(journey, /Verify Apple.+exact record and SEC provenance/s);
+  assert.match(journey, /Check Apple.+exact numbers and where they come from/s);
   assert.match(journey, /href=\{statement\.sourceUrl\}/);
   assert.match(journey, /Open official SEC filing index/);
   assert.match(journey, /dataStatus\.state === "stale"/);

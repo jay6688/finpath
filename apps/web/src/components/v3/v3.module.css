@@ -1,0 +1,2185 @@
+/* Redesign v3 · round 2 · one visual language (direction C, revised).
+   Titles: Syne. Body: Manrope. Every number: Inter Tight, tabular figures.
+   Evidence: reported = navy ■, yours = orange ●, calculated = sky ▲,
+   not available = grey ○. Calculated values are never red and never dashed. */
+
+.root {
+  --bone: #f2ede5;
+  --paper: #fffaf3;
+  --ink: #0f1733;
+  --ink-soft: #4a5170;
+  --navy: #101a3d;
+  --orange: #ff5a1f;
+  --orange-soft: #ffd9c7;
+  /* Orange dark enough for text and small marks on light backgrounds (≥ 4.5:1). */
+  --orange-text: #b23c0d;
+  --sky: #c4dcff;
+  --sky-deep: #2b5fc7;
+  --grey: #8b8f9c;
+  --rule: #d9d1c4;
+  --display: var(--c-display), "Arial Black", sans-serif;
+  --body: var(--c-body), "Segoe UI", sans-serif;
+  --num: var(--c-num), "Segoe UI", sans-serif;
+
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--bone);
+  font-family: var(--body);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.root :focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 3px;
+}
+
+.root a {
+  color: inherit;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.wrap {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+}
+
+.fine {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.tnum {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- header / footer ---------- */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.logo {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.header nav {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.header nav a {
+  padding: 0.3rem 0.8rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header nav a[aria-current="page"] {
+  border-color: var(--ink);
+}
+
+.footer {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 2.5rem 0 3rem;
+  border-top: 2px solid var(--ink);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.keyReported { color: var(--navy); }
+.keyYours { color: var(--orange-text); }
+.keyCalculated { color: var(--sky-deep); }
+.keyUnknown { color: var(--ink-soft); }
+
+/* ---------- numbers ---------- */
+
+.num {
+  display: inline-grid;
+  gap: 0.15rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.numSource {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.numValue {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.numNote {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.num_sm .numValue { font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+.num_md .numValue { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.num_lg .numValue { font-size: clamp(2.6rem, 6vw, 4.2rem); letter-spacing: -0.03em; }
+.num_xl .numValue { font-size: clamp(4rem, 12vw, 9rem); font-weight: 800; letter-spacing: -0.045em; }
+
+.numReported .numSource { color: var(--paper); background: var(--navy); }
+.numReported .numValue { color: var(--navy); }
+
+.numYours .numSource { color: var(--ink); background: var(--orange); }
+.numYours .numValue {
+  padding: 0.04em 0.1em;
+  color: var(--ink);
+  background: var(--orange-soft);
+  border-radius: 0.08em;
+}
+
+.numCalculated .numSource { color: var(--ink); background: var(--sky); box-shadow: inset 0 0 0 1.5px var(--sky-deep); }
+.numCalculated .numValue {
+  padding: 0.04em 0.1em;
+  color: var(--ink);
+  background: var(--sky);
+  border-radius: 0.08em;
+}
+
+.numUnknown .numSource { color: var(--ink-soft); background: transparent; box-shadow: inset 0 0 0 1.5px var(--grey); }
+.numUnknown .numValue { color: var(--ink-soft); font-weight: 600; }
+
+/* ---------- lesson frame ---------- */
+
+.lessonTop {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 1.5rem 0 1.25rem;
+}
+
+.crumb {
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.crumb span {
+  font-weight: 500;
+}
+
+.lessonTitle {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+.concept {
+  display: inline-block;
+  margin: 0.75rem 0 0;
+  padding: 0.15rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.hero {
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 0.5rem 0 2rem;
+}
+
+/* ---------- sections ---------- */
+
+.section {
+  padding: clamp(2.25rem, 5vw, 4rem) 0;
+}
+
+.sectionInner {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+}
+
+.sectionLabel {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  opacity: 0.75;
+}
+
+.sectionTitle {
+  max-width: 28ch;
+  margin: 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.tone_bone { background: var(--bone); }
+.tone_white { background: var(--paper); }
+.tone_sky { background: var(--sky); }
+.tone_navy { color: var(--paper); background: var(--navy); }
+.tone_navy .numReported .numValue { color: var(--paper); }
+.tone_navy .numReported .numSource { color: var(--navy); background: var(--paper); }
+.tone_navy .numNote,
+.tone_navy .fine { color: rgb(255 250 243 / 75%); }
+
+/* ---------- receipt ---------- */
+
+.receipt {
+  max-width: 46rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+}
+
+.receipt summary {
+  padding: 0.85rem 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.receiptBody {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0 0 1.25rem;
+}
+
+.receiptRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.receiptRow > span:first-child {
+  font-size: 0.92rem;
+}
+
+.source {
+  color: var(--sky-deep) !important;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- say line ---------- */
+
+.say {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.sayCard {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.4rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.sayTag {
+  position: absolute;
+  top: -0.8rem;
+  left: 1rem;
+  padding: 0.1rem 0.6rem;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.saySentence {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.saySentence .tnum {
+  font-weight: 700;
+}
+
+.lookAt {
+  font-size: 0.92rem;
+}
+
+.lookAtTitle {
+  margin: 0 0 0.4rem;
+  font-weight: 800;
+}
+
+.lookAt ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.lookAt li + li {
+  margin-top: 0.35rem;
+}
+
+/* ---------- notes ---------- */
+
+.notes ul {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 46rem;
+  margin: 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.notes li {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.notes li::marker {
+  color: var(--ink-soft);
+}
+
+.more {
+  margin-top: 1.25rem;
+}
+
+.more summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.more li {
+  padding-left: 0;
+  font-weight: 500;
+}
+
+/* ---------- pager ---------- */
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 2rem 0;
+}
+
+.pager a {
+  display: grid;
+  gap: 0.2rem;
+  font-family: var(--display);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.pager small {
+  color: var(--ink-soft);
+  font-family: var(--body);
+  font-size: 0.78rem;
+}
+
+.pagerNext {
+  text-align: right;
+  justify-items: end;
+}
+
+/* ---------- company switcher ---------- */
+
+.switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.switcher a {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.switcher a[aria-current="page"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* ---------- money paths (lesson 01) ---------- */
+
+.paths {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr) auto minmax(0, 0.9fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: var(--paper);
+  border-left: 6px solid var(--navy);
+}
+
+.pathCell {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.pathCell small {
+  color: var(--ink-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.pathCell strong {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.arrow {
+  color: var(--ink-soft);
+  font-family: var(--num);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.pathsEnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  margin-top: 0.4rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.pathsEnd p {
+  max-width: 32rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.threeWays {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.way {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  background: var(--paper);
+  border-top: 6px solid var(--navy);
+}
+
+.way[data-selected] {
+  border-top-color: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.way h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+}
+
+.waySentence {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.wayDetails summary {
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wayDetails ul {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.way ul {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: 0.88rem;
+}
+
+/* ---------- $100 bar (lesson 05) ---------- */
+
+.bar100 {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 46rem;
+}
+
+/* A bar is a tinted track with a solid fill: never a bordered box, which
+   reads as an empty input when the fill is near 100%. */
+.barTrack {
+  position: relative;
+  height: 1.1rem;
+  background: rgb(15 23 51 / 9%);
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  /* Calculated (▲) keeps its sky colour; the inset edge keeps it visible on a light track. */
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1.5px var(--sky-deep);
+}
+
+.barScale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--num);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compareRows {
+  display: grid;
+  gap: 1rem;
+  max-width: 52rem;
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.compareName strong {
+  display: block;
+}
+
+.compareName small {
+  color: inherit;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+/* ---------- P/E (lesson 14) ---------- */
+
+.equationBar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bone);
+  border-bottom: 2px solid var(--ink);
+}
+
+.equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.op {
+  padding-bottom: 0.2rem;
+  font-family: var(--num);
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  font-weight: 500;
+}
+
+.priceField {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.priceInputRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.1rem;
+  padding: 0 0.25rem;
+  background: var(--orange-soft);
+  border-bottom: 3px solid var(--ink);
+  font-family: var(--num);
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.priceInputRow:focus-within {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 3px;
+}
+
+.priceInputRow input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.priceInputRow input::placeholder {
+  color: rgb(15 23 51 / 45%);
+  font-family: var(--body);
+  font-size: 0.42em;
+  font-weight: 700;
+}
+
+.priceInputRow input:focus-visible {
+  outline: none;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.quick button {
+  padding: 0.45rem 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 700 1rem var(--num);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.quick button[aria-pressed="true"] {
+  background: var(--orange);
+}
+
+.quickLabel {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.peTable {
+  width: 100%;
+  max-width: 34rem;
+  border-collapse: collapse;
+}
+
+.peTable th,
+.peTable td {
+  padding: 0.55rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+.peTable td {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.peTable td:last-child,
+.peTable th:last-child {
+  text-align: right;
+}
+
+.peTable tr[data-active] td {
+  background: var(--sky);
+}
+
+.peTable button {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- Home ---------- */
+
+.homeHero {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  width: min(100% - 2rem, 76rem);
+  margin: 0 auto;
+  padding: 1.5rem 0 3rem;
+}
+
+.homeLine {
+  max-width: 22ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.homeLine em {
+  color: inherit;
+  font-style: normal;
+}
+
+.cta {
+  display: inline-block;
+  padding: 1rem 1.6rem;
+  color: var(--paper) !important;
+  background: var(--ink);
+  border-radius: 999px;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover {
+  color: var(--ink) !important;
+  background: var(--orange);
+}
+
+.checkup {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.checkupRow {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.checkupRow:last-child {
+  border-bottom: 0;
+}
+
+.checkupNo {
+  font-family: var(--num);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.checkupQ {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.checkupQ small {
+  display: block;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.checkupBlank {
+  min-width: 7rem;
+  height: 0;
+  border-bottom: 2px dotted var(--grey);
+}
+
+.checkupDone {
+  color: var(--sky-deep);
+  font-weight: 800;
+}
+
+.progressNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.progressNote b {
+  font-family: var(--num);
+  font-size: 1.6rem;
+}
+
+.parts {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.part h3 {
+  margin: 0 0 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.part ol {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lessonLink {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.45rem 0;
+  color: var(--ink-soft) !important;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.lessonLink:hover {
+  color: var(--ink) !important;
+}
+
+.lessonLink span:first-child {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.lessonLink[data-state="explored"] {
+  color: var(--ink) !important;
+}
+
+.lessonLink[data-state="current"] {
+  margin: 0.4rem 0;
+  padding: 1rem;
+  color: var(--paper) !important;
+  background: var(--navy);
+  border: 0;
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+}
+
+.stateTag {
+  font-family: var(--body);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.companies {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.companies th,
+.companies td {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ink);
+}
+
+.companies thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.companies small {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.chip {
+  padding: 0.05rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.chipMissing {
+  color: var(--ink-soft);
+  border-color: var(--grey);
+  border-style: solid;
+  background: transparent;
+}
+
+/* ---------- Checkup document (lesson 15) ---------- */
+
+.doc {
+  width: min(100% - 2rem, 60rem);
+  margin: 0 auto 2rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--ink);
+}
+
+.docHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.5rem;
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.docHead h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  line-height: 1;
+}
+
+.docHead p {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.docRow {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.docRow:last-of-type {
+  border-bottom: 0;
+}
+
+.docRowBody {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.docQ {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.docSentence {
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.inlineNum {
+  padding: 0 0.2em;
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  white-space: nowrap;
+  border-radius: 0.2em;
+}
+
+.inlineReported { box-shadow: inset 0 -0.18em 0 var(--navy); }
+.inlineYours { background: var(--orange-soft); }
+.inlineCalculated { background: var(--sky); }
+
+.notFilled {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.judgeBox {
+  display: grid;
+  gap: 0.45rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.judgeQ {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.basis {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.basisHint {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.basisHint::before {
+  content: "● ";
+  color: var(--ink);
+}
+
+.judge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.stance {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.stance button {
+  padding: 0.25rem 0.75rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font: 700 0.82rem var(--body);
+  cursor: pointer;
+}
+
+.stance button + button {
+  border-left: 2px solid var(--ink);
+}
+
+.stance button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.reason {
+  flex: 1 1 14rem;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  color: var(--ink);
+  background: var(--bone);
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  font: 500 0.9rem var(--body);
+}
+
+.smallPrice {
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  padding: 0 0.4rem;
+  background: var(--orange-soft);
+  border-bottom: 2px solid var(--ink);
+  font: 700 1rem var(--num);
+}
+
+.smallPrice input {
+  width: 5.5rem;
+  padding: 0.2rem 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  font: inherit;
+}
+
+.docFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.5rem;
+  background: var(--bone);
+  border-top: 2px solid var(--ink);
+  font-size: 0.8rem;
+}
+
+/* ---------- Explore (dense) ---------- */
+
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exploreGrid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  width: min(100% - 2rem, 84rem);
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}
+
+.panel {
+  grid-column: span 6;
+  min-width: 0;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper);
+  border-top: 5px solid var(--navy);
+}
+
+.panelDetails > summary {
+  list-style: none;
+  cursor: default;
+}
+
+.panelDetails > summary::-webkit-details-marker {
+  display: none;
+}
+
+.panelWide {
+  grid-column: span 12;
+}
+
+.panelHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.panelHead h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.panelHead span {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 0.38rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dataTable thead th {
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dataTable td.n,
+.dataTable th.n {
+  text-align: right;
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dataTable tr.subtotal td {
+  font-weight: 800;
+  border-top: 1.5px solid var(--ink);
+}
+
+.mark {
+  display: inline-block;
+  width: 1.2rem;
+  font-size: 0.8rem;
+}
+
+.markReported { color: var(--navy); }
+.markCalculated {
+  color: var(--ink);
+  background: var(--sky);
+  border-radius: 0.2rem;
+  text-align: center;
+}
+
+.calcCell {
+  background: var(--sky);
+}
+
+.tableScroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.unavailable {
+  padding: 1rem;
+  color: var(--ink-soft);
+  border: 2px solid var(--grey);
+  font-weight: 600;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 900px) {
+  .say,
+  .threeWays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    grid-column: span 12;
+  }
+
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+
+  .path .arrow {
+    font-size: 1rem;
+    line-height: 1;
+    transform: rotate(90deg);
+    justify-self: start;
+    margin-left: 0.3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .panelDetails > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-bottom: 0;
+    cursor: pointer;
+  }
+
+  .panelDetails > summary > span {
+    grid-column: 1;
+  }
+
+  .panelDetails > summary::after {
+    content: "+";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-family: var(--num);
+    font-size: 1.3rem;
+    font-weight: 800;
+  }
+
+  .panelDetails[open] > summary {
+    margin-bottom: 0.6rem;
+  }
+
+  .panelDetails[open] > summary::after {
+    content: "−";
+  }
+
+  .header nav a {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.9rem;
+  }
+
+  .equation {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.35rem 0.6rem;
+    align-items: end;
+    padding: 0.6rem 0 0.7rem;
+  }
+
+  .priceField {
+    grid-column: 1 / -1;
+  }
+
+  .lessonTitle {
+    font-size: 1.6rem;
+  }
+
+  .equation .numSource {
+    padding: 0.05rem 0.35rem;
+    font-size: 0.6rem;
+  }
+
+  .equation .num_lg .numValue {
+    font-size: 1.6rem;
+  }
+
+  .priceInputRow {
+    font-size: 2rem;
+  }
+
+  .priceInputRow input::placeholder {
+    font-size: 0.6em;
+  }
+
+  .op {
+    font-size: 1.1rem;
+  }
+
+  .compareRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .checkupRow {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .checkupBlank,
+  .checkupDone {
+    grid-column: 2;
+  }
+
+  .docRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    padding: 1rem;
+  }
+
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagerNext {
+    text-align: left;
+    justify-items: start;
+  }
+
+  .doc {
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+}
+
+/* ---------- production additions ---------- */
+
+.crumb a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.moreBody {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.92rem;
+}
+
+.moreBody ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+/*
+ * Token bridge for V2 teaching components shown in "Work it through".
+ * Only neutral tokens, fonts and the primary accent are re-mapped. V2's
+ * categorical colours (cobalt, coral, amber, violet) keep their labelled
+ * meanings and are deliberately left alone.
+ */
+.workBridge {
+  --fp-v2-ink: #0f1733;
+  --fp-v2-ink-soft: #4a5170;
+  --fp-v2-ivory: #f2ede5;
+  --fp-v2-paper: #fffaf3;
+  --fp-v2-neutral: #f2ede5;
+  --fp-v2-line: #d9d1c4;
+  --fp-v2-jade: #101a3d;
+  --fp-v2-jade-soft: #e3e6ef;
+  --fp-v2-focus: #2b5fc7;
+  --fp-v2-font-concept: var(--c-display), "Segoe UI", sans-serif;
+  --fp-v2-font-ui: var(--c-body), "Segoe UI", sans-serif;
+  --fp-v2-font-number: var(--c-num), "Segoe UI", sans-serif;
+  --fp-v2-type-display: clamp(1.7rem, 3.4vw, 2.5rem);
+  --fp-v2-type-object: clamp(1.5rem, 3vw, 2.2rem);
+  --fp-v2-type-section: clamp(1.2rem, 2.2vw, 1.6rem);
+  --fp-v2-type-number: clamp(1.8rem, 4.5vw, 3rem);
+  --fp-v2-shadow-attached: none;
+  --ink: #0f1733;
+  --muted: #4a5170;
+  --trust: #101a3d;
+  --trust-dark: #0b1230;
+  --canvas: #f2ede5;
+  --surface: #fffaf3;
+  --divider: #d9d1c4;
+  --divider-strong: #b9ae9b;
+  --soft-jade: #e3e6ef;
+  --line: #d9d1c4;
+  --background: #fffaf3;
+  --accent: #101a3d;
+  --accent-strong: #0b1230;
+  --surface-strong: #e3e6ef;
+  --fp-v2-line-strong: #b9ae9b;
+
+  min-width: 0;
+  font-family: var(--c-body), "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.lede {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.tone_navy .lede {
+  color: rgb(255 250 243 / 80%);
+}
+
+.lessonGoal {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.lessonLink[data-state="current"] .lessonGoal {
+  opacity: 0.9;
+}
+
+.heroStack {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.barFillReported {
+  background: var(--navy);
+  box-shadow: none;
+}
+
+.tone_navy .barFillReported {
+  background: var(--paper);
+}
+
+.compareValue {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.compareRow[data-selected] .compareName strong {
+  text-decoration: underline;
+  text-decoration-color: var(--paper);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.subTitle {
+  margin: 0.75rem 0 0;
+  color: inherit;
+  font-family: var(--display);
+  font-size: 1.1rem;
+}
+
+.plainList {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.tone_navy .dataTable th,
+.tone_navy .dataTable td {
+  border-bottom-color: rgb(255 250 243 / 20%);
+}
+
+.tone_navy .dataTable thead th {
+  color: rgb(255 250 243 / 75%);
+}
+
+.tone_navy .calcCell {
+  color: var(--ink);
+}
+
+.tone_navy .barTrack {
+  background: rgb(255 250 243 / 16%);
+}
+
+.sayCard[data-stage="draft"] {
+  background: var(--bone);
+  box-shadow: 6px 6px 0 var(--rule);
+  border-color: var(--ink-soft);
+}
+
+.sayCard[data-stage="draft"] .sayTag {
+  background: var(--ink-soft);
+}
+
+.sayNext {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Narrow screens: each money path reads as one line, labels kept for screen readers. */
+@media (max-width: 640px) {
+  .path {
+    position: relative;
+    display: block;
+    padding: 0.65rem 0.85rem;
+  }
+
+  .pathCell {
+    display: inline;
+  }
+
+  .pathCell small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .pathCell strong {
+    font-size: 0.95rem;
+  }
+
+  .path .arrow {
+    display: inline;
+    margin: 0 0.3rem;
+    font-size: 1rem;
+    transform: none;
+  }
+
+  .threeWays .way {
+    padding: 0.85rem;
+  }
+}
+
+/* Contrast fixes */
+.homeLine em {
+  color: inherit;
+}
+
+.keyYours {
+  color: var(--orange-text);
+}
+
+.keyUnknown {
+  color: #5f6473;
+}
+
+.tone_navy .numUnknown .numSource {
+  color: rgb(255 250 243 / 85%);
+  box-shadow: inset 0 0 0 1.5px rgb(255 250 243 / 60%);
+}
+
+.tone_navy .numUnknown .numValue {
+  color: rgb(255 250 243 / 78%);
+}
+
+.tone_navy .dataTable td.calcCell,
+.tone_navy .dataTable td.n.calcCell {
+  color: var(--ink);
+}
+
+/* Highlighted inline numbers sit on a light fill, so their text is always ink. */
+.inlineCalculated,
+.inlineYours {
+  color: var(--ink);
+}
+
+/* ---------- phase B ---------- */
+
+.heroPair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  align-items: end;
+  margin-top: 1.25rem;
+}
+
+.pairRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.chain {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: chain;
+}
+
+.chain li {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 0.9rem;
+  background: var(--paper);
+  border-top: 5px solid var(--navy);
+}
+
+.chain li + li::before {
+  content: "→";
+  position: absolute;
+  top: 0.4rem;
+  left: -0.7rem;
+  color: var(--ink-soft);
+  font-family: var(--num);
+  font-weight: 800;
+}
+
+.chainStatement {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 900px) {
+  .chain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chain li + li::before {
+    content: "↓";
+    top: -0.85rem;
+    left: 1rem;
+  }
+}
+
+/* V2 bodies shown in More detail get the same token bridge, at a smaller type scale. */
+.moreBody.workBridge {
+  --fp-v2-type-display: 1.3rem;
+  --fp-v2-type-object: 1.2rem;
+  --fp-v2-type-section: 1.1rem;
+  --fp-v2-type-number: 1.6rem;
+}
+
+/* ---------- lesson 10 · position pieces and maturity switch ---------- */
+
+.pieces {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.piecesDate {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.pieceRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.piece[data-long] {
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--ink-soft);
+}
+
+.pieceBars {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 52rem;
+}
+
+.pieceStack {
+  display: flex;
+  height: 1.1rem;
+  background: rgb(15 23 51 / 9%);
+}
+
+.pieceSegment {
+  background: var(--navy);
+  border-right: 2px solid var(--bone);
+}
+
+/* Longer-dated securities: same reported navy, striped so the piece reads as
+   a different maturity, labelled in words in the number above. */
+.pieceSegment[data-long] {
+  background: repeating-linear-gradient(135deg, var(--navy) 0 6px, var(--ink-soft) 6px 9px);
+}
+
+.pieceBorrow {
+  background: var(--sky);
+  box-shadow: inset 0 0 0 1.5px var(--sky-deep);
+}
+
+.toggleLab {
+  display: grid;
+  gap: 1.1rem;
+  max-width: 46rem;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-self: start;
+  padding: 0.6rem 1rem 0.6rem 0.6rem;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.switchTrack {
+  position: relative;
+  flex: none;
+  width: 2.8rem;
+  height: 1.5rem;
+  background: rgb(15 23 51 / 18%);
+  border-radius: 999px;
+}
+
+.switchThumb {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  background: var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--ink);
+  transition: transform 0.15s ease;
+}
+
+.switch[aria-checked="true"] .switchTrack {
+  background: var(--navy);
+}
+
+.switch[aria-checked="true"] .switchThumb {
+  transform: translateX(1.3rem);
+}
+
+.toggleBars {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.toggleRow {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.toggleResult {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchThumb { transition: none; }
+}
+
+.pieceBarLabel {
+  margin-bottom: -0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ---------- V2 global classes inside V3 (lesson 11, evidence inspector) ----------
+   These V2 rules hard-code Georgia / IBM Plex Mono and a peach panel whose
+   colour reads like the orange ● "you chose it" mark. Inside the bridge they
+   take V3 fonts and neutral panels; categorical meaning is unchanged. */
+.workBridge {
+  --soft-peach: var(--paper);
+  --trace: var(--ink-soft);
+  --trace-dark: var(--ink);
+}
+
+.workBridge.workBridge :global(:is(.three-statements-lesson, .evidence-inspector, .cash-feedback, .history-context__body, .eps-evidence__body)) :is(h2, h3, h4, legend, p, dd, dt, b, strong, small, span, label, li, button) {
+  font-family: var(--body);
+}
+
+.workBridge.workBridge :global(:is(.statement-trace-equation, .statement-balance-bridge, .statement-trace-start, .evidence-reported-value, .evidence-equation)) :is(strong, dd, b),
+.workBridge.workBridge :global(.eps-evidence__formula) span {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+
+.workBridge.workBridge :global(.cash-section__number) {
+  margin: 0 0 0.5rem;
+  color: var(--ink-soft);
+  font-family: var(--body);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.workBridge.workBridge :global(.three-statements-stage) legend {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+/* V3 already gives the section its title; the V2 stage needs no extra frame. */
+.workBridge.workBridge :global(.three-statements-lesson) {
+  padding: 0;
+  border: 0;
+  gap: 1.25rem;
+}
+
+.workBridge.workBridge :global(.three-statements-stage) {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---------- lessons 13-14 · explicit "done" step ---------- */
+
+.doneStep {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
+  margin-top: 1.5rem;
+}
+
+.doneStep button {
+  padding: 0.75rem 1.2rem;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 800;
+  background: var(--navy);
+  border: 2px solid var(--navy);
+  cursor: pointer;
+}
+
+.doneStep button:disabled {
+  color: var(--ink-soft);
+  background: var(--bone);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+/* ---------- lesson 15 · checkup ---------- */
+
+.priceChoice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  align-items: center;
+}
+
+.leaveOut {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.leaveOut input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--navy);
+}
+
+.finish {
+  display: grid;
+  gap: 1rem;
+  width: min(100% - 2rem, 60rem);
+  margin: 0 auto 3rem;
+}
+
+.finishField {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.finishField textarea {
+  padding: 0.7rem 0.8rem;
+  color: var(--ink);
+  font: 400 1rem var(--body);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+}
+
+.missing {
+  padding: 0.8rem 1rem;
+  background: var(--paper);
+  border-left: 4px solid var(--ink-soft);
+}
+
+.missing ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.linkButton {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.checkupEvidence {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.checkupEvidence h3 {
+  margin: 0 0 0.5rem;
+  font: 800 1rem var(--body);
+}
+
+.checkupEvidence ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+}
+
+.checkupEvidence summary {
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ---------- Explore · learn links ---------- */
+
+.learnLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learnLinks a {
+  font-weight: 700;
+}
+
+/* The "Clear my checkup" link sits inside the done step; keep it a link. */
+.doneStep .linkButton,
+.doneStep .linkButton:disabled {
+  padding: 0;
+  color: inherit;
+  font-weight: 600;
+  background: none;
+  border: 0;
+}
+
+/* Another company's sentence on a switchable lesson: practice, not the checkup. */
+.sayCard[data-stage="other"] {
+  background: var(--paper);
+  border-color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.sayCard[data-stage="other"] .sayTag {
+  color: var(--ink);
+  background: var(--bone);
+  box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+
+/* ---------- V2 accent colours inside V3 ----------
+   V2 used cobalt, coral, amber and violet for borders, labels and some bars.
+   In V3 colour carries evidence meaning only (■ navy, ▲ sky, ● orange), so the
+   V2 accents become neutrals here. Where a V2 bar used colour for direction,
+   the sign and the words next to it still say which way it goes. */
+.workBridge {
+  --fp-v2-cobalt: var(--ink-soft);
+  --fp-v2-cobalt-soft: var(--bone);
+  --fp-v2-coral: var(--ink);
+  --fp-v2-coral-ink: var(--ink);
+  --fp-v2-amber: #6f7488;
+  --fp-v2-amber-ink: var(--ink);
+  --fp-v2-violet: var(--ink-soft);
+  --fp-v2-research: var(--ink-soft);
+}
+
+.filingList {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.directoryName {
+  margin: 0 0 0.25rem;
+  font: 700 1.35rem/1.2 var(--display);
+}
+
+.directoryName a {
+  text-decoration: none;
+}
+
+.directoryName a:hover {
+  text-decoration: underline;
+}
+
+/* "Next up" sits on a navy list too; an outline keeps it distinct without orange. */
+.tone_navy .lessonLink[data-state="current"] {
+  box-shadow: inset 0 0 0 2px var(--paper);
+}
+
+/* A newer annual report exists that FinPath hasn't checked yet. */
+.newerFiling {
+  max-width: 40rem;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+  background: var(--paper);
+  border-left: 3px solid var(--ink-soft);
+}
+
+/* Sentence case everywhere except table headers (A7). V2 bodies inside V3 used
+   all-caps labels with wide tracking; inside the bridge they read as normal text. */
+.workBridge :not(th):not(thead *) {
+  text-transform: none !important;
+}
+
+.workBridge :is(p, span, small, strong, dt, b, h3, h4, legend, label, summary):not(th) {
+  letter-spacing: normal !important;
+}
+
+/* Work it through is already a framed section, so a V2 lesson's own top-level
+   blocks inside it don't draw a second frame (no card inside a card, B1).
+   Inner boxes (choices, buttons, figures' own parts) keep theirs. */
+.practice > * > :is(section, figure, aside, form, div, article, header, details) {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Small, quick feedback so controls don't feel dead (M0): colour changes ease,
+   buttons press in, and opened details fade in. Under 200ms, never on load, and
+   off for people who ask for reduced motion. */
+.root :is(button, a, summary) {
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out,
+    transform 80ms ease-out;
+}
+
+.root :is(button:not(:disabled), summary):active {
+  transform: translateY(1px);
+}
+
+.root details[open] > :not(summary) {
+  animation: reveal 160ms ease-out;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root :is(button, a, summary) {
+    transition: none;
+  }
+
+  .root :is(button:not(:disabled), summary):active {
+    transform: none;
+  }
+
+  .root details[open] > :not(summary) {
+    animation: none;
+  }
+}

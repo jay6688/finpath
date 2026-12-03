@@ -121,7 +121,7 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
     <details className="evidence-inspector" data-evidence-kind="reported" id={id}>
       <summary>
         <span>How FinPath got this number</span>
-        <small>Reported evidence</small>
+        <small>Reported by the company</small>
       </summary>
       <div className="evidence-inspector__body">
         <header className="evidence-inspector__intro">
@@ -146,7 +146,7 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
                 <summary>See the statement lines FinPath used</summary>
                 <div>
                   <p className="evidence-context__notice">
-                    FinPath-rendered context from {evidence.company.name}&apos;s reviewed filing. Not a filing screenshot or exact HTML locator.
+                    FinPath’s retelling of {evidence.company.name}&apos;s filing, not a screenshot of it. Use the SEC link to read the original.
                   </p>
                   <p className="evidence-context__statement">{presentation.statementName}</p>
                   <dl>
@@ -185,10 +185,9 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
         ) : (
           <div className="evidence-fallback">
             <p>
-              FinPath can trace this number to the SEC filing, but a reviewed
-              statement presentation for this company is unavailable for this
-              record. FinPath therefore does not show a company-specific filing
-              label or recreate its statement context here.
+              This number comes directly from the company’s SEC filing data
+              (Form {evidence.filing.form}, accession {evidence.filing.accession}).
+              FinPath shows it as filed, without the company’s statement layout.
             </p>
             <p className="evidence-format-note">{evidence.transformation.note}</p>
           </div>
@@ -240,11 +239,11 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
             <div><dt>CIK</dt><dd>{evidence.company.cik}</dd></div>
             <div><dt>Accession</dt><dd>{evidence.filing.accession}</dd></div>
             {evidence.reportedFact.taxonomyTag ? (
-              <div><dt>Taxonomy tag</dt><dd>{addTaxonomyBreaks(evidence.reportedFact.taxonomyTag)}</dd></div>
+              <div><dt>SEC data label</dt><dd>{addTaxonomyBreaks(evidence.reportedFact.taxonomyTag)}</dd></div>
             ) : null}
             <div><dt>Exact stored value</dt><dd>{exactDollars.format(evidence.reportedFact.value)} USD</dd></div>
           </dl>
-          <p>FinPath links to the filing index. It does not claim a unique Inline XBRL occurrence or exact HTML locator.</p>
+          <p>The link opens the filing’s index page on SEC EDGAR; find the statement there.</p>
         </details>
       </div>
     </details>
@@ -276,11 +275,11 @@ function DerivedInspector({ evidence, id }: { evidence: DerivedEvidence; id: str
     <details className="evidence-inspector" data-evidence-kind="derived" id={id}>
       <summary>
         <span>How FinPath calculated this</span>
-        <small>Derived evidence</small>
+        <small>Calculated by FinPath</small>
       </summary>
       <div className="evidence-inspector__body">
         <header className="evidence-inspector__intro">
-          <p className="eyebrow">Derived · calculation trail</p>
+          <p className="eyebrow">How FinPath worked it out</p>
           <h3>{evidence.metric.label}</h3>
           <p>{first.company.name} reported the inputs. FinPath calculated the result.</p>
         </header>

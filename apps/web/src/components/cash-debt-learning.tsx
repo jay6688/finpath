@@ -23,8 +23,8 @@ type Props = {
 const billions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatBillions(value: number): string {
@@ -35,7 +35,11 @@ function positionStyle(magnitudePercent: number): CSSProperties {
   return { "--position-magnitude": magnitudePercent } as CSSProperties;
 }
 
-export function CashDebtLearning({ balanceSheet, presentation }: Props) {
+export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { company, statement, dataStatus } = balanceSheet;
   const nonCurrentBasis = nonCurrentSecuritiesBasis(company.ticker);
@@ -66,10 +70,12 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
 
   return (
     <section
-      aria-labelledby="cash-debt-title"
+      aria-labelledby={part === undefined ? "cash-debt-title" : undefined}
       className={styles.lesson}
       id="cash-and-debt-lesson"
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Cash &amp; Debt · balance comparison</p>
         <h2 id="cash-debt-title">
@@ -87,7 +93,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <figure className={styles.comparison} aria-labelledby="cash-debt-comparison-heading">
         <figcaption>
           <p className="eyebrow">Cash, securities and borrowings · one shared absolute scale</p>
@@ -147,7 +157,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
             data-total="cash-and-securities"
           >
             <div className={styles.positionIdentity}>
-              <span>FinPath-derived balance-sheet position</span>
+              <span>FinPath calculated from the balance sheet</span>
               <strong>{cashAndSecurities.label}</strong>
               <small>
                 Cash and cash equivalents +{" "}
@@ -203,7 +213,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           data-position={presentation.borrowingPosition.kind}
         >
           <div className={styles.positionIdentity}>
-            <span>FinPath-derived balance-sheet position</span>
+            <span>FinPath calculated from the balance sheet</span>
             <strong>FinPath simple borrowings</strong>
             <small>{statement.simpleBorrowings.definition}</small>
           </div>
@@ -222,7 +232,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </p>
         ) : null}
       </figure>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.derivation} aria-labelledby="borrowings-heading">
         <header>
           <p className="eyebrow">Company-reported borrowing components</p>
@@ -293,7 +307,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
         <div aria-live="polite" className={styles.inspector}>
           {selectedPosition === "cash" ? (
             <>
-              <p className="eyebrow">Company reported · instant fact</p>
+              <p className="eyebrow">Company reported · on one day</p>
               <h4>Cash and cash equivalents</h4>
               <p>
                 This exact Balance Sheet concept is narrower than every financial
@@ -306,7 +320,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
             </>
           ) : selectedSecurity ? (
             <>
-              <p className="eyebrow">Company reported · instant fact</p>
+              <p className="eyebrow">Company reported · on one day</p>
               <h4>{selectedSecurity.position.label}</h4>
               <p>
                 {selectedSecurity.position.horizon === "non-current"
@@ -336,7 +350,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
               <p className="eyebrow">FinPath-derived · same-date reported inputs</p>
               <h4>FinPath simple borrowings</h4>
               <p>
-                This is the sum of the reviewed borrowing lines shown above, not a
+                This is the sum of the borrowing lines shown above, not a
                 company-reported Total Debt line.
               </p>
               <EvidenceInspector
@@ -346,11 +360,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
             </>
           ) : (
             <>
-              <p className="eyebrow">Reported vs derived</p>
+              <p className="eyebrow">Reported and calculated</p>
               <h4>Choose a position to inspect it.</h4>
               <p>
-                Selection adds source detail. It does not change any amount,
-                the shared scale, or lesson progress.
+                Choosing a line only shows where it comes from. It doesn’t change any amount,
+                the bar scale, or your progress.
               </p>
             </>
           )}
@@ -376,7 +390,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
             <h3>The comparison is not every resource</h3>
             <p>
               {cashAndSecurities
-                ? "The comparison counts cash and cash equivalents and the reviewed securities lines only."
+                ? "The comparison counts cash and cash equivalents and the securities lines only."
                 : presentation.cashAndSecuritiesStatus === "unavailable-unclassified-line"
                   ? "The comparison lists the reported lines but withholds a combined total."
                   : "The comparison counts cash and cash equivalents only."}{" "}
@@ -386,13 +400,22 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </section>
         </div>
       </details>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="cash-debt-boundaries">
         <p className="eyebrow" id="cash-debt-boundaries">Amount is not judgement</p>
         <p><strong>Debt is not automatically distress.</strong> Terms, timing, purpose, and repayment capacity matter.</p>
         <p><strong>Cash does not automatically imply strength.</strong> The amount alone does not explain obligations, liquidity needs, or strategy.</p>
         <p><strong>No financial-strength score.</strong> This comparison does not provide an investment verdict or rank the company.</p>
       </aside>
+      </>
+      ) : null}
+
+      {showDetail ? (
+      <>
 
       <section className={styles.application} aria-labelledby="cash-debt-check">
         <p className="eyebrow">One coexistence check</p>
@@ -402,7 +425,7 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
               Can a company report both cash and cash equivalents and borrowings on
               the same Balance Sheet date?
             </legend>
-            <p>Choose one. This is practice, not a score.</p>
+            <p>Choose one.</p>
             <div className={styles.choices}>
               {[
                 ["yes", "Yes — they are different positions"],
@@ -434,7 +457,11 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -444,6 +471,8 @@ export function CashDebtLearning({ balanceSheet, presentation }: Props) {
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

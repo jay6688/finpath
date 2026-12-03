@@ -29,7 +29,7 @@ export function BusinessModelEvidence({ evidenceIds, profile }: Props) {
   return (
     <details className={styles.evidence}>
       <summary>
-        Reviewed source <span>· {sections.join(" + ")}</span>
+        Where this comes from <span>· {sections.join(" + ")}</span>
       </summary>
       <div className={styles.evidenceBody}>
         <p className={styles.evidenceType}>SEC filing narrative · FinPath paraphrase</p>
@@ -51,8 +51,8 @@ export function BusinessModelEvidence({ evidenceIds, profile }: Props) {
           Open SEC filing index ↗
         </a>
         <p className={styles.evidenceBoundary}>
-          FinPath reviewed and paraphrased these filing sections. This is not a
-          filing screenshot, page locator, XBRL fact or investment judgment.
+          FinPath read these filing sections and put them in plain words. It isn’t a
+          copy of the filing, and it isn’t a view on the investment.
         </p>
       </div>
     </details>

@@ -50,24 +50,24 @@ test("educational P/E uses exact BigInt cents and positive half-up rounding", ()
   });
 });
 
-test("Lesson 13 follows Market Cap and continues to Business Model without changing progress version", () => {
+test("P/E is lesson 14 in V3, follows Market Cap and continues to the Capstone", () => {
   const lesson = getLesson("pe-ratio");
-  assert.equal(lesson.number, 13);
+  assert.equal(lesson.number, 14);
   assert.equal(lesson.href, "/learn/company-analysis/pe-ratio");
   assert.equal(lessonCatalog.length, 15);
   assert.equal(getAdjacentLessons("market-cap").next?.id, "pe-ratio");
   assert.equal(getAdjacentLessons("pe-ratio").previous?.id, "market-cap");
-  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "business-model");
+  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "capstone");
 
   let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 12)) {
+  for (const existing of lessonCatalog.slice(0, 13)) {
     progress = markConceptsExplored(progress, [existing.id]);
   }
   assert.equal(progress.version, 1);
   assert.equal(deriveCurrentConcept(progress), "pe-ratio");
   progress = markConceptsExplored(progress, ["pe-ratio"]);
-  assert.equal(deriveCurrentConcept(progress), "business-model");
-  assert.equal(deriveHomeRecommendation(progress).conceptId, "business-model");
+  assert.equal(deriveCurrentConcept(progress), "capstone");
+  assert.equal(deriveHomeRecommendation(progress).conceptId, "capstone");
   assert.equal(deriveHomeRecommendation(progress).action, "Continue");
 });
 
@@ -76,19 +76,32 @@ test("Lesson 13 source preserves annual Diluted EPS, educational-price, and valu
     readSource("app/learn/company-analysis/pe-ratio/page.tsx"),
     readSource("components/pe-ratio-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("lib/lesson-catalog.ts"),
     readSource("app/explore/page.tsx"),
   ]);
-  const production = `${page}\n${lesson}`;
+  const [loader, v3Lesson, labs] = await Promise.all([
+    readSource("lib/v3-data-c.ts"),
+    readSource("components/v3/lesson-per-share.tsx"),
+    readSource("components/v3/price-labs.tsx"),
+  ]);
+  const lab = labs.slice(labs.indexOf("export function PeLab"));
+  const production = `${page}\n${lesson}\n${loader}\n${lab}`;
 
-  assert.match(page, /capabilities\.earningsPerShare/);
-  assert.match(page, /getCompanyEarningsPerShare/);
-  assert.match(page, /key=/);
+  assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "pe"\)/);
+  assert.match(loader, /company\.capabilities\.earningsPerShare/);
+  assert.match(loader, /getCompanyEarningsPerShare/);
+  assert.match(loader, /validatePeRatioResponse/);
+  assert.match(v3Lesson, /<PeLab\s+key=/);
+  assert.match(lab, /useEducationalPe\(eps\)/);
+  assert.match(lab, /peLadder\(ladderPrices, eps\)/);
+  assert.match(lab, /markExplored\(\["pe-ratio"\]\)/);
+  assert.match(lab, /<PeLine /);
+  assert.match(lab, /Not filled in yet/);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /annual Diluted EPS/i);
-  assert.match(lesson, /FinPath simple annual P\/E/i);
-  assert.match(lesson, /educational price per share[^]*company-reported Diluted EPS/is);
-  assert.match(lesson, /not a current, TTM,[^]*or Forward P\/E/i);
+  assert.match(lesson, /This P\/E uses the price you chose and the diluted EPS the company reported/i);
+  assert.match(lesson, /price you chose[^]*diluted EPS the company reported/is);
+  assert.match(lesson, /isn’t a current, trailing-twelve-month or forward P\/E/i);
   assert.match(lesson, /does not mean[^]*payback/i);
   assert.match(lesson, /price doubles[^]*P\/E doubles/is);
   assert.match(lesson, /markExplored\(\["pe-ratio"\]\)/);
@@ -115,9 +128,9 @@ test("Production P/E is a provenance-explicit ratio lens with honest denominator
   assert.match(lesson, /Reported \/ reviewed/);
   assert.match(lesson, /FinPath-derived scenario/);
   assert.match(lesson, /Price per share[^]*÷[^]*Annual Diluted EPS[^]*Hypothetical P\/E/is);
-  assert.match(lesson, /not Apple-reported/i);
+  assert.match(lesson, /isn’t reported by the company/i);
   assert.match(lesson, /not automatically expensive[^]*not automatically cheap/is);
-  assert.match(lesson, /does not persist[^]*refresh/i);
+  assert.match(lesson, /isn’t saved[^]*refreshing/i);
   assert.match(lesson, /markExplored\(\["pe-ratio"\]\)/);
   assert.doesNotMatch(lesson, /calculate\([^)]*\)[^}]*markExplored/s);
   assert.match(model, /P\/E is undefined when annual Diluted EPS is zero/);

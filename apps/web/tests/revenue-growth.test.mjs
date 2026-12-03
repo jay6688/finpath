@@ -184,7 +184,7 @@ test("Production Revenue Growth is a two-period bridge with deliberate completio
   assert.match(explorer, /Previous Revenue[^]*Current Revenue[^]*Dollar change[^]*Growth rate/is);
   assert.match(explorer, /Current Revenue − Previous Revenue/);
   assert.match(explorer, /÷ Previous Revenue × 100/);
-  assert.match(explorer, /Learners sometimes read[^]*of current Revenue/is);
+  assert.match(explorer, /People sometimes read[^]*of current Revenue/is);
   assert.match(explorer, /style=\{\{ "--change-extent": `\$\{selectedBridge\.extentPercent\}%`/);
   assert.match(explorer, /markExplored\(\["revenue-growth"\]\)/);
   assert.doesNotMatch(explorer, /setSelectedFiscalYear\([^)]*\)[^}]*markExplored/s);

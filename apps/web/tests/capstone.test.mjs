@@ -287,8 +287,8 @@ test("Lesson 15 extends version-1 progress without erasing prior lessons", () =>
   assert.equal(getLesson("capstone").number, 15);
   assert.equal(getLesson("capstone").href, "/learn/company-analysis/capstone");
   assert.equal(lessonCatalog.length, 15);
-  assert.equal(getAdjacentLessons("business-model").next?.id, "capstone");
-  assert.equal(getAdjacentLessons("capstone").previous?.id, "business-model");
+  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "capstone");
+  assert.equal(getAdjacentLessons("capstone").previous?.id, "pe-ratio");
   assert.equal(getAdjacentLessons("capstone").next, null);
 
   const previousProgress = normalizeLearningProgress({
@@ -310,15 +310,15 @@ test("Lesson 15 extends version-1 progress without erasing prior lessons", () =>
 });
 
 test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and completion explicit", async () => {
-  const [page, component, data, navigation, home, path] = await Promise.all([
+  const [page, lesson, component, data, loader, home] = await Promise.all([
     readSource("app/learn/company-analysis/capstone/page.tsx"),
-    readSource("components/capstone-learning.tsx"),
+    readSource("components/v3/lesson-checkup.tsx"),
+    readSource("components/v3/checkup.tsx"),
     readSource("lib/capstone-data.ts"),
-    readSource("components/lesson-sequence-navigation.tsx"),
-    readSource("components/learning-home.tsx"),
-    readSource("components/learning-path-view.tsx"),
+    readSource("lib/v3-data-c.ts"),
+    readSource("components/v3/progress.tsx"),
   ]);
-  const production = `${page}\n${component}\n${data}`;
+  const production = `${page}\n${lesson}\n${component}\n${data}`;
 
   assert.match(data, /Promise\.all/);
   assert.match(data, /buildThreeStatementConnectionData/);
@@ -327,46 +327,42 @@ test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and 
   assert.match(data, /buildBalanceSheetEvidence/);
   assert.match(data, /casebook/);
   assert.match(data, /activityEvidence/);
-  assert.doesNotMatch(data, /getMarketPrice|Marketstack|MARKETSTACK_ACCESS_KEY/);
+  assert.doesNotMatch(`${data}${loader}`, /getMarketPrice|Marketstack|MARKETSTACK_ACCESS_KEY/);
+  // Apple only: any other company falls back to Apple's checkup.
   assert.match(page, /redirect\("\/learn\/company-analysis\/capstone"\)/);
-  assert.doesNotMatch(page, /CompanyExampleSelector/);
-  assert.match(component, /Evidence Casebook/);
-  assert.match(component, /Your judgment · not a reported fact or FinPath recommendation/);
-  assert.match(component, /Analysis Note/);
-  assert.match(component, /Submit Analysis Note/);
-  assert.match(component, /markExplored\(\["capstone"\]\)/);
+  assert.doesNotMatch(`${page}${lesson}`, /CompanySwitcher|CompanyExampleSelector/);
+  assert.match(component, /Your view: \{view\.question\}/);
+  assert.match(component, /Finish my checkup/);
+  assert.equal((component.match(/markExplored\(\["capstone"\]\)/g) ?? []).length, 1);
   assert.match(production, /Not assessed from verified market evidence/);
-  assert.match(component, /educational price/i);
-  assert.match(component, /not current market data/i);
+  assert.match(component, /A price per share you choose/);
+  assert.match(component, /Leave the price out/);
+  assert.match(lesson, /The price on line 5 is one you chose/);
   assert.match(component, /clearCapstoneDraft/);
+  assert.match(component, /Saved only in this browser, for this filing/);
   assert.doesNotMatch(component, /type="range"/);
-  assert.match(navigation, /Company Analysis Basics complete/);
-  assert.match(navigation, /progress\.exploredConceptIds\.includes\("capstone"\)/);
-  assert.match(navigation, /Finish the Capstone to complete this path/);
-  assert.match(home, /Learning path complete/);
-  assert.match(path, /Company Analysis Basics complete/);
+  assert.match(home, /Course complete: review your checkup/);
+  assert.match(home, /Filled/);
   assert.doesNotMatch(production, /current P\/E[^]*\$|current Market Cap[^]*\$/i);
   assert.doesNotMatch(production, /\bLLM\b|generateText|chatCompletion/i);
 });
 
 test("Capstone completion is learner-owned and has no score, forced weakness, or verdict", async () => {
-  const [component, styles] = await Promise.all([
-    readSource("components/capstone-learning.tsx"),
-    readSource("components/capstone-learning.module.css"),
+  const [component, lesson, styles] = await Promise.all([
+    readSource("components/v3/checkup.tsx"),
+    readSource("components/v3/lesson-checkup.tsx"),
+    readSource("components/v3/v3.module.css"),
   ]);
 
-  assert.match(component, /validateCapstoneCompletion/);
-  assert.match(component, /disabled=\{!completion\.complete/);
-  assert.match(component, /This is synthesis practice, not a score/i);
-  assert.match(component, /No supported weakness identified from this evidence package/);
-  assert.match(component, /strong/);
-  assert.match(component, /weak/);
-  assert.match(component, /uncertain/);
+  assert.match(component, /validateCapstoneCompletion\(draft\)/);
+  assert.match(component, /disabled=\{!completion\.complete \|\| finished\}/);
+  assert.match(lesson, /FinPath doesn’t grade them/);
+  assert.match(component, /records that you worked through the course, not whether your views are right/);
+  // Stances stay the Capstone model's; only the wording per question changes.
+  assert.match(component, /stanceOrder: JudgmentStance\[\] = \["strong", "weak", "uncertain"\]/);
+  assert.match(component, /uncertain: "Not sure"/);
   assert.doesNotMatch(component, /onChange=\{[^}]*markExplored/);
   assert.doesNotMatch(component, /\b(?:points|XP|badge|confetti|company rating)\b/i);
   assert.doesNotMatch(component, />\s*(?:Buy|Sell|Hold|Strong company|Weak company|Good investment|Bad investment)\s*</i);
-  assert.match(
-    styles,
-    /\.submitButton:disabled\s*\{[^}]*background:[^;]+;[^}]*color:[^;]+;/s,
-  );
+  assert.match(styles, /\.doneStep button:disabled\s*\{[^}]*color:[^;]+;[^}]*background:[^;]+;/s);
 });

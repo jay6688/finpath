@@ -87,7 +87,7 @@
   },
   "question": {
     "prompt": "Revenue rises next year, but costs and expenses rise even faster. What could happen to Net Income?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "choices": [
       {
         "id": "could-fall",

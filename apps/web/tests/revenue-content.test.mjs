@@ -31,11 +31,12 @@ test("Production Revenue teaches one reported top-line reference without becomin
   const [lesson, styles, page] = await Promise.all([
     readSource("components/revenue-learning.tsx"),
     readSource("components/revenue-learning.module.css"),
-    readSource("app/learn/company-analysis/revenue/page.tsx"),
+    readSource("components/v3/lesson-revenue.tsx"),
   ]);
 
-  assert.match(page, /RevenueLearning/);
-  assert.match(page, /completeCurrentOnNext/);
+  // V3 Revenue embeds the V2 body and keeps Revenue's complete-on-next rule.
+  assert.match(page, /<WorkItThrough[^]*<RevenueLearning/);
+  assert.match(page, /<LessonPager conceptId="revenue"[^>]*completeCurrentOnNext/);
   assert.match(lesson, /Top-line reference/);
   assert.match(lesson, /Reported/);
   assert.match(lesson, /before the costs and expenses that lead to Profit/i);

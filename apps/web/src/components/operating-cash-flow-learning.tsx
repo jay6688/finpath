@@ -47,8 +47,8 @@ const reviewedLabels = Object.fromEntries(
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatBillions(value: number): string {
@@ -69,10 +69,13 @@ function formatReconciliationAmount(
     : formatSignedBillions(value);
 }
 
-export function OperatingCashFlowLearning({
-  cashFlowStatement,
-  presentation,
-}: OperatingCashFlowLearningProps) {
+export function OperatingCashFlowLearning({ cashFlowStatement,
+  presentation, part }: OperatingCashFlowLearningProps & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
   const operatingLines = statement.sections.find(
@@ -133,10 +136,12 @@ export function OperatingCashFlowLearning({
 
   return (
     <section
-      aria-labelledby="cash-lesson-title"
+      aria-labelledby={part === undefined ? "cash-lesson-title" : undefined}
       className={styles.lesson}
-      id="operating-cash-flow-lesson"
+      id={part === "detail" ? undefined : "operating-cash-flow-lesson"}
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Profit → Cash from Operations</p>
         <h2 id="cash-lesson-title">{cashFlowContent.title}</h2>
@@ -149,7 +154,11 @@ export function OperatingCashFlowLearning({
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <ProfitToCashTrace
         groupCopy={groupCopy}
         lineCopy={lineCopy}
@@ -157,19 +166,27 @@ export function OperatingCashFlowLearning({
         presentation={presentation}
         selectedGroupId={selectedGroupId}
       />
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="cash-boundaries-heading">
         <p className="eyebrow" id="cash-boundaries-heading">Read this bridge carefully</p>
         <p>{cashFlowContent.nearCancellation}</p>
         <p><strong>Keep the endpoint clear.</strong> {cashFlowContent.boundary}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <details className={styles.reconciliation}>
         <summary>See the complete Apple reconciliation</summary>
         <div>
           <p>
             Apple-reported lines · FY{statement.fiscalYear} · USD billions.
-            Signed amounts reconcile Net Income to operating cash. FinPath’s two
+            The plus and minus amounts take net income to operating cash. FinPath’s two
             group totals are derived from these lines; Apple did not report the
             grouped totals as separate statement lines.
           </p>
@@ -190,7 +207,11 @@ export function OperatingCashFlowLearning({
           </a>
         </div>
       </details>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className={styles.application} aria-labelledby="cash-final-check-title">
         <dl className={styles.comparison}>
           <div>
@@ -231,19 +252,27 @@ export function OperatingCashFlowLearning({
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
-      {reviewedFinalChoice ? (
+      {(part === "detail" || (part === undefined && reviewedFinalChoice)) ? (
         <EvidenceInspector
           evidence={operatingCashEvidence}
           id="operating-cash-flow-evidence"
         />
       ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.limitation} aria-labelledby="cash-limit-heading">
         <p className="eyebrow" id="cash-limit-heading">What this cannot tell you</p>
         <p>{cashFlowContent.limitation}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -253,6 +282,8 @@ export function OperatingCashFlowLearning({
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

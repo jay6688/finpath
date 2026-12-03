@@ -613,7 +613,7 @@ export function buildFreeCashFlowEvidence({
       roundingNote:
         "FinPath calculates with exact reported USD values, then changes the display from millions to billions.",
       definitionNote:
-        "FinPath uses a simple educational convention: Operating Cash Flow minus PP&E purchases.",
+        "FinPath uses one simple definition: operating cash flow minus spending on property, plant and equipment.",
     },
     limitation:
       "Free Cash Flow is an analytical measure, not an Apple-reported GAAP metric. Definitions can vary, and this result is not ending cash, Net Income, valuation, or cash guaranteed to shareholders.",

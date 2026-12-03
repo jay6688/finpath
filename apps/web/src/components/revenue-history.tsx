@@ -9,11 +9,14 @@ import { buildRevenueGrowthRows, orderRevenueSeries } from "@/lib/history-insigh
 type RevenueHistoryProps = {
   overview: CompanyOverview;
   reviewedPresentation?: ReviewedPresentation | null;
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
 };
 
 export function RevenueHistory({
   overview,
   reviewedPresentation,
+  part,
 }: RevenueHistoryProps) {
   const { company, dataStatus, metric } = overview;
   const orderedSeries = orderRevenueSeries(overview.series);
@@ -35,11 +38,12 @@ export function RevenueHistory({
         reviewedPresentation={reviewedPresentation}
         series={orderedSeries}
         taxonomyTag={metric.taxonomyTag}
+        part={part}
       />
 
-      {hasReviewedContext ? <RevenueHistoryContext /> : null}
+      {part !== "practice" && hasReviewedContext ? <RevenueHistoryContext /> : null}
 
-      <RevenueExactRecords overview={{ ...overview, series: orderedSeries }} />
+      {part !== "practice" ? <RevenueExactRecords overview={{ ...overview, series: orderedSeries }} /> : null}
     </div>
   );
 }

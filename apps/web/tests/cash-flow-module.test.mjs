@@ -275,7 +275,7 @@ test("classifies OCF and PP&E as reported inputs and FCF as FinPath-derived", ()
       ["pp-and-e-purchases", -12_715_000_000],
     ],
   );
-  assert.match(evidence.calculation.definitionNote, /simple educational convention/i);
+  assert.match(evidence.calculation.definitionNote, /one simple definition: operating cash flow minus spending on property, plant and equipment/i);
   assert.match(evidence.limitation, /not.*Apple-reported GAAP metric/i);
 });
 
@@ -288,8 +288,8 @@ test("Lesson 08 and 09 content preserves reported, derived, and limitation bound
   assert.match(investing.boundaries.investing, /not automatically good or bad/i);
   assert.match(investing.boundaries.financing, /not automatically good or bad/i);
   assert.match(investing.boundaries.operating, /not.*change in Apple.s cash balance/i);
-  assert.match(freeCashFlow.definition, /analytical measure/i);
-  assert.match(freeCashFlow.definition, /definitions can vary/i);
+  assert.match(freeCashFlow.definition, /a number FinPath calculates, not a line Apple reports/i);
+  assert.match(freeCashFlow.definition, /define it in different ways/i);
   assert.match(freeCashFlow.limitation, /not Apple.s ending cash-related balance/i);
   assert.doesNotMatch(JSON.stringify(investing), /111\.482|15\.195|120\.686|5\.991/);
   assert.doesNotMatch(JSON.stringify(freeCashFlow), /98\.767|111\.482|12\.715/);
@@ -304,8 +304,10 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
     readSource("content/cash-flow-lessons/aapl-investing-financing-fy2025.json").then(JSON.parse),
   ]);
 
-  assert.match(page, /buildCashActivityPresentation/);
-  assert.match(page, /presentation=\{presentation\}/);
+  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
+  assert.match(page, /<V3ActivityLesson/);
+  assert.match(loaderV3, /buildCashActivityPresentation/);
+  assert.match(lessonV3, /<InvestingFinancingCashFlowLearning[^>]*presentation=\{data\.lesson\.presentation\}/);
   assert.match(lesson, /CashActivityTrace/);
   assert.doesNotMatch(lesson, /visibleSection|firstQuestion|cash-continue/);
   assert.match(lesson, /<details[^>]*className=\{styles\.fullLines\}/);
@@ -318,10 +320,10 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
   assert.match(traceStyles, /width:\s*calc\(var\(--activity-magnitude\) \* \.5%\)/);
   assert.doesNotMatch(traceStyles, /min-inline-size|width:\s*(?:min|max|clamp)\(/);
   assert.match(content.signBoundary, /direction, not quality/i);
-  assert.match(content.presentationBoundary, /Apple-reported/i);
-  assert.match(content.presentationBoundary, /FinPath presentation/i);
-  assert.match(content.fxBoundary, /may include.*exchange-rate effects/i);
-  assert.match(content.fxBoundary, /does not.*claim.*exchange-rate effects were zero/i);
+  assert.match(content.presentationBoundary, /all come from Apple/i);
+  assert.match(content.presentationBoundary, /explanations are FinPath’s/i);
+  assert.match(content.fxBoundary, /can also include the effect of exchange rates/i);
+  assert.match(content.fxBoundary, /doesn’t mean exchange rates had no effect/i);
   assert.match(content.remainingBoundary, /not automatically good or bad/i);
   assert.equal(
     content.finalQuestion.prompt,
@@ -361,8 +363,8 @@ test("both lessons use low-pressure checks, evidence, and completion", async () 
     readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
   ]);
 
-  assert.equal(investingContent.finalQuestion.hint, "Choose one. This is practice, not a score.");
-  assert.equal(freeCashFlowContent.question.hint, "Choose one. This is practice, not a score.");
+  assert.equal(investingContent.finalQuestion.hint, "Choose one.");
+  assert.equal(freeCashFlowContent.question.hint, "Choose one.");
   assert.match(investing, /EvidenceInspector/);
   assert.match(freeCashFlow, /EvidenceInspector/);
   assert.doesNotMatch(`${investing}${freeCashFlow}`, /\bXP\b|correct answer/i);
@@ -379,8 +381,10 @@ test("Free Cash Flow uses a complete signed derivation bridge with exact geometr
     readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
   ]);
 
-  assert.match(page, /buildFreeCashFlowPresentation/);
-  assert.match(page, /presentation=\{presentation\}/);
+  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
+  assert.match(page, /<V3FreeCashLesson/);
+  assert.match(loaderV3, /buildFreeCashFlowPresentation/);
+  assert.match(lessonV3, /<FreeCashFlowLearning[^>]*presentation=\{data\.lesson\.presentation\}/);
   assert.match(lesson, /propertyPlantEquipment\.statementCashEffect/);
   assert.match(lesson, /propertyPlantEquipment\.deductionMagnitude/);
   assert.match(lesson, /freeCashFlow\.amount/);
@@ -388,7 +392,7 @@ test("Free Cash Flow uses a complete signed derivation bridge with exact geometr
   assert.match(styles, /width:\s*calc\(var\(--fcf-magnitude\) \* \.5%\)/);
   assert.doesNotMatch(styles, /min-inline-size|width:\s*(?:min|max|clamp)\(/);
   assert.doesNotMatch(lesson, /visibleSection|cash-continue|Math\.abs\(presentation\.freeCashFlow\.amount\)/);
-  assert.match(content.freeNameBoundary, /Free.*name of the derived measure/i);
+  assert.match(content.freeNameBoundary, /Free.*just the name of this calculated number/i);
   assert.match(content.freeNameBoundary, /does not mean unrestricted cash/i);
   assert.match(content.definitionBoundary, /FinPath uses this FCF definition consistently/i);
   assert.match(content.definitionBoundary, /Other analysts may define FCF differently/i);
@@ -407,6 +411,6 @@ test("Free Cash Flow completion remains submission-only and exposes derived evid
   assert.doesNotMatch(lesson, /onChange=\{\(\) => \{[^}]*markExplored/);
   assert.equal(content.question.supportedChoiceId, "finpath-derived");
   assert.equal(content.question.choices.length, 4);
-  assert.match(content.question.prompt, /derived result/i);
+  assert.match(content.question.prompt, /number FinPath calculated here/i);
   assert.match(lesson, /formatSignedBillions\(presentation\.freeCashFlow\.amount\)/);
 });

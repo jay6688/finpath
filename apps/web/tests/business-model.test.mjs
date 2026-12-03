@@ -173,51 +173,53 @@ test("malformed reviewed narrative content is rejected during validation", () =>
   }
 });
 
-test("Lesson 14 extends version-1 progress and now continues to the Capstone", () => {
+test("Business Model is lesson 1 in V3 and continues to Revenue", () => {
   const lesson = getLesson("business-model");
-  assert.equal(lesson.number, 14);
+  assert.equal(lesson.number, 1);
+  assert.equal(lesson.part, 1);
   assert.equal(lesson.href, "/learn/company-analysis/business-model");
   assert.equal(lessonCatalog.length, 15);
-  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "business-model");
-  assert.equal(getAdjacentLessons("business-model").previous?.id, "pe-ratio");
-  assert.equal(getAdjacentLessons("business-model").next?.id, "capstone");
+  assert.equal(getAdjacentLessons("business-model").previous, null);
+  assert.equal(getAdjacentLessons("business-model").next?.id, "revenue");
+  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "capstone");
 
-  let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 13)) {
-    progress = markConceptsExplored(progress, [existing.id]);
-  }
+  const progress = createDefaultLearningProgress();
   assert.equal(progress.version, 1);
   assert.equal(deriveCurrentConcept(progress), "business-model");
   assert.equal(deriveHomeRecommendation(progress).conceptId, "business-model");
 
   const completed = markConceptsExplored(progress, ["business-model"]);
-  assert.equal(deriveCurrentConcept(completed), "capstone");
-  assert.equal(deriveHomeRecommendation(completed).conceptId, "capstone");
+  assert.equal(deriveCurrentConcept(completed), "revenue");
+  assert.equal(deriveHomeRecommendation(completed).conceptId, "revenue");
   assert.equal(deriveHomeRecommendation(completed).action, "Continue");
 
   const restored = normalizeLearningProgress({
     version: 1,
-    exploredConceptIds: lessonCatalog.slice(0, 13).map((item) => item.id),
+    exploredConceptIds: lessonCatalog.slice(1, 14).map((item) => item.id),
   });
+  // A V2 learner who finished every other lesson is sent back to Business Model.
   assert.equal(deriveCurrentConcept(restored), "business-model");
 });
 
 test("Lesson 14 renders every Revenue path, separates reporting structure, and completes only on check submission", async () => {
-  const [page, lesson, selector, navigation, api] = await Promise.all([
+  const [page, v3Lesson, data, lesson, navigation, api] = await Promise.all([
     readSource("app/learn/company-analysis/business-model/page.tsx"),
+    readSource("components/v3/lesson-business-model.tsx"),
+    readSource("lib/v3-data.ts"),
     readSource("components/business-model-learning.tsx"),
-    readSource("components/company-example-selector.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("components/v3/pager.tsx"),
     readSource("lib/api.ts"),
   ]);
-  const production = `${page}\n${lesson}`;
+  const production = `${page}\n${v3Lesson}\n${lesson}`;
 
+  // V3 page: the company comes from the URL; the V2 lesson body is keyed per filing.
   assert.match(page, /searchParams/);
-  assert.match(page, /resolveCompanyQuery/);
-  assert.match(page, /CompanyExampleSelector/);
-  assert.match(page, /key=/);
-  assert.doesNotMatch(page, /getSupportedCompanies|getCompanyFacts|FinPathApiError/);
-  assert.match(selector, /router\.push/);
+  assert.match(page, /loadBusinessModel/);
+  assert.match(data, /resolveCompanyQuery\(query, companies\)/);
+  assert.match(data, /getBusinessModelProfile/);
+  assert.match(v3Lesson, /<CompanySwitcher/);
+  assert.match(v3Lesson, /<WorkItThrough[^]*<BusinessModelLearning key=/);
+  assert.doesNotMatch(lesson, /getSupportedCompanies|getCompanyFacts|FinPathApiError/);
   assert.match(navigation, /"business-model"/);
   assert.match(lesson, /How does this company turn what it offers into Revenue\?/);
   assert.match(lesson, /Reviewed SEC narrative/);
@@ -237,7 +239,9 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
   );
   assert.match(lesson, /onSubmit/);
   assert.match(lesson, /markExplored\(\["business-model"\]\)/);
-  assert.match(lesson, /practice, not a score/i);
+  // A low-pressure check: one clear instruction, no score to deny.
+  assert.match(lesson, /Choose one and submit\./);
+  assert.doesNotMatch(lesson, /\bscore\b/i);
   assert.match(lesson, /You reviewed \{profile\.company\.name/);
   assert.match(lesson, /current Capstone uses Apple/);
   assert.doesNotMatch(lesson, /onChange[^]*markExplored/s);
@@ -251,12 +255,9 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
 });
 
 test("Explore links all reviewed companies to the same company-preserving lesson", async () => {
-  const companyPage = await readSource("app/company/[ticker]/page.tsx");
-  assert.match(
-    companyPage,
-    /\/learn\/company-analysis\/business-model\$\{selectedQuery\}/,
-  );
-  assert.match(companyPage, /Understand how this business makes money/);
+  const explore = await readSource("components/v3/explore.tsx");
+  assert.match(explore, /\/learn\/company-analysis\/business-model\$\{q\}/);
+  assert.match(explore, /How it gets paid/);
 });
 
 test("Profit Layers remains covered by Lesson 3 rather than becoming a duplicate lesson", async () => {

@@ -27,8 +27,8 @@ const reviewedLabels = Object.fromEntries(
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatSignedBillions(value: number): string {
@@ -44,10 +44,13 @@ function barStyle(magnitudePercent: number): CSSProperties {
   return { "--fcf-magnitude": magnitudePercent } as CSSProperties;
 }
 
-export function FreeCashFlowLearning({
-  cashFlowStatement,
-  presentation,
-}: Props) {
+export function FreeCashFlowLearning({ cashFlowStatement,
+  presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
   const [choice, setChoice] = useState<string | null>(null);
@@ -89,16 +92,18 @@ export function FreeCashFlowLearning({
   const textEquivalent = [
     `Reported Operating Cash Flow ${formatSignedBillions(presentation.operatingCashFlow.amount)}`,
     `reported PP&E statement cash effect ${formatSignedBillions(presentation.propertyPlantEquipment.statementCashEffect)}`,
-    `formula deduction magnitude ${formatMagnitudeBillions(presentation.propertyPlantEquipment.deductionMagnitude)}`,
+    `amount taken away ${formatMagnitudeBillions(presentation.propertyPlantEquipment.deductionMagnitude)}`,
     `FinPath-derived Free Cash Flow ${formatSignedBillions(presentation.freeCashFlow.amount)}`,
   ].join("; ");
 
   return (
     <section
-      aria-labelledby="fcf-title"
+      aria-labelledby={part === undefined ? "fcf-title" : undefined}
       className={styles.lesson}
-      id="free-cash-flow-lesson"
+      id={part === "detail" ? undefined : "free-cash-flow-lesson"}
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Free Cash Flow · signed derivation bridge</p>
         <h2 id="fcf-title">{lessonContent.title}</h2>
@@ -111,7 +116,11 @@ export function FreeCashFlowLearning({
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <figure className={styles.bridge} aria-labelledby="fcf-bridge-heading">
         <figcaption>
           <p className="eyebrow">One formula · one shared absolute scale</p>
@@ -174,7 +183,7 @@ export function FreeCashFlowLearning({
           data-kind={presentation.freeCashFlow.kind}
         >
           <div className={styles.termIdentity}>
-            <span>FinPath-derived</span>
+            <span>FinPath calculated</span>
             <strong>FinPath simple Free Cash Flow</strong>
           </div>
           <div className={styles.quantitativeArea} aria-hidden="true">
@@ -190,14 +199,22 @@ export function FreeCashFlowLearning({
           </strong>
         </div>
       </figure>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="fcf-boundaries">
         <p className="eyebrow" id="fcf-boundaries">Read the definition before the result</p>
-        <p><strong>Reported vs derived.</strong> {lessonContent.definition}</p>
+        <p><strong>Reported and calculated.</strong> {lessonContent.definition}</p>
         <p><strong>The word “Free.”</strong> {lessonContent.freeNameBoundary}</p>
         <p><strong>Definition boundary.</strong> {lessonContent.definitionBoundary}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className={styles.application} aria-labelledby="fcf-check">
         <p className="eyebrow">One evidence check</p>
         <form onSubmit={review}>
@@ -234,16 +251,24 @@ export function FreeCashFlowLearning({
                 ? lessonContent.question.supportedFeedback
                 : lessonContent.question.unsupportedFeedback}
             </p>
-            <EvidenceInspector evidence={evidence} id="free-cash-flow-evidence" />
+            {part === undefined ? <EvidenceInspector evidence={evidence} id="free-cash-flow-evidence" /> : null}
           </>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.limitation} aria-labelledby="fcf-limit">
         <p className="eyebrow" id="fcf-limit">What this derivation cannot tell you</p>
         <p>{lessonContent.limitation}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -253,6 +278,8 @@ export function FreeCashFlowLearning({
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

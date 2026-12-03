@@ -30,18 +30,19 @@ function memoryStorage(initial = {}) {
   };
 }
 
-test("a fresh browser starts at Revenue with Revenue Growth available separately", () => {
+test("a fresh browser starts at Business Model, the first V3 lesson", () => {
   const progress = readLearningProgress(memoryStorage());
 
   assert.deepEqual(progress, createDefaultLearningProgress());
-  assert.equal(deriveCurrentConcept(progress), "revenue");
-  assert.equal(deriveConceptState("revenue", progress), "current");
+  assert.equal(deriveCurrentConcept(progress), "business-model");
+  assert.equal(deriveConceptState("business-model", progress), "current");
+  assert.equal(deriveConceptState("revenue", progress), "available");
   assert.equal(deriveConceptState("revenue-growth", progress), "available");
   assert.equal(deriveConceptState("profit", progress), "available");
   assert.equal(deriveHomeRecommendation(progress).action, "Start");
   assert.equal(
     deriveHomeRecommendation(progress).href,
-    "/learn/company-analysis/revenue",
+    "/learn/company-analysis/business-model",
   );
 });
 
@@ -59,7 +60,7 @@ test("device-local progress writes and reads only versioned concept IDs", () => 
   assert.doesNotMatch(serialized, /416|Revenue value|SEC/i);
 });
 
-test("existing version-1 progress is preserved when Operating Cash Flow is added", () => {
+test("V2 progress is kept by ID; a V2 learner who finished Revenue to Margin is sent to the new first lesson", () => {
   const storage = memoryStorage({
     [LEARNING_PROGRESS_STORAGE_KEY]: JSON.stringify({
       version: 1,
@@ -79,14 +80,18 @@ test("existing version-1 progress is preserved when Operating Cash Flow is added
     "profit",
     "net-profit-margin",
   ]);
-  assert.equal(deriveCurrentConcept(progress), "operating-cash-flow");
+  assert.equal(deriveCurrentConcept(progress), "business-model");
+  assert.equal(deriveConceptState("profit", progress), "explored");
+  assert.equal(deriveHomeRecommendation(progress).action, "Start");
   assert.equal(
     deriveHomeRecommendation(progress).href,
-    "/learn/company-analysis/operating-cash-flow",
+    "/learn/company-analysis/business-model",
   );
+  const withBusinessModel = markConceptsExplored(progress, ["business-model"]);
+  assert.equal(deriveCurrentConcept(withBusinessModel), "operating-cash-flow");
 });
 
-test("existing version-1 progress remains valid when two more cash-flow concepts are added", () => {
+test("V2 progress through Operating Cash Flow resumes at the next unexplored V3 lesson", () => {
   const storage = memoryStorage({
     [LEARNING_PROGRESS_STORAGE_KEY]: JSON.stringify({
       version: 1,
@@ -96,6 +101,7 @@ test("existing version-1 progress remains valid when two more cash-flow concepts
         "profit",
         "net-profit-margin",
         "operating-cash-flow",
+        "business-model",
       ],
     }),
   });
@@ -108,7 +114,7 @@ test("existing version-1 progress remains valid when two more cash-flow concepts
   );
 });
 
-test("existing version-1 progress advances to Balance Sheet without a storage migration", () => {
+test("V2 progress through Free Cash Flow advances to Balance Sheet without a storage migration", () => {
   const storage = memoryStorage({
     [LEARNING_PROGRESS_STORAGE_KEY]: JSON.stringify({
       version: 1,
@@ -120,6 +126,7 @@ test("existing version-1 progress advances to Balance Sheet without a storage mi
         "operating-cash-flow",
         "investing-financing-cash-flow",
         "free-cash-flow",
+        "business-model",
       ],
     }),
   });
@@ -194,7 +201,7 @@ test("partial, nearly complete, duplicate, and unknown progress normalize predic
 
   assert.equal(
     deriveCurrentConcept({ version: 1, exploredConceptIds: firstTen }),
-    "eps-and-share-count",
+    "three-statements-connect",
   );
   assert.equal(
     deriveCurrentConcept({ version: 1, exploredConceptIds: firstFourteen }),
@@ -226,41 +233,31 @@ test("the progress provider listens for same-key changes from other tabs", async
   assert.match(provider, /window\.removeEventListener\("storage", syncProgress\)/);
 });
 
-test("current is always the first recommended milestone not yet explored", () => {
-  const revenue = markConceptsExplored(createDefaultLearningProgress(), ["revenue"]);
-  const growth = markConceptsExplored(revenue, ["revenue-growth"]);
-  const profit = markConceptsExplored(growth, ["profit"]);
-  const margin = markConceptsExplored(profit, ["net-profit-margin"]);
-  const operating = markConceptsExplored(margin, ["operating-cash-flow"]);
-  const investingFinancing = markConceptsExplored(operating, [
+test("current is always the first lesson, in catalog order, not yet explored", () => {
+  let progress = createDefaultLearningProgress();
+  for (let index = 0; index < conceptIds.length; index += 1) {
+    assert.equal(deriveCurrentConcept(progress), conceptIds[index]);
+    progress = markConceptsExplored(progress, [conceptIds[index]]);
+  }
+  assert.equal(deriveCurrentConcept(progress), null);
+  assert.equal(deriveHomeRecommendation(progress).action, "Review");
+  assert.deepEqual(conceptIds, [
+    "business-model",
+    "revenue",
+    "revenue-growth",
+    "profit",
+    "net-profit-margin",
+    "operating-cash-flow",
     "investing-financing-cash-flow",
+    "free-cash-flow",
+    "balance-sheet",
+    "cash-and-debt",
+    "three-statements-connect",
+    "eps-and-share-count",
+    "market-cap",
+    "pe-ratio",
+    "capstone",
   ]);
-  const freeCashFlow = markConceptsExplored(investingFinancing, ["free-cash-flow"]);
-  const balanceSheet = markConceptsExplored(freeCashFlow, ["balance-sheet"]);
-  const cashDebt = markConceptsExplored(balanceSheet, ["cash-and-debt"]);
-  const threeStatements = markConceptsExplored(cashDebt, ["three-statements-connect"]);
-  const eps = markConceptsExplored(threeStatements, ["eps-and-share-count"]);
-  const marketCap = markConceptsExplored(eps, ["market-cap"]);
-  const peRatio = markConceptsExplored(marketCap, ["pe-ratio"]);
-  const businessModel = markConceptsExplored(peRatio, ["business-model"]);
-  const all = markConceptsExplored(businessModel, ["capstone"]);
-
-  assert.equal(deriveCurrentConcept(revenue), "revenue-growth");
-  assert.equal(deriveCurrentConcept(growth), "profit");
-  assert.equal(deriveCurrentConcept(profit), "net-profit-margin");
-  assert.equal(deriveCurrentConcept(margin), "operating-cash-flow");
-  assert.equal(deriveCurrentConcept(operating), "investing-financing-cash-flow");
-  assert.equal(deriveCurrentConcept(investingFinancing), "free-cash-flow");
-  assert.equal(deriveCurrentConcept(freeCashFlow), "balance-sheet");
-  assert.equal(deriveCurrentConcept(balanceSheet), "cash-and-debt");
-  assert.equal(deriveCurrentConcept(cashDebt), "three-statements-connect");
-  assert.equal(deriveCurrentConcept(threeStatements), "eps-and-share-count");
-  assert.equal(deriveCurrentConcept(eps), "market-cap");
-  assert.equal(deriveCurrentConcept(marketCap), "pe-ratio");
-  assert.equal(deriveCurrentConcept(peRatio), "business-model");
-  assert.equal(deriveCurrentConcept(businessModel), "capstone");
-  assert.equal(deriveCurrentConcept(all), null);
-  assert.equal(deriveHomeRecommendation(all).action, "Review");
 });
 
 test("using a future lesson never invents earlier progress", () => {
@@ -269,7 +266,7 @@ test("using a future lesson never invents earlier progress", () => {
   ]);
 
   assert.deepEqual(futureFirst.exploredConceptIds, ["net-profit-margin"]);
-  assert.equal(deriveCurrentConcept(futureFirst), "revenue");
+  assert.equal(deriveCurrentConcept(futureFirst), "business-model");
   assert.equal(deriveHomeRecommendation(futureFirst).action, "Start");
   assert.equal(deriveConceptState("profit", futureFirst), "available");
   assert.equal(deriveConceptState("net-profit-margin", futureFirst), "explored");
@@ -279,14 +276,14 @@ test("Revenue and Revenue Growth keep independent meaningful completion triggers
   const [explorer, context, sequence] = await Promise.all([
     readSource("components/revenue-growth-explorer.tsx"),
     readSource("components/revenue-history-context.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("components/v3/pager.tsx"),
   ]);
   const progress = markConceptsExplored(createDefaultLearningProgress(), ["revenue"]);
 
   assert.deepEqual(progress.exploredConceptIds, ["revenue"]);
-  assert.match(explorer, /id="revenue-growth"/);
+  assert.match(explorer, /id=\{part === "detail" \? undefined : "revenue-growth"\}/);
   assert.match(explorer, /markExplored\(\["revenue-growth"\]\)/);
-  assert.match(sequence, /completeCurrentOnNext[^]*markExplored\(\[currentConceptId\]\)/);
+  assert.match(sequence, /if \(completeCurrentOnNext\) markExplored\(\[conceptId\]\)/);
   assert.doesNotMatch(context, /markExplored|useLearningProgress/);
   assert.doesNotMatch(explorer, /useEffect\([^]*markExplored/);
 });
@@ -313,23 +310,20 @@ test("Profit and Net Profit Margin record meaningful use without requiring corre
 });
 
 test("Home and Learn expose derived states, real routes, and no fabricated duration", async () => {
-  const [home, path, navigation, catalog, chapters] = await Promise.all([
-    readSource("components/learning-home.tsx"),
-    readSource("components/learning-path-view.tsx"),
+  const [home, path, navigation, catalog] = await Promise.all([
+    readSource("components/v3/progress.tsx"),
+    readSource("components/v3/home.tsx"),
     readSource("components/app-navigation.tsx"),
     readSource("lib/lesson-catalog.ts"),
-    readSource("lib/lesson-chapters.ts"),
   ]);
 
-  assert.match(home, /isHydrated[^]*deriveHomeRecommendation\(learningProgress\.progress\)/);
-  assert.match(home, /concepts explored/);
-  assert.doesNotMatch(home, /home-path-preview/);
-  assert.match(path, /aria-current=\{state === "current" \? "step"/);
-  assert.match(path, /lessonChapters\.map/);
-  assert.match(path, /isHydrated[^]*deriveHomeRecommendation\(learningProgress\.progress\)/);
-  assert.match(path, /actionLabel\(state, lesson\.id === "revenue"\)/);
-  assert.match(path, /Review Capstone/);
-  assert.match(chapters, /lessonIds\.map\(getLesson\)/);
+  assert.match(home, /isHydrated \? deriveHomeRecommendation\(state\.progress\)/);
+  assert.match(home, /deriveConceptState\(lesson\.id, state\.progress\)/);
+  assert.match(home, /data-state=\{state\}/);
+  assert.match(home, /lessonParts\.map/);
+  assert.match(home, /Course complete/);
+  assert.match(path, /<LessonParts showGoals \/>/);
+  assert.match(catalog, /export function lessonsInPart/);
   assert.match(catalog, /href: "\/learn\/company-analysis\/operating-cash-flow"/);
   assert.doesNotMatch(path, /href=.*More concepts coming/);
   assert.match(navigation, /href: "\/learn"/);
@@ -339,6 +333,7 @@ test("Home and Learn expose derived states, real routes, and no fabricated durat
 test("every progress state recommends its canonical Learn route", () => {
   let progress = createDefaultLearningProgress();
   const expected = [
+    ["business-model", "/learn/company-analysis/business-model"],
     ["revenue", "/learn/company-analysis/revenue"],
     ["revenue-growth", "/learn/company-analysis/revenue-growth"],
     ["profit", "/learn/company-analysis/profit"],
@@ -352,7 +347,6 @@ test("every progress state recommends its canonical Learn route", () => {
     ["eps-and-share-count", "/learn/company-analysis/eps-and-share-count"],
     ["market-cap", "/learn/company-analysis/market-cap"],
     ["pe-ratio", "/learn/company-analysis/pe-ratio"],
-    ["business-model", "/learn/company-analysis/business-model"],
     ["capstone", "/learn/company-analysis/capstone"],
   ];
 

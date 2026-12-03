@@ -5,6 +5,10 @@
   --fp-v2-paper: #fffdf7;
   --fp-v2-neutral: #edf0ec;
   --fp-v2-line: #bdc9c4;
+  --fp-v2-line-strong: #8fa19b;
+  --fp-v2-amber-ink: #7a4d0f;
+  --fp-v2-coral-ink: #8f453c;
+  --fp-v2-font-body: var(--fp-v2-font-ui);
   --fp-v2-jade: #157560;
   --fp-v2-jade-soft: #dcece5;
   --fp-v2-cobalt: #285fa8;

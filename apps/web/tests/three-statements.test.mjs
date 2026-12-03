@@ -222,19 +222,24 @@ test("Lesson 10 is an Apple-only statement connection trace with truthful bounda
     readSource("components/three-statements-learning.tsx"),
     readSource("lib/lesson-catalog.ts"),
     readSource("lib/learning-progress.ts"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("components/v3/pager.tsx"),
     readSource("lib/three-statements-data.ts"),
   ]);
 
-  assert.match(page, /conceptId="three-statements-connect"/);
-  assert.match(page, /currently reviewed for Apple FY2025 only/i);
-  assert.doesNotMatch(page, /CompanyExampleSelector/);
-  assert.match(component, /Statement Connection Trace/i);
+  const [loaderV3, lessonV3] = await Promise.all([
+    readSource("lib/v3-data-b.ts"),
+    readSource("components/v3/lesson-position.tsx"),
+  ]);
+  assert.match(page, /<V3ThreeStatementsLesson/);
+  assert.match(lessonV3, /checked this connection for Apple’s FY2025 filing only/i);
+  assert.match(loaderV3, /company\.ticker === "AAPL" && company\.capabilities\.threeStatements/);
+  assert.doesNotMatch(page, /CompanyExampleSelector|searchParams/);
+  assert.match(component, /Three statements · one filing/i);
   assert.match(component, /performance and activity over a period/i);
   assert.match(component, /cash movement over a period/i);
   assert.match(component, /financial position at one point in time/i);
   assert.match(component, /indirect-method operating cash-flow reconciliation/i);
-  assert.match(component, /match exactly in this reviewed Apple filing/i);
+  assert.match(component, /match exactly in this Apple filing/i);
   assert.match(component, /where would you look for Apple.*financial position at the reporting date/i);
   assert.match(component, /markExplored\(\["three-statements-connect"\]\)/);
   assert.match(component, /EvidenceInspector/);

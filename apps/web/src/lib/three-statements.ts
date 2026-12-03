@@ -357,7 +357,7 @@ function buildValidatedData({
         sourceEvidence: operatingCashEvidence,
         targetEvidence: netChangeEvidence,
         boundary:
-          "This exact three-section identity is validated for Apple's reviewed FY2025 cash-flow profile; it is not a universal claim that exchange-rate effects are always zero.",
+          "FinPath has checked that the three sections add up exactly for Apple’s FY2025 filing; that doesn’t mean exchange rates never matter.",
       },
       {
         id: "change-to-ending-balance",
@@ -370,7 +370,7 @@ function buildValidatedData({
         sourceEvidence: endingCashEvidence,
         targetEvidence: balanceCashEvidence,
         boundary:
-          "The ending cash-related balance then matches Cash and cash equivalents on this reviewed Balance Sheet. FinPath does not assume every filing uses one universal cash taxonomy presentation.",
+          "The year-end cash then matches cash and cash equivalents on this balance sheet. Other filings may label cash differently.",
       },
     ],
     evidence: {

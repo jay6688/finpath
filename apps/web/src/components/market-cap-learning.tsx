@@ -27,7 +27,12 @@ function formatDate(value: string): string {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-export function MarketCapLearning({ response }: Props) {
+export function MarketCapLearning({ response, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showDetail = part !== "practice";
+  const fullOnly = part === undefined;
   const { markExplored } = useLearningProgress();
   const [priceInput, setPriceInput] = useState("");
   const [calculation, setCalculation] = useState<EducationalMarketCap | null>(null);
@@ -52,16 +57,22 @@ export function MarketCapLearning({ response }: Props) {
   };
 
   return (
-    <article className={styles.lesson} aria-labelledby="market-cap-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "market-cap-question" : undefined}>
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
-        <p className="eyebrow">Whole-equity scenario workbench</p>
+        <p className="eyebrow">Price × shares</p>
         <h2 id="market-cap-question">How does a share price translate into a whole-company equity market value?</h2>
         <p>
-          Combine one reviewed point-in-time share count with a price you enter.
-          The result is a hypothetical teaching scenario—not observed market data.
+          Combine the company’s share count on one day with a price you choose.
+          The result is a what-if, not a real market value.
         </p>
       </header>
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.workbench} aria-labelledby="market-cap-workbench-heading">
         <header className={styles.workbenchHeading}>
           <div>
@@ -136,21 +147,33 @@ export function MarketCapLearning({ response }: Props) {
           </div>
         ) : null}
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.boundaries} aria-labelledby="market-cap-boundaries-heading">
         <h3 id="market-cap-boundaries-heading">What this scenario does—and does not—say</h3>
         <ul>
-          <li>The share count is company-reported and reviewed; the price is your local input.</li>
-          <li>The result is not Apple-reported, not current market data, and not a verified market-price observation.</li>
-          <li>The input does not persist: navigation or refresh starts a fresh scenario.</li>
-          <li>If shares stay fixed and price per share doubles, the hypothetical Market Cap doubles.</li>
-          <li>A real point-in-time market value would require a verified market price aligned to the same date.</li>
-          <li>Do not substitute the weighted-average Basic or Diluted EPS denominator for this instant share count.</li>
+          <li>The share count comes from the company’s filing; the price is the one you chose.</li>
+          <li>The result isn’t reported by the company and isn’t today’s market value.</li>
+          <li>Your price isn’t saved. Leaving or refreshing the page clears it.</li>
+          <li>If the share count stays the same and the price doubles, the total doubles.</li>
+          <li>A real market value needs a real share price from the same day.</li>
+          <li>Don’t swap in the yearly average share count used for EPS; this is the count on one day.</li>
         </ul>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <SharesOutstandingEvidenceInspector response={response} />
+      </>
+      ) : null}
 
+      {fullOnly ? (
+      <>
       <section className={styles.completion} aria-labelledby="market-cap-completion-heading">
         <div>
           <p className="eyebrow">Complete the scenario</p>
@@ -162,6 +185,8 @@ export function MarketCapLearning({ response }: Props) {
           setFinished(true);
         }} type="button">{finished ? "Lesson explored" : "I understand this hypothetical result"}</button>
       </section>
+      </>
+      ) : null}
     </article>
   );
 }

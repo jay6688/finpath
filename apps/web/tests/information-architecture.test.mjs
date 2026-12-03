@@ -8,6 +8,7 @@ const readSource = (relativePath) =>
   readFile(new URL(`../src/${relativePath}`, import.meta.url), "utf8");
 
 const canonicalLessons = [
+  ["business-model", "Business Model"],
   ["revenue", "Revenue"],
   ["revenue-growth", "Revenue Growth"],
   ["profit", "Profit / Net Income"],
@@ -21,78 +22,77 @@ const canonicalLessons = [
   ["eps-and-share-count", "EPS & Share Count"],
   ["market-cap", "Market Cap"],
   ["pe-ratio", "P/E Ratio"],
-  ["business-model", "Business Model"],
   ["capstone", "Company Analysis Capstone"],
 ];
+
+// Lessons rebuilt in the V3 frame so far (stages A and B); the rest keep LessonShell.
+const v3Lessons = new Map([
+  ["business-model", "V3BusinessModelLesson"],
+  ["revenue", "V3RevenueLesson"],
+  ["revenue-growth", "V3GrowthLesson"],
+  ["profit", "V3ProfitLesson"],
+  ["net-profit-margin", "V3MarginLesson"],
+  ["operating-cash-flow", "V3OperatingCashLesson"],
+  ["investing-financing-cash-flow", "V3ActivityLesson"],
+  ["free-cash-flow", "V3FreeCashLesson"],
+  ["balance-sheet", "V3BalanceSheetLesson"],
+  ["cash-and-debt", "V3CashDebtLesson"],
+  ["three-statements-connect", "V3ThreeStatementsLesson"],
+  ["eps-and-share-count", "V3EpsLesson"],
+  ["market-cap", "V3MarketCapLesson"],
+  ["pe-ratio", "V3PeLesson"],
+  ["capstone", "V3CheckupLesson"],
+]);
 
 test("all fifteen concepts have canonical Learn pages with learning identity", async () => {
   const catalog = await readSource("lib/lesson-catalog.ts");
 
   for (const [slug, title] of canonicalLessons) {
     const page = await readSource(`app/learn/company-analysis/${slug}/page.tsx`);
-    assert.match(page, new RegExp(`conceptId=["']${slug}["']`));
-    assert.match(page, /<LessonShell/);
+    if (v3Lessons.has(slug)) {
+      assert.match(page, new RegExp(`<${v3Lessons.get(slug)}`));
+    } else {
+      assert.match(page, new RegExp(`conceptId=["']${slug}["']`));
+      assert.match(page, /<LessonShell/);
+    }
     assert.doesNotMatch(page, /Company research|Home[^]*Explore[^]*Apple Inc\./);
     assert.match(catalog, new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
   }
 });
 
-test("lesson shell expresses Learn hierarchy, ordered navigation, and Explore cross-link", async () => {
-  const [shell, sequence, catalog] = await Promise.all([
-    readSource("components/lesson-shell.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+test("lesson frame expresses Learn hierarchy, ordered navigation, and company-preserving links", async () => {
+  const [ui, pager, catalog] = await Promise.all([
+    readSource("components/v3/ui.tsx"),
+    readSource("components/v3/pager.tsx"),
     readSource("lib/lesson-catalog.ts"),
   ]);
 
-  assert.match(shell, /Home/);
-  assert.match(shell, /href="\/learn"/);
-  assert.match(shell, /Company Analysis Basics/);
-  assert.match(shell, /Lesson \{lesson\.number\} of \{lessonCatalog\.length\}/);
-  assert.match(sequence, /Previous lesson/);
-  assert.match(sequence, /Next lesson/);
-  assert.match(sequence, /selectedCompany\?\.slug \?\? "aapl"/);
-  assert.match(sequence, /Explore \{selectedCompany\?\.ticker \?\? "AAPL"\}/);
-  assert.match(sequence, /More concepts coming/);
-  assert.doesNotMatch(sequence, /EPS|P\/E/);
+  assert.match(ui, /<Link href="\/learn">Learn<\/Link>/);
+  assert.match(ui, /Part \$\{part\.number\}: \$\{part\.question\}/);
+  assert.match(ui, /Lesson \{lesson\.number\} of \{lessonCatalog\.length\}/);
+  assert.match(pager, /getAdjacentLessons\(conceptId\)/);
+  assert.match(pager, /← Lesson \{previous\.number\}/);
+  assert.match(pager, /Lesson \{next\.number\} →/);
+  assert.match(pager, /companyAwareLessons\.has\(lesson\.id\) \? `\$\{lesson\.href\}\$\{query\}` : lesson\.href/);
 
   for (const [slug] of canonicalLessons) {
     assert.match(catalog, new RegExp(`/learn/company-analysis/${slug}`));
   }
 });
 
-test("previous and next lesson ordering follows the approved fifteen-concept sequence", () => {
-  assert.deepEqual(getAdjacentLessons("revenue"), {
-    previous: null,
-    next: {
-      id: "revenue-growth",
-      number: 2,
-      title: "Revenue Growth",
-      shortGoal: "Compare annual Revenue and calculate year-over-year change.",
-      href: "/learn/company-analysis/revenue-growth",
-    },
-  });
-  assert.equal(getAdjacentLessons("profit").previous?.id, "revenue-growth");
-  assert.equal(getAdjacentLessons("profit").next?.id, "net-profit-margin");
-  assert.equal(getAdjacentLessons("operating-cash-flow").previous?.id, "net-profit-margin");
-  assert.equal(getAdjacentLessons("operating-cash-flow").next?.id, "investing-financing-cash-flow");
-  assert.equal(getAdjacentLessons("investing-financing-cash-flow").next?.id, "free-cash-flow");
-  assert.equal(getAdjacentLessons("free-cash-flow").next?.id, "balance-sheet");
-  assert.equal(getAdjacentLessons("balance-sheet").previous?.id, "free-cash-flow");
-  assert.equal(getAdjacentLessons("balance-sheet").next?.id, "cash-and-debt");
-  assert.equal(getAdjacentLessons("cash-and-debt").previous?.id, "balance-sheet");
-  assert.equal(getAdjacentLessons("cash-and-debt").next?.id, "three-statements-connect");
-  assert.equal(getAdjacentLessons("three-statements-connect").previous?.id, "cash-and-debt");
-  assert.equal(getAdjacentLessons("three-statements-connect").next?.id, "eps-and-share-count");
-  assert.equal(getAdjacentLessons("eps-and-share-count").previous?.id, "three-statements-connect");
-  assert.equal(getAdjacentLessons("eps-and-share-count").next?.id, "market-cap");
-  assert.equal(getAdjacentLessons("market-cap").previous?.id, "eps-and-share-count");
-  assert.equal(getAdjacentLessons("market-cap").next?.id, "pe-ratio");
-  assert.equal(getAdjacentLessons("pe-ratio").previous?.id, "market-cap");
-  assert.equal(getAdjacentLessons("pe-ratio").next?.id, "business-model");
-  assert.equal(getAdjacentLessons("business-model").previous?.id, "pe-ratio");
-  assert.equal(getAdjacentLessons("business-model").next?.id, "capstone");
-  assert.equal(getAdjacentLessons("capstone").previous?.id, "business-model");
-  assert.equal(getAdjacentLessons("capstone").next, null);
+test("previous and next lesson ordering follows the approved V3 question order", () => {
+  const order = canonicalLessons.map(([slug]) => slug);
+  assert.equal(getAdjacentLessons(order[0]).previous, null);
+  assert.equal(getAdjacentLessons(order.at(-1)).next, null);
+  for (let index = 0; index < order.length; index += 1) {
+    const { previous, next } = getAdjacentLessons(order[index]);
+    assert.equal(previous?.id ?? null, order[index - 1] ?? null);
+    assert.equal(next?.id ?? null, order[index + 1] ?? null);
+  }
+  assert.deepEqual(
+    { id: getAdjacentLessons("business-model").next?.id, number: getAdjacentLessons("business-model").next?.number },
+    { id: "revenue", number: 2 },
+  );
 });
 
 test("former company lesson routes permanently redirect to canonical Learn routes", async () => {
@@ -110,15 +110,18 @@ test("former company lesson routes permanently redirect to canonical Learn route
 });
 
 test("Explore remains company research and provides deliberate Learn links", async () => {
-  const company = await readSource("app/company/[ticker]/page.tsx");
+  const [page, company] = await Promise.all([
+    readSource("app/company/[ticker]/page.tsx"),
+    readSource("components/v3/explore.tsx"),
+  ]);
 
-  assert.match(company, /Home/);
-  assert.match(company, /Explore/);
-  assert.match(company, /Company research/);
-  assert.match(company, /\/learn\/company-analysis\/revenue\$\{selectedQuery\}/);
-  assert.match(company, /\/learn\/company-analysis\/revenue-growth\$\{selectedQuery\}/);
-  assert.match(company, /\/learn\/company-analysis\/business-model\$\{selectedQuery\}/);
-  assert.doesNotMatch(company, /LearningUpNext/);
+  assert.match(page, /<V3Explore/);
+  assert.match(company, /href="\/explore">Explore</);
+  assert.match(company, /Explore<\/Link>/);
+  assert.match(company, /\/learn\/company-analysis\/revenue\$\{q\}/);
+  assert.match(company, /\/learn\/company-analysis\/revenue-growth\$\{q\}/);
+  assert.match(company, /\/learn\/company-analysis\/business-model\$\{q\}/);
+  assert.doesNotMatch(`${page}${company}`, /LearningUpNext|markExplored/);
   assert.doesNotMatch(company, /id="revenue-growth"/);
 });
 

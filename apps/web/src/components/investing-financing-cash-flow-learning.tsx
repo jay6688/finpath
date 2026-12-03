@@ -34,8 +34,8 @@ const reviewedLabels = Object.fromEntries(
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatSignedBillions(value: number): string {
@@ -43,10 +43,13 @@ function formatSignedBillions(value: number): string {
   return `${sign}${exactBillions.format(Math.abs(value) / 1_000_000_000)}B`;
 }
 
-export function InvestingFinancingCashFlowLearning({
-  cashFlowStatement,
-  presentation,
-}: Props) {
+export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
+  presentation, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
   const [selectedLineId, setSelectedLineId] =
@@ -92,10 +95,12 @@ export function InvestingFinancingCashFlowLearning({
 
   return (
     <section
-      aria-labelledby="cash-activity-lesson-title"
+      aria-labelledby={part === undefined ? "cash-activity-lesson-title" : undefined}
       className={styles.lesson}
-      id="investing-financing-cash-flow-lesson"
+      id={part === "detail" ? undefined : "investing-financing-cash-flow-lesson"}
     >
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
         <p className="eyebrow">Cash Flow Statement · three activity sections</p>
         <h2 id="cash-activity-lesson-title">{lessonContent.title}</h2>
@@ -108,28 +113,49 @@ export function InvestingFinancingCashFlowLearning({
           </a>
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <CashActivityTrace
+        view={part === undefined ? "full" : "lines"}
         onSelect={setSelectedLineId}
         presentation={presentation}
         selectedLineId={selectedLineId}
       />
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.boundaries} aria-labelledby="cash-activity-boundaries">
         <p className="eyebrow" id="cash-activity-boundaries">Read the signs carefully</p>
         <p><strong>Direction is not quality.</strong> {lessonContent.signBoundary}</p>
-        <p><strong>Reported vs teaching.</strong> {lessonContent.presentationBoundary}</p>
+        <p><strong>Reported and FinPath’s layout.</strong> {lessonContent.presentationBoundary}</p>
         <p>{lessonContent.remainingBoundary}</p>
         <p><strong>Reported change boundary.</strong> {lessonContent.fxBoundary}</p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
+      {part === "detail" ? (
+      <CashActivityTrace
+        view="totals"
+        onSelect={setSelectedLineId}
+        presentation={presentation}
+        selectedLineId={selectedLineId}
+      />
+      ) : null}
       <details className={styles.fullLines}>
         <summary>See all Investing and Financing lines</summary>
         <div>
           <p>
             Apple-reported lines · FY{statement.fiscalYear} · USD billions. Each
-            line uses one shared child scale whose reference is the largest reviewed
-            line. The section totals remain on the primary activity scale above.
+            line uses the same scale, sized against the largest line. The section totals
+            keep the scale above.
           </p>
           {presentation.activities.slice(1).map((activity) => (
             <section key={activity.id}>
@@ -162,7 +188,11 @@ export function InvestingFinancingCashFlowLearning({
           </a>
         </div>
       </details>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <section className={styles.application} aria-labelledby="cash-activity-check">
         <p className="eyebrow">One final classification</p>
         <form onSubmit={reviewFinalQuestion}>
@@ -197,20 +227,28 @@ export function InvestingFinancingCashFlowLearning({
           </p>
         ) : null}
       </section>
+      </>
+      ) : null}
 
-      {reviewedFinalChoice ? (
+      {(part === "detail" || (part === undefined && reviewedFinalChoice)) ? (
         <EvidenceInspector evidence={netChangeEvidence} id="cash-change-evidence" />
       ) : null}
 
+      {showDetail ? (
+      <>
       <aside className={styles.limitation} aria-labelledby="cash-activity-limit">
-        <p className="eyebrow" id="cash-activity-limit">What this trace cannot tell you</p>
+        <p className="eyebrow" id="cash-activity-limit">What this can’t tell you</p>
         <p>
           This classification and reconciliation do not tell you whether Apple is a
           good investment. They do not replace analysis of strategy, sustainability,
           valuation, or the reasons behind each cash movement.
         </p>
       </aside>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <p className={styles.retrievedNote}>
         Retrieved{" "}
         {new Date(dataStatus.retrievedAt).toLocaleString("en-MY", {
@@ -220,6 +258,8 @@ export function InvestingFinancingCashFlowLearning({
           ? " · SEC was unavailable, so FinPath is showing the last known public filing data."
           : ""}
       </p>
+      </>
+      ) : null}
     </section>
   );
 }

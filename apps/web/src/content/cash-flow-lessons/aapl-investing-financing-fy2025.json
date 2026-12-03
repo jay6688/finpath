@@ -32,12 +32,12 @@
     "financing": "Cash connected to creditors and owners."
   },
   "signBoundary": "An inflow or outflow describes cash direction, not quality. Context is required before judging the activity.",
-  "presentationBoundary": "The amounts, line classifications, section totals, and cash balances are Apple-reported. The shared scales and teaching explanations are FinPath presentation.",
-  "fxBoundary": "A reported net change in cash may include exchange-rate effects, depending on the filing taxonomy. For this reviewed Apple record, the three reported activity totals reconcile exactly to the reported change; FinPath does not generalize that identity or claim exchange-rate effects were zero.",
+  "presentationBoundary": "The amounts, which section each line sits in, the section totals and the cash balances all come from Apple. The bar scales and explanations are FinPath’s.",
+  "fxBoundary": "A company’s change in cash can also include the effect of exchange rates. In this Apple filing the three activity totals add up exactly to the change in cash; that won’t always be true for other companies, and it doesn’t mean exchange rates had no effect.",
   "remainingBoundary": "A positive or negative section total is not automatically good or bad. Inspect the underlying activities and business context.",
   "finalQuestion": {
     "prompt": "Where does Apple report PP&E purchases and share repurchases?",
-    "hint": "Choose one. This is practice, not a score.",
+    "hint": "Choose one.",
     "supportedChoiceId": "investing-financing",
     "choices": [
       { "id": "investing-financing", "label": "PP&E → Investing; share repurchases → Financing" },

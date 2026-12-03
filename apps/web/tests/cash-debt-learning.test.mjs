@@ -6,21 +6,25 @@ const readSource = (relativePath) =>
   readFile(new URL(`../src/${relativePath}`, import.meta.url), "utf8");
 
 test("Lesson 09 uses a reviewed common-scale balance comparison", async () => {
-  const [page, component, styles, catalog, progress, sequence] = await Promise.all([
+  const [page, component, styles, catalog, progress] = await Promise.all([
     readSource("app/learn/company-analysis/cash-and-debt/page.tsx"),
     readSource("components/cash-debt-learning.tsx"),
     readSource("components/cash-debt-learning.module.css"),
     readSource("lib/lesson-catalog.ts"),
     readSource("lib/learning-progress.ts"),
-    readSource("components/lesson-sequence-navigation.tsx"),
   ]);
 
-  assert.match(page, /conceptId="cash-and-debt"/);
-  assert.match(page, /capabilities\.cashDebt/);
+  const [loaderV3, lessonV3] = await Promise.all([
+    readSource("lib/v3-data-b.ts"),
+    readSource("components/v3/lesson-position.tsx"),
+  ]);
+  assert.match(page, /<V3CashDebtLesson/);
+  assert.match(page, /"cashDebt"/);
+  assert.match(loaderV3, /company\.capabilities\[capability\]/);
   assert.match(page, /searchParams/);
-  assert.match(page, /CompanyExampleSelector/);
-  assert.match(page, /buildCashDebtPresentation/);
-  assert.match(page, /presentation=\{presentation\}/);
+  assert.match(lessonV3, /<CompanySwitcher/);
+  assert.match(loaderV3, /buildCashDebtPresentation/);
+  assert.match(lessonV3, /<CashDebtLearning[^>]*presentation=\{current\.cashDebt\}/);
   assert.match(component, /How can a company have cash and debt at the same time/);
   assert.match(component, /Cash and cash equivalents/);
   assert.match(component, /Borrowings are not Total Liabilities/);
@@ -34,7 +38,8 @@ test("Lesson 09 uses a reviewed common-scale balance comparison", async () => {
   assert.match(component, /EvidenceInspector/);
   assert.match(catalog, /number: 9/);
   assert.match(progress, /cash-and-debt/);
-  assert.match(sequence, /"balance-sheet",\s*\n\s*"cash-and-debt"/);
+  // Lesson order: Cash & Debt follows the Balance Sheet.
+  assert.match(catalog, /id: "balance-sheet"[^]*?id: "cash-and-debt"/);
   assert.doesNotMatch(`${page}${component}`, /35934000000|98657000000|40294000000|44762000000/);
 });
 
@@ -46,7 +51,7 @@ test("Lesson 09 keeps reported, derived and no-judgement boundaries explicit", a
   ]);
 
   assert.match(component, /Company-reported borrowing components/);
-  assert.match(component, /FinPath-derived balance-sheet position/);
+  assert.match(component, /FinPath calculated from the balance sheet/);
   assert.match(component, /Debt is not automatically distress/);
   assert.match(component, /Cash does not automatically imply strength/);
   assert.match(component, /does not provide an investment verdict/);
@@ -102,35 +107,31 @@ test("Cash & Debt inspection cannot write progress and completion stays submissi
 });
 
 test("Explore adds a restrained company-preserving Cash & Debt path", async () => {
-  const snapshot = await readSource("components/financial-position-snapshot.tsx");
+  const explore = await readSource("components/v3/explore.tsx");
 
-  assert.match(snapshot, /Cash and cash equivalents/);
-  assert.match(snapshot, /FinPath simple borrowings/);
-  assert.match(snapshot, /cash-and-debt\?company=\$\{company\.slug\}/);
-  assert.match(snapshot, /Understand Cash & Debt/);
+  assert.match(explore, /label="Cash and cash equivalents"/);
+  assert.match(explore, /label="Borrowings"/);
+  assert.match(explore, /\["Cash and borrowings", `\/learn\/company-analysis\/cash-and-debt\$\{q\}`, can\.cashDebt\]/);
 });
 
-test("Explore snapshot reuses the Cash & Debt presentation for securities", async () => {
-  const snapshot = await readSource("components/financial-position-snapshot.tsx");
+test("Explore position reuses the Cash & Debt presentation for securities", async () => {
+  const explore = await readSource("components/v3/explore.tsx");
+  const loader = await readSource("lib/v3-explore.ts");
 
-  // One source of arithmetic: the shared presentation, not snapshot sums.
-  assert.match(snapshot, /buildCashDebtPresentation\(balanceSheet\)/);
-  assert.doesNotMatch(snapshot, /\.reduce\(/);
-  assert.match(snapshot, /presentation\.securityPositions\.map/);
-  assert.match(snapshot, /presentation\.unclassifiedPositions\.map/);
-  assert.match(snapshot, /presentation\.cashAndSecuritiesPosition/);
-  // Reported vs derived stay visibly distinct.
-  assert.match(snapshot, /data-evidence="reported"/);
-  assert.match(snapshot, /data-evidence="derived"/);
-  assert.match(snapshot, /FinPath-derived: Cash and cash equivalents/);
-  // Non-current boundary, Walmart cash-only note, and honest unavailable total.
-  assert.match(snapshot, /classifies as non-current/);
-  assert.match(snapshot, /nonCurrentSecuritiesBasis\(company\.ticker\)/);
-  assert.doesNotMatch(snapshot, /expect(?:ed)? to turn|available right now/);
-  assert.match(snapshot, /includesNoncurrent/);
-  assert.match(snapshot, /"no-reviewed-securities"[\s\S]*only cash and cash equivalents are counted/);
-  assert.match(snapshot, /"unavailable-unclassified-line"[\s\S]*Unavailable/);
-  assert.doesNotMatch(snapshot, /132420000000|132\.420|76843000000|76\.843|\$0\.000B/);
+  // One source of arithmetic: the shared presentation (loaded by loadPosition), not sums here.
+  assert.match(loader, /can\.balanceSheet \? loadPosition\(company\)/);
+  assert.doesNotMatch(explore, /\.reduce\(/);
+  assert.match(explore, /pos\.cashDebt\.securityPositions\.map/);
+  assert.match(explore, /pos\.cashDebt\.cashAndSecuritiesPosition/);
+  // Reported vs calculated stay visibly distinct.
+  assert.match(explore, /kind="calculated"\s+label="Cash \+ securities"/);
+  assert.match(explore, /kind="calculated"\s+label="Borrowings"/);
+  // Maturity wording from the filing, Walmart's cash-only note, never a liquidity claim.
+  assert.match(explore, /basis \? "matures in more than a year" : "non-current"/);
+  assert.match(explore, /nonCurrentSecuritiesBasis\(company\.ticker\)/);
+  assert.doesNotMatch(explore, /expect(?:ed)? to turn|available right now/);
+  assert.match(explore, /"no-reviewed-securities"[\s\S]*only cash is counted/);
+  assert.doesNotMatch(explore, /132420000000|132\.420|76843000000|76\.843|\$0\.000B/);
 });
 
 test("Cash & Debt lesson shows an unavailable total instead of a cash-only claim", async () => {

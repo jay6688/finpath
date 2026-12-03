@@ -121,9 +121,9 @@ test("shares lesson contract fails closed on identity, provenance, taxonomy, uni
   }
 });
 
-test("Lesson 12 follows EPS and now continues to P/E without changing progress version", () => {
+test("Market Cap is lesson 13 in V3, follows EPS and continues to P/E", () => {
   const lesson = getLesson("market-cap");
-  assert.equal(lesson.number, 12);
+  assert.equal(lesson.number, 13);
   assert.equal(lesson.href, "/learn/company-analysis/market-cap");
   assert.equal(lessonCatalog.length, 15);
   assert.equal(getAdjacentLessons("eps-and-share-count").next?.id, "market-cap");
@@ -131,7 +131,7 @@ test("Lesson 12 follows EPS and now continues to P/E without changing progress v
   assert.equal(getAdjacentLessons("market-cap").next?.id, "pe-ratio");
 
   let progress = createDefaultLearningProgress();
-  for (const existing of lessonCatalog.slice(0, 11)) {
+  for (const existing of lessonCatalog.slice(0, 12)) {
     progress = markConceptsExplored(progress, [existing.id]);
   }
   assert.equal(progress.version, 1);
@@ -147,22 +147,36 @@ test("Lesson 12 source keeps educational input separate from provider-backed Mar
     readSource("app/learn/company-analysis/market-cap/page.tsx"),
     readSource("components/market-cap-learning.tsx"),
     readSource("components/shares-outstanding-evidence-inspector.tsx"),
-    readSource("components/lesson-sequence-navigation.tsx"),
+    readSource("lib/lesson-catalog.ts"),
     readSource("app/explore/page.tsx"),
   ]);
-  const production = `${page}\n${lesson}`;
+  const [loader, v3Lesson, labs] = await Promise.all([
+    readSource("lib/v3-data-c.ts"),
+    readSource("components/v3/lesson-per-share.tsx"),
+    readSource("components/v3/price-labs.tsx"),
+  ]);
+  const lab = labs.slice(labs.indexOf("export function MarketCapLab"), labs.indexOf("/* ---------------- Lesson 14"));
+  const production = `${page}\n${lesson}\n${loader}\n${lab}`;
 
-  assert.match(page, /capabilities\.sharesOutstanding/);
-  assert.match(page, /key=/);
+  assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "market-cap"\)/);
+  assert.match(loader, /company\.capabilities\.sharesOutstanding/);
+  assert.match(v3Lesson, /<MarketCapLab\s+key=/);
+  // V3: the learner's price (●) times reported shares (■) = calculated total (▲).
+  assert.match(lab, /useState\(""\)/);
+  assert.match(lab, /calculateEducationalMarketCap\(fact\.value, priceInput\)/);
+  assert.match(lab, /not \$\{name\}’s real share price/);
+  assert.match(lab, /Double the price and the total doubles/);
+  assert.match(lab, /markExplored\(\["market-cap"\]\)/);
+  assert.match(lab, /Not filled in yet/);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /Try a \$100\.00 educational example/);
   assert.match(lesson, /Educational input[^]*not verified market data/i);
   assert.match(lesson, /Educational Market Cap at your price/i);
-  assert.match(lesson, /not a verified market-price observation/i);
-  assert.match(lesson, /point-in-time shares outstanding/i);
-  assert.match(lesson, /weighted-average Basic or Diluted EPS denominator/i);
-  assert.match(lesson, /price per share doubles[^]*Market Cap doubles/is);
-  assert.match(lesson, /verified market price aligned to the same date/i);
+  assert.match(lesson, /isn’t reported by the company and isn’t today’s market value/i);
+  assert.match(lesson, /point-in-time shares outstanding|share count on one day/i);
+  assert.match(lesson, /yearly average share count used for EPS/i);
+  assert.match(lesson, /price doubles, the total doubles/is);
+  assert.match(lesson, /real share price from the same day/i);
   assert.match(evidence, /dei:EntityCommonStockSharesOutstanding/);
   assert.match(evidence, /Open SEC filing index/);
   assert.match(navigation, /"market-cap"/);
@@ -183,8 +197,8 @@ test("Production Market Cap is an explicit three-provenance scenario workbench",
   assert.match(lesson, /Learner input \/ hypothetical/);
   assert.match(lesson, /FinPath-derived scenario/);
   assert.match(lesson, /Shares outstanding[^]*×[^]*Price per share[^]*Hypothetical Market Cap/is);
-  assert.match(lesson, /does not persist[^]*refresh/i);
-  assert.match(lesson, /not Apple-reported[^]*not current market data/is);
+  assert.match(lesson, /isn’t saved[^]*refreshing/i);
+  assert.match(lesson, /isn’t reported by the company[^]*isn’t today’s market value/is);
   assert.match(lesson, /markExplored\(\["market-cap"\]\)/);
   assert.doesNotMatch(lesson, /calculate\([^)]*\)[^}]*markExplored/s);
   assert.match(styles, /grid-template-columns:\s*minmax\(0, 1fr\) auto minmax\(0, 1fr\) auto minmax\(0, 1fr\)/);

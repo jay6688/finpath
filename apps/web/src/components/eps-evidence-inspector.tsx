@@ -53,7 +53,7 @@ function Verification({
     <section className="eps-evidence__verification" aria-label={`${verification.basis} EPS verification`}>
       <p className="eyebrow">FinPath verification</p>
       <p>
-        This division checks the company-reported EPS. It does not turn EPS into
+        This division checks the EPS the company reported. It doesn’t turn EPS into
         a FinPath-derived financial metric.
       </p>
       <p className="eps-evidence__formula">

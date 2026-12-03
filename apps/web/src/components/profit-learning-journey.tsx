@@ -63,8 +63,8 @@ const reviewedLabels = Object.fromEntries(
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatBillions(value: number): string {
@@ -76,9 +76,16 @@ function formatReportedBillions(value: number): string {
   return value < 0 ? `(${formatted})` : formatted;
 }
 
+/**
+ * part: undefined renders the full V2 lesson. In V3, "practice" is the 100%
+ * ledger, its completion gate and the reasoning check; "detail" (More detail)
+ * holds the introduction, the Net Income evidence and the exact SEC record,
+ * which repeat the V3 receipt. Nothing is removed, only placed.
+ */
 export function ProfitLearningJourney({
   incomeStatement,
-}: ProfitLearningJourneyProps) {
+  part,
+}: ProfitLearningJourneyProps & { part?: "practice" | "detail" }) {
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = incomeStatement;
   const model = buildProfitLedgerPresentation(statement);
@@ -145,12 +152,115 @@ export function ProfitLearningJourney({
     if (selectedChoice) setReviewedChoice(selectedChoice);
   }
 
+  const evidenceBlock = (
+      <EvidenceInspector
+        evidence={netIncomeEvidence}
+        id="net-income-evidence"
+      />
+  );
+  const exactRecord = (
+      <details className={styles.exactRecord}>
+        <summary>Check Apple’s exact numbers and where they come from</summary>
+        <div className={styles.recordMeta}>
+          <dl>
+            <div>
+              <dt>Statement</dt>
+              <dd>{profitContent.verification.statementName}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{profitContent.verification.location}</dd>
+            </div>
+            <div>
+              <dt>Period ended</dt>
+              <dd>{statement.endDate}</dd>
+            </div>
+            <div>
+              <dt>Filed</dt>
+              <dd>{statement.filedAt}</dd>
+            </div>
+            <div>
+              <dt>Form</dt>
+              <dd>{statement.form}</dd>
+            </div>
+            <div>
+              <dt>Accession</dt>
+              <dd>{statement.accession}</dd>
+            </div>
+          </dl>
+          <p>{profitContent.verification.unitNote}</p>
+        </div>
+
+        <table className={styles.recordTable}>
+          <caption className="sr-only">
+            Apple FY{statement.fiscalYear} income statement values used in
+            the Profit lesson
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Apple-reported line</th>
+              <th scope="col">Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {statement.lines.map((line) => (
+              <tr key={line.id}>
+                <th scope="row">{lineCopy[line.id].reportedLabel}</th>
+                <td>{formatReportedBillions(line.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div
+          aria-label="Exact Apple income statement values"
+          className={styles.mobileRecords}
+        >
+          {statement.lines.map((line) => (
+            <div key={line.id}>
+              <span>{lineCopy[line.id].reportedLabel}</span>
+              <strong>{formatReportedBillions(line.value)}</strong>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.sourceLinks}>
+          <a href={statement.sourceUrl} rel="noreferrer" target="_blank">
+            Open official SEC filing index ↗
+          </a>
+          <a
+            href={profitContent.sources[0].url}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Open the filed statement ↗
+          </a>
+        </div>
+      </details>
+  );
+
+  if (part === "detail") {
+    return (
+      <section className={styles.lesson}>
+        <p>
+          Apple reported {formatBillions(model.revenue.reportedAmount)} of
+          Revenue and {formatBillions(model.result.reportedAmount)} of Net
+          Income for FY{statement.fiscalYear}.
+        </p>
+        <p className={styles.introductionBoundary}>{profitContent.boundary}</p>
+        {evidenceBlock}
+        {exactRecord}
+      </section>
+    );
+  }
+
   return (
     <section
-      aria-labelledby="profit-title"
+      aria-labelledby={part === undefined ? "profit-title" : undefined}
       className={styles.lesson}
       id="profit-lesson"
     >
+      {part === undefined ? (
       <header className={styles.introduction}>
         <p className="eyebrow">Profit · guided income statement</p>
         <h2 id="profit-title">{profitContent.title}</h2>
@@ -169,8 +279,10 @@ export function ProfitLearningJourney({
         </p>
         <p className={styles.introductionBoundary}>{profitContent.boundary}</p>
       </header>
+      ) : null}
 
       <QuantitativeLedger
+        compactHeading={part === "practice"}
         context={`Apple Inc. · FY${statement.fiscalYear} · USD billions`}
         inspectedIds={inspectedIds}
         lineCopy={lineCopy}
@@ -212,10 +324,7 @@ export function ProfitLearningJourney({
             <p>{ledgerContent.result.boundary}</p>
           </section>
 
-          <EvidenceInspector
-            evidence={netIncomeEvidence}
-            id="net-income-evidence"
-          />
+          {part === undefined ? evidenceBlock : null}
 
           <section
             aria-labelledby="profit-check-title"
@@ -256,84 +365,7 @@ export function ProfitLearningJourney({
             ) : null}
           </section>
 
-          <details className={styles.exactRecord}>
-            <summary>Verify Apple’s exact record and SEC provenance</summary>
-            <div className={styles.recordMeta}>
-              <dl>
-                <div>
-                  <dt>Statement</dt>
-                  <dd>{profitContent.verification.statementName}</dd>
-                </div>
-                <div>
-                  <dt>Location</dt>
-                  <dd>{profitContent.verification.location}</dd>
-                </div>
-                <div>
-                  <dt>Period ended</dt>
-                  <dd>{statement.endDate}</dd>
-                </div>
-                <div>
-                  <dt>Filed</dt>
-                  <dd>{statement.filedAt}</dd>
-                </div>
-                <div>
-                  <dt>Form</dt>
-                  <dd>{statement.form}</dd>
-                </div>
-                <div>
-                  <dt>Accession</dt>
-                  <dd>{statement.accession}</dd>
-                </div>
-              </dl>
-              <p>{profitContent.verification.unitNote}</p>
-            </div>
-
-            <table className={styles.recordTable}>
-              <caption className="sr-only">
-                Apple FY{statement.fiscalYear} income statement values used in
-                the Profit lesson
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Apple-reported line</th>
-                  <th scope="col">Value</th>
-                </tr>
-              </thead>
-              <tbody>
-                {statement.lines.map((line) => (
-                  <tr key={line.id}>
-                    <th scope="row">{lineCopy[line.id].reportedLabel}</th>
-                    <td>{formatReportedBillions(line.value)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div
-              aria-label="Exact Apple income statement values"
-              className={styles.mobileRecords}
-            >
-              {statement.lines.map((line) => (
-                <div key={line.id}>
-                  <span>{lineCopy[line.id].reportedLabel}</span>
-                  <strong>{formatReportedBillions(line.value)}</strong>
-                </div>
-              ))}
-            </div>
-
-            <div className={styles.sourceLinks}>
-              <a href={statement.sourceUrl} rel="noreferrer" target="_blank">
-                Open official SEC filing index ↗
-              </a>
-              <a
-                href={profitContent.sources[0].url}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Open the filed statement ↗
-              </a>
-            </div>
-          </details>
+          {part === undefined ? exactRecord : null}
         </div>
       ) : null}
 

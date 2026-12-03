@@ -19,8 +19,8 @@ type Props = {
 
 const exactInteger = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const exactBillions = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
 });
 
 function formatUsdBillions(value: number): string {
@@ -40,7 +40,12 @@ function formatDate(value: string): string {
   }).format(new Date(`${value}T00:00:00Z`));
 }
 
-export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
+export function EpsShareCountLearning({ response, sharesOutstanding, part }: Props & {
+  /** undefined = full V2 lesson; V3 places "practice" and "detail" separately. */
+  part?: "practice" | "detail";
+}) {
+  const showPractice = part !== "detail";
+  const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const [basis, setBasis] = useState<Basis>("diluted");
   const [answer, setAnswer] = useState<"period" | "instant" | null>(null);
@@ -62,16 +67,22 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
   };
 
   return (
-    <article className={styles.lesson} aria-labelledby="eps-question">
+    <article className={styles.lesson} aria-labelledby={part === undefined ? "eps-question" : undefined}>
+      {showDetail ? (
+      <>
       <header className={styles.introduction}>
-        <p className="eyebrow">Earnings denominator lens</p>
+        <p className="eyebrow">What EPS divides by</p>
         <h2 id="eps-question">What does earnings per share actually divide?</h2>
         <p>
           EPS relates company earnings to a weighted-average share count across
           the reporting period. Not every share count answers that question.
         </p>
       </header>
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <div className={styles.basisControls} role="group" aria-label="EPS basis">
         <button aria-pressed={basis === "diluted"} onClick={() => setBasis("diluted")} type="button">
           Diluted EPS
@@ -92,21 +103,21 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
 
         <div className={styles.equation} aria-label={`${basis} earnings per share verification`}>
           <div className={styles.numerator}>
-            <span>Reported numerator · Net Income</span>
+            <span>Top of the fraction · net income</span>
             <strong>{formatUsdBillions(statement.earningsNumerator.value)}</strong>
             <small>{statement.earningsNumerator.reportedLabel}</small>
           </div>
           <b aria-hidden="true">÷</b>
           <div className={styles.denominator}>
-            <span>Reported denominator</span>
+            <span>Bottom of the fraction</span>
             <strong>{formatShares(shareFact.value)}</strong>
             <small>{basis} weighted-average shares · {statement.startDate} to {statement.endDate}</small>
           </div>
           <b aria-hidden="true">→</b>
           <div className={styles.result}>
-            <span>Company-reported result</span>
+            <span>EPS the company reported</span>
             <strong>${epsFact.value}</strong>
-            <small>FinPath verification before rounding: ${verification.unroundedResult}</small>
+            <small>FinPath’s check before rounding: ${verification.unroundedResult}</small>
           </div>
         </div>
 
@@ -120,16 +131,20 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           → Diluted EPS. Basic EPS instead uses weighted-average basic shares.
         </p>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.instantContrast} aria-labelledby="instant-shares-heading">
         <div>
-          <p className="eyebrow">A different share-count object</p>
+          <p className="eyebrow">A different share count</p>
           <h3 id="instant-shares-heading">Point-in-time shares outstanding</h3>
           <strong>{formatShares(sharesOutstanding.fact.value)}</strong>
           <p>Reported as of {formatDate(sharesOutstanding.fact.asOfDate)}</p>
         </div>
         <div className={styles.notDenominator}>
-          <strong>Separate on purpose</strong>
+          <strong>Kept apart on purpose</strong>
           <p>
             This instant share count is not the EPS denominator. It supports the
             Market Cap lesson; it must not silently replace weighted-average shares
@@ -138,22 +153,34 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
         </div>
         <SharesOutstandingEvidenceInspector response={sharesOutstanding} />
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <section className={styles.boundaries} aria-labelledby="eps-boundaries-heading">
-        <h3 id="eps-boundaries-heading">Keep the object boundaries intact</h3>
+        <h3 id="eps-boundaries-heading">What EPS is not</h3>
         <p>
           EPS is not the same as a share price, dividend, cash per share or Market
           Cap. Shares outstanding is not automatically the share count used for EPS,
           and it is not fixed throughout the year.
         </p>
       </section>
+      </>
+      ) : null}
 
+      {showDetail ? (
+      <>
       <EpsEvidenceInspector basis={basis} response={response} />
+      </>
+      ) : null}
 
+      {showPractice ? (
+      <>
       <form className={styles.completion} onSubmit={submit}>
         <fieldset disabled={submitted}>
-          <legend>Which share count belongs in an annual EPS denominator?</legend>
-          <p>Choose one, then submit. Participation—not correctness—records completion.</p>
+          <legend>Which share count should yearly EPS divide by?</legend>
+          <p>Choose one, then submit. Any answer finishes the lesson; this isn’t a test.</p>
           <label>
             <input checked={answer === "period"} name="eps-denominator" onChange={() => setAnswer("period")} type="radio" />
             <span>Weighted-average shares across the reporting period</span>
@@ -174,6 +201,8 @@ export function EpsShareCountLearning({ response, sharesOutstanding }: Props) {
           </p>
         ) : null}
       </form>
+      </>
+      ) : null}
     </article>
   );
 }
