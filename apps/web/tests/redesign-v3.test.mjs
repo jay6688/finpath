@@ -517,12 +517,18 @@ test("the checkup is Apple's: another company's sentence is labelled and never c
   }
 });
 
-test("body numbers use one decimal and gaps are worked out from the numbers shown", async () => {
+test("body numbers use one decimal and gaps are worked out from exact amounts, then rounded", async () => {
   const format = await readSource("components/v3/format.ts");
-  assert.match(format, /export function shownGap\(a: number, b: number\)/);
+  assert.doesNotMatch(format, /shownGap|roundToShownBillions/);
+  assert.match(format, /unroundedGapNote = "Figures are rounded; the difference uses unrounded reported values\."/);
   assert.match(format, /formatShareBillions[^]*oneDecimal\.format/);
   const toggle = await readSource("components/v3/maturity-toggle.tsx");
-  assert.match(toggle, /const gap = shownGap\(held, borrowings\)/);
+  assert.match(toggle, /const gap = held - borrowings;/);
+  assert.match(toggle, /Math\.sign\(withLong - borrowings\) !== Math\.sign\(withoutLong - borrowings\)/);
+  assert.match(toggle, /\{unroundedGapNote\}/);
+  const cash = await readSource("components/v3/lesson-cash.tsx");
+  assert.match(cash, /formatBillions\(Math\.abs\(ni - ocf\)\)/);
+  assert.match(cash, /\{unroundedGapNote\}/);
   for (const file of [
     "balance-sheet-learning",
     "cash-activity-trace",
@@ -585,4 +591,11 @@ test("review fixes: no redundant eyebrows, numbered notes, title full stops, col
   assert.match(sources["ui.tsx"], /\$\{styles\.workBridge\} \$\{styles\.practice\}/);
   // M0: short feedback, off for reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\n  \.root :is\(button, a, summary\) \{\n    transition: none;/);
+});
+
+test("key text meets 4.5:1: orange and grey stay for marks and fills, not text", async () => {
+  const css = await readSource("components/v3/v3.module.css");
+  assert.match(css, /\.keyYours \{ color: var\(--orange-text\); \}/);
+  assert.match(css, /\.keyUnknown \{ color: var\(--ink-soft\); \}/);
+  assert.doesNotMatch(css, /(^|[^-])color:\s*var\(--(orange|grey)\)/m);
 });

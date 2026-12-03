@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import { useLearningProgress } from "@/components/learning-progress-provider";
 
-import { formatBillions, shownGap } from "./format";
+import { formatBillions, unroundedGapNote } from "./format";
 import { InlineNum, Num } from "./ui";
 import styles from "./v3.module.css";
 
@@ -23,8 +23,9 @@ export type MaturityToggleProps = {
 };
 
 function gapSentence(held: number, borrowings: number) {
-  const gap = shownGap(held, borrowings);
+  const gap = held - borrowings;
   if (gap === 0) return <>exactly equal to borrowings</>;
+  if (Math.abs(gap) < 50_000_000) return <>within $0.1B of borrowings</>;
   return (
     <>
       <InlineNum kind="calculated">{formatBillions(Math.abs(gap))}</InlineNum> {gap > 0 ? "more than" : "less than"} borrowings
@@ -49,7 +50,7 @@ export function MaturityToggle({
   const held = cash + currentSecurities + counted;
   const withLong = cash + currentSecurities + (nonCurrentSecurities ?? 0);
   const withoutLong = cash + currentSecurities;
-  const flips = Math.sign(shownGap(withLong, borrowings)) !== Math.sign(shownGap(withoutLong, borrowings));
+  const flips = Math.sign(withLong - borrowings) !== Math.sign(withoutLong - borrowings);
   const max = Math.max(withLong, borrowings);
   const width = (amount: number) => `${max > 0 ? (amount / max) * 100 : 0}%`;
 
@@ -109,7 +110,7 @@ export function MaturityToggle({
           </>
         )}
       </p>
-      {!touched ? <p className={styles.fine}>Try the switch.</p> : null}
+      <p className={styles.fine}>{!touched ? "Try the switch. " : null}{unroundedGapNote}</p>
     </div>
   );
 }

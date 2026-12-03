@@ -67,16 +67,8 @@ export const capabilityLabels = {
   sharesOutstanding: "Shares",
 } as const;
 
-/** A USD amount rounded the way formatBillions shows it (one decimal of a billion). */
-export function roundToShownBillions(value: number): number {
-  return Math.round(value / 100_000_000) * 100_000_000;
-}
-
 /**
- * The gap between two amounts as a reader would work it out from the page:
- * from the rounded numbers shown, so "$132.4B − $98.7B" reads as $33.7B.
- * Exact amounts stay in the receipt.
+ * Gaps are worked out from the exact amounts and rounded once, for display, so
+ * "$132.4B − $98.7B" can read as $33.8B. This note sits next to every such gap.
  */
-export function shownGap(a: number, b: number): number {
-  return roundToShownBillions(a) - roundToShownBillions(b);
-}
+export const unroundedGapNote = "Figures are rounded; the difference uses unrounded reported values.";

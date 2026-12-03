@@ -1,7 +1,7 @@
 import { FreeCashFlowLearning } from "@/components/free-cash-flow-learning";
 import { InvestingFinancingCashFlowLearning } from "@/components/investing-financing-cash-flow-learning";
 import { OperatingCashFlowLearning } from "@/components/operating-cash-flow-learning";
-import { formatBillions, formatDate, formatExactUsd, shownGap } from "@/components/v3/format";
+import { formatBillions, formatDate, formatExactUsd, unroundedGapNote } from "@/components/v3/format";
 import type { CapstoneData } from "@/lib/capstone-data";
 import type { ReportedEvidence } from "@/lib/evidence";
 import { getLesson } from "@/lib/lesson-catalog";
@@ -134,8 +134,8 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
             ))}
           </div>
           <p className={styles.fine}>
-            {max > 0 && Math.abs(shownGap(ni, ocf)) / max < 0.05 ? "The bars are almost the same length: the gap is " : "The gap is "}<InlineNum kind="calculated">{formatBillions(Math.abs(shownGap(ni, ocf)))}</InlineNum>. Apple’s cash flow
-            statement shows the adjustments between the two; the next section walks through them.
+            {max > 0 && Math.abs(ni - ocf) / max < 0.05 ? "The bars are almost the same length: the gap is " : "The gap is "}<InlineNum kind="calculated">{formatBillions(Math.abs(ni - ocf))}</InlineNum>. Apple’s cash flow
+            statement shows the adjustments between the two; the next section walks through them. {unroundedGapNote}
           </p>
         </Section>
       ) : null}
