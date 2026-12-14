@@ -9,6 +9,8 @@ import { buildMarginPresentation } from "@/lib/profit-margin";
 import type { IncomeLessonData, IncomeResult, ReconciledIncome } from "@/lib/v3-data";
 
 import { MarginLine, perHundred } from "./checkup-lines";
+import { GuessReveal } from "./hero-guess";
+import type { Provenance } from "./motion";
 import { LessonPager } from "./pager";
 import {
   Hero,
@@ -43,6 +45,20 @@ const plainLabels: Partial<Record<IncomeStatementLineId, string>> = {
 };
 
 const reviewedLabels = profitContent.lines as Record<IncomeStatementLineId, { reportedLabel: string }>;
+
+/** Where a FinPath per-$100 amount comes from, for the tap-a-number popover. */
+function marginProvenance(income: ReconciledIncome): Provenance {
+  const s = income.statement.statement;
+  return {
+    role: "FinPath calculated",
+    lines: [
+      `Net income ÷ revenue × $100, ${period(income)}`,
+      `From ${income.company.name}’s Form ${s.form}, filed ${formatDate(s.filedAt)}`,
+      `Accession ${s.accession}`,
+    ],
+    href: s.sourceUrl,
+  };
+}
 
 function SourceNote({ income }: { income: ReconciledIncome }) {
   const s = income.statement.statement;
@@ -223,17 +239,12 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
       <LessonTop lesson={lesson} />
       <Hero>
         {apple ? (
-          <div className={styles.heroStack}>
-            <Num kind="calculated" size="xl" source="FinPath calculated from Apple’s filing" value={perHundred(apple)}>
-              of every $100 in sales, Apple kept in FY{apple.statement.statement.fiscalYear}
-            </Num>
-            <div className={styles.bar100} aria-hidden="true">
-              <div className={styles.barTrack}>
-                <div className={styles.barFill} style={{ width: fill(apple) }} />
-              </div>
-              <div className={styles.barScale}><span>$0</span><span>$100 of sales</span></div>
-            </div>
-          </div>
+          <GuessReveal
+            companyName={apple.company.name}
+            shortName="Apple"
+            fiscalYear={apple.statement.statement.fiscalYear}
+            perHundred={apple.derivation.displayPercent}
+          />
         ) : (
           <Unavailable>{data.apple?.state === "unavailable" ? data.apple.message : data.error} FinPath won’t show a guessed number.</Unavailable>
         )}
@@ -273,7 +284,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
                 </span>
                 {income ? (
                   <div className={styles.compareValue}>
-                    <Num kind="calculated" size="md" source="FinPath calculated" value={perHundred(income)}>
+                    <Num kind="calculated" size="md" source="FinPath calculated" value={perHundred(income)} provenance={marginProvenance(income)}>
                       of every $100 in sales
                     </Num>
                     <div className={styles.barTrack} style={{ height: "1rem" }} aria-hidden="true">

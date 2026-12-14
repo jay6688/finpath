@@ -399,7 +399,7 @@ test("every CSS variable the app uses is defined somewhere (no silent dark-on-da
     }
   }
   // Set at runtime by next/font on <html>, or inline from component state.
-  for (const runtime of ["--c-display", "--c-body", "--c-num", "--growth-column-count", "--net-income-share", "--change-extent", "--margin-geometry", "--bar-height", "--balance-share", "--position-magnitude", "--chapter-tone"]) {
+  for (const runtime of ["--c-display", "--c-body", "--c-num", "--growth-column-count", "--net-income-share", "--change-extent", "--margin-geometry", "--bar-height", "--balance-share", "--position-magnitude", "--chapter-tone", "--fill", "--i"]) {
     defined.add(runtime);
   }
   const missing = [...used].filter((name) => !defined.has(name));
@@ -488,7 +488,8 @@ test("bars are a tinted track with a solid fill, never a bordered box", async ()
   const css = await readSource("components/v3/v3.module.css");
   const track = css.match(/\.barTrack \{[^}]*\}/)?.[0] ?? "";
   assert.doesNotMatch(track, /border/);
-  assert.match(css, /\.tone_navy \.barTrack \{\s*background: rgb\(255 250 243 \/ 16%\);\s*\}/);
+  // V3.1: the track tint follows the theme; in light mode it is still on-strong (#fffaf3) at 16%.
+  assert.match(css, /\.tone_navy \.barTrack \{\s*background: color-mix\(in srgb, var\(--t-on-strong\) 16%, transparent\);\s*\}/);
 });
 
 /* ---------------- Phase C review fixes ---------------- */

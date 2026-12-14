@@ -6,7 +6,7 @@ import { nonCurrentSecuritiesBasis } from "@/lib/balance-sheet-learning";
 import type { ReconciledIncome } from "@/lib/v3-data";
 import type { PositionEntry } from "@/lib/v3-data-b";
 
-import { formatBillions, formatDate } from "./format";
+import { formatBillions, formatDate, formatPerHundred } from "./format";
 import { InlineNum, shortCompanyName } from "./ui";
 
 type AvailablePosition = Extract<PositionEntry, { state: "available" }>;
@@ -43,7 +43,7 @@ export function BusinessLine({
   );
 }
 
-export const perHundred =(income: ReconciledIncome) => `$${income.derivation.displayPercent.toFixed(1)}`;
+export const perHundred = (income: ReconciledIncome) => formatPerHundred(income.derivation.displayPercent);
 
 /** Line 2 (lesson 5): per $100 of sales kept, against the year before when reviewed. */
 export function MarginLine({ income, prior }: { income: ReconciledIncome; prior: ReconciledIncome | null }) {

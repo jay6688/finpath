@@ -104,12 +104,19 @@ export async function loadRevenueForAll(registry: SupportedCompany[]): Promise<L
 
 /* ---------------- Home ---------------- */
 
-export type HomeData = { companies: SupportedCompany[]; apple: LatestRevenue | null };
+export type HomeData = {
+  companies: SupportedCompany[];
+  apple: LatestRevenue | null;
+  /** Apple's reviewed, reconciled income statement for the flow chart (V3.1). */
+  appleIncome: IncomeResult | null;
+};
 
 export async function loadHome(): Promise<HomeData> {
   const companies = await loadRegistry();
   const apple = companies.find((company) => company.ticker === "AAPL");
-  return { companies, apple: apple ? await loadRevenue(apple) : null };
+  if (!apple) return { companies, apple: null, appleIncome: null };
+  const [revenue, income] = await Promise.all([loadRevenue(apple), loadIncome(apple, apple.reviewedFiscalYear)]);
+  return { companies, apple: revenue, appleIncome: income };
 }
 
 /* ---------------- Lesson 1 · Business Model ---------------- */

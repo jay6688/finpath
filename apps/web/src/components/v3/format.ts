@@ -72,3 +72,18 @@ export const capabilityLabels = {
  * "$132.4B − $98.7B" can read as $33.8B. This note sits next to every such gap.
  */
 export const unroundedGapNote = "Figures are rounded; the difference uses unrounded reported values.";
+
+/** Dollars kept out of every $100 of sales, one decimal: 26.9 → "$26.9". */
+export function formatPerHundred(value: number): string {
+  return `${sign(value)}$${oneDecimal.format(Math.abs(value))}`;
+}
+
+/** A learner's whole-dollar guess out of $100: "$40". */
+export function formatWholeDollars(value: number): string {
+  return `$${Math.round(value)}`;
+}
+
+/** A signed amount in billions with an explicit "+" for inflows: "+$15.2B", "−$120.7B". */
+export function formatSignedBillions(value: number): string {
+  return value > 0 ? `+${formatBillions(value)}` : formatBillions(value);
+}

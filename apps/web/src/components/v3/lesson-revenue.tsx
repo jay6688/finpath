@@ -10,6 +10,7 @@ import { getLesson } from "@/lib/lesson-catalog";
 import type { LatestRevenue, RevenueLessonData } from "@/lib/v3-data";
 
 import { BusinessLine } from "./checkup-lines";
+import { AnimatedNumber, CountStage, type Provenance } from "./motion";
 import { LessonPager } from "./pager";
 import {
   CompanySwitcher,
@@ -84,6 +85,32 @@ function RevenueBars({ entries, selectedTicker }: { entries: LatestRevenue[]; se
   );
 }
 
+/** Each company's reviewed year sits next to the switcher: the years end in different months. */
+function YearsNote({ entries }: { entries: LatestRevenue[] }) {
+  const years = entries.flatMap((entry) =>
+    entry.state === "available" ? [`${shortCompanyName(entry.company.name)} FY${entry.latest.fiscalYear} (to ${formatDate(entry.latest.endDate)})`] : [],
+  );
+  if (years.length === 0) return null;
+  return (
+    <p className={styles.fine}>
+      Each company’s latest reviewed year: {years.join(" · ")}. The years end in different months, so they aren’t the same period.
+    </p>
+  );
+}
+
+function factProvenance(entry: AvailableRevenue): Provenance {
+  const fact = entry.latest;
+  return {
+    role: `${entry.company.name} reported`,
+    lines: [
+      `Revenue, ${period(fact)}`,
+      `Form ${fact.form}, filed ${formatDate(fact.filedAt)}`,
+      `Accession ${fact.accession}`,
+    ],
+    href: fact.sourceUrl,
+  };
+}
+
 /** The opening of the completed Part 1 line: how the company gets paid, condensed. */
 function businessSentence(selected: RevenueLessonData["selected"]): string {
   if (!selected) return "";
@@ -110,11 +137,20 @@ export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
         {selected ? (
           <CompanySwitcher companies={data.companies} selectedTicker={selected.ticker} hrefFor={(slug) => `${lesson.href}?company=${slug}`} />
         ) : null}
+        {selected ? <YearsNote entries={data.all} /> : null}
         {current ? (
           <div className={styles.heroStack}>
-            <Num kind="reported" size="xl" source={`${current.company.name} reported · FY${current.latest.fiscalYear}`} value={formatBillions(current.latest.value)}>
-              came in from customers in one year ({period(current.latest)})
-            </Num>
+            <CountStage label={`${current.company.name}’s FY${current.latest.fiscalYear} revenue`}>
+              <Num
+                kind="reported"
+                size="xl"
+                source={`${current.company.name} reported · FY${current.latest.fiscalYear}`}
+                value={<AnimatedNumber value={current.latest.value} format="billions" />}
+                provenance={factProvenance(current)}
+              >
+                came in from customers in one year ({period(current.latest)})
+              </Num>
+            </CountStage>
             <NewerFilingNote companyName={current.company.name} newerFiling={current.newerFiling} fiscalYear={current.latest.fiscalYear} />
           </div>
         ) : (

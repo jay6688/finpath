@@ -1,0 +1,93 @@
+.figure {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 560;
+  font-family: var(--c-body), "Segoe UI", sans-serif;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ■ reported: every line here is a reported line, so the flow is navy.
+   Amounts that leave the flow are a lighter tint of the same colour. */
+.node {
+  fill: var(--t-navy);
+}
+
+.nodeOut {
+  fill: color-mix(in srgb, var(--t-navy) 55%, var(--t-paper));
+}
+
+.link {
+  fill: color-mix(in srgb, var(--t-navy) 32%, transparent);
+}
+
+.linkOut {
+  fill: color-mix(in srgb, var(--t-navy) 14%, transparent);
+}
+
+.label {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Every label sits just right of its bar, top-aligned, never wider than the
+   gap to the next column (18% of the chart), so labels can't collide. A paper
+   backing keeps the text readable over the flow bands in both themes. */
+.labelInner {
+  position: absolute;
+  max-width: 18%;
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.05rem 0.25rem;
+  color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-paper) 88%, transparent);
+  font-size: clamp(0.62rem, 1.35vw, 0.82rem);
+  line-height: 1.2;
+  /* "anywhere" (not "break-word") also narrows the box, so a long word can
+     never push past its column into the next label. */
+  overflow-wrap: anywhere;
+}
+
+.labelInner span {
+  color: var(--t-ink-soft);
+}
+
+.labelInner b {
+  font-family: var(--c-num), "Segoe UI", sans-serif;
+  font-size: 1.15em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step 2 flows left to right: each column follows the one before. */
+.figure .delay0 { transition-delay: 0ms; }
+.figure .delay1 { transition-delay: 180ms; }
+.figure .delay2 { transition-delay: 360ms; }
+
+:root[data-motion="reduce"] .figure .delay1,
+:root[data-motion="reduce"] .figure .delay2 {
+  transition-delay: 0ms;
+}
+
+.legend {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  color: var(--t-ink-soft);
+  font-size: 0.75rem;
+}
+
+.legend span {
+  color: var(--t-navy);
+}
+
+.fallback {
+  display: grid;
+  gap: 0.75rem;
+}

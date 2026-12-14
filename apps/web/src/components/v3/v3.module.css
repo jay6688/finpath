@@ -4,19 +4,19 @@
    not available = grey ○. Calculated values are never red and never dashed. */
 
 .root {
-  --bone: #f2ede5;
-  --paper: #fffaf3;
-  --ink: #0f1733;
-  --ink-soft: #4a5170;
-  --navy: #101a3d;
-  --orange: #ff5a1f;
-  --orange-soft: #ffd9c7;
-  /* Orange dark enough for text and small marks on light backgrounds (≥ 4.5:1). */
-  --orange-text: #b23c0d;
-  --sky: #c4dcff;
-  --sky-deep: #2b5fc7;
-  --grey: #8b8f9c;
-  --rule: #d9d1c4;
+  /* Colours come from styles/theme.css (light and dark sets). */
+  --bone: var(--t-bone);
+  --paper: var(--t-paper);
+  --ink: var(--t-ink);
+  --ink-soft: var(--t-ink-soft);
+  --navy: var(--t-navy);
+  --orange: var(--t-orange);
+  --orange-soft: var(--t-orange-soft);
+  --orange-text: var(--t-orange-text);
+  --sky: var(--t-sky);
+  --sky-deep: var(--t-sky-deep);
+  --grey: var(--t-grey);
+  --rule: var(--t-rule);
   --display: var(--c-display), "Arial Black", sans-serif;
   --body: var(--c-body), "Segoe UI", sans-serif;
   --num: var(--c-num), "Segoe UI", sans-serif;
@@ -30,7 +30,7 @@
 }
 
 .root :focus-visible {
-  outline: 3px solid var(--sky-deep);
+  outline: 3px solid var(--t-focus);
   outline-offset: 3px;
 }
 
@@ -163,10 +163,10 @@
 .num_lg .numValue { font-size: clamp(2.6rem, 6vw, 4.2rem); letter-spacing: -0.03em; }
 .num_xl .numValue { font-size: clamp(4rem, 12vw, 9rem); font-weight: 800; letter-spacing: -0.045em; }
 
-.numReported .numSource { color: var(--paper); background: var(--navy); }
+.numReported .numSource { color: var(--t-on-navy); background: var(--navy); }
 .numReported .numValue { color: var(--navy); }
 
-.numYours .numSource { color: var(--ink); background: var(--orange); }
+.numYours .numSource { color: var(--t-on-orange); background: var(--orange); }
 .numYours .numValue {
   padding: 0.04em 0.1em;
   color: var(--ink);
@@ -180,6 +180,7 @@
   color: var(--ink);
   background: var(--sky);
   border-radius: 0.08em;
+  box-shadow: inset 0 0 0 1.5px var(--t-sky-edge);
 }
 
 .numUnknown .numSource { color: var(--ink-soft); background: transparent; box-shadow: inset 0 0 0 1.5px var(--grey); }
@@ -264,12 +265,12 @@
 
 .tone_bone { background: var(--bone); }
 .tone_white { background: var(--paper); }
-.tone_sky { background: var(--sky); }
-.tone_navy { color: var(--paper); background: var(--navy); }
-.tone_navy .numReported .numValue { color: var(--paper); }
-.tone_navy .numReported .numSource { color: var(--navy); background: var(--paper); }
+.tone_sky { background: var(--paper); } /* decorative sky retired (V3.1 §7) */
+.tone_navy { color: var(--t-on-strong); background: var(--t-strong-bg); }
+.tone_navy .numReported .numValue { color: var(--t-on-strong); }
+.tone_navy .numReported .numSource { color: var(--t-strong-bg); background: var(--t-on-strong); }
 .tone_navy .numNote,
-.tone_navy .fine { color: rgb(255 250 243 / 75%); }
+.tone_navy .fine { color: color-mix(in srgb, var(--t-on-strong) 75%, transparent); }
 
 /* ---------- receipt ---------- */
 
@@ -592,7 +593,7 @@
 .barTrack {
   position: relative;
   height: 1.1rem;
-  background: rgb(15 23 51 / 9%);
+  background: var(--t-shade);
 }
 
 .barFill {
@@ -697,7 +698,7 @@
 }
 
 .priceInputRow input::placeholder {
-  color: rgb(15 23 51 / 45%);
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
   font-family: var(--body);
   font-size: 0.42em;
   font-weight: 700;
@@ -801,8 +802,8 @@
 .cta {
   display: inline-block;
   padding: 1rem 1.6rem;
-  color: var(--paper) !important;
-  background: var(--ink);
+  color: var(--t-on-navy) !important;
+  background: var(--navy);
   border-radius: 999px;
   font-family: var(--display);
   font-size: 1.05rem;
@@ -811,8 +812,9 @@
 }
 
 .cta:hover {
-  color: var(--ink) !important;
-  background: var(--orange);
+  color: var(--t-on-navy) !important;
+  background: var(--navy);
+  box-shadow: 0 0 0 3px var(--t-rule-strong);
 }
 
 .checkup {
@@ -1460,15 +1462,15 @@
  * meanings and are deliberately left alone.
  */
 .workBridge {
-  --fp-v2-ink: #0f1733;
-  --fp-v2-ink-soft: #4a5170;
-  --fp-v2-ivory: #f2ede5;
-  --fp-v2-paper: #fffaf3;
-  --fp-v2-neutral: #f2ede5;
-  --fp-v2-line: #d9d1c4;
-  --fp-v2-jade: #101a3d;
-  --fp-v2-jade-soft: #e3e6ef;
-  --fp-v2-focus: #2b5fc7;
+  --fp-v2-ink: var(--t-ink);
+  --fp-v2-ink-soft: var(--t-ink-soft);
+  --fp-v2-ivory: var(--t-bone);
+  --fp-v2-paper: var(--t-paper);
+  --fp-v2-neutral: var(--t-bone);
+  --fp-v2-line: var(--t-rule);
+  --fp-v2-jade: var(--t-navy);
+  --fp-v2-jade-soft: var(--t-shade);
+  --fp-v2-focus: var(--t-focus);
   --fp-v2-font-concept: var(--c-display), "Segoe UI", sans-serif;
   --fp-v2-font-ui: var(--c-body), "Segoe UI", sans-serif;
   --fp-v2-font-number: var(--c-num), "Segoe UI", sans-serif;
@@ -1477,21 +1479,21 @@
   --fp-v2-type-section: clamp(1.2rem, 2.2vw, 1.6rem);
   --fp-v2-type-number: clamp(1.8rem, 4.5vw, 3rem);
   --fp-v2-shadow-attached: none;
-  --ink: #0f1733;
-  --muted: #4a5170;
-  --trust: #101a3d;
-  --trust-dark: #0b1230;
-  --canvas: #f2ede5;
-  --surface: #fffaf3;
-  --divider: #d9d1c4;
-  --divider-strong: #b9ae9b;
-  --soft-jade: #e3e6ef;
-  --line: #d9d1c4;
-  --background: #fffaf3;
-  --accent: #101a3d;
-  --accent-strong: #0b1230;
-  --surface-strong: #e3e6ef;
-  --fp-v2-line-strong: #b9ae9b;
+  --ink: var(--t-ink);
+  --muted: var(--t-ink-soft);
+  --trust: var(--t-navy);
+  --trust-dark: var(--t-navy);
+  --canvas: var(--t-bone);
+  --surface: var(--t-paper);
+  --divider: var(--t-rule);
+  --divider-strong: var(--t-rule-strong);
+  --soft-jade: var(--t-shade);
+  --line: var(--t-rule);
+  --background: var(--t-paper);
+  --accent: var(--t-navy);
+  --accent-strong: var(--t-navy);
+  --surface-strong: var(--t-shade);
+  --fp-v2-line-strong: var(--t-rule-strong);
 
   min-width: 0;
   font-family: var(--c-body), "Segoe UI", sans-serif;
@@ -1506,7 +1508,7 @@
 }
 
 .tone_navy .lede {
-  color: rgb(255 250 243 / 80%);
+  color: color-mix(in srgb, var(--t-on-strong) 80%, transparent);
 }
 
 .lessonGoal {
@@ -1566,11 +1568,11 @@
 
 .tone_navy .dataTable th,
 .tone_navy .dataTable td {
-  border-bottom-color: rgb(255 250 243 / 20%);
+  border-bottom-color: color-mix(in srgb, var(--t-on-strong) 20%, transparent);
 }
 
 .tone_navy .dataTable thead th {
-  color: rgb(255 250 243 / 75%);
+  color: color-mix(in srgb, var(--t-on-strong) 75%, transparent);
 }
 
 .tone_navy .calcCell {
@@ -1578,7 +1580,7 @@
 }
 
 .tone_navy .barTrack {
-  background: rgb(255 250 243 / 16%);
+  background: color-mix(in srgb, var(--t-on-strong) 16%, transparent);
 }
 
 .sayCard[data-stage="draft"] {
@@ -1644,16 +1646,16 @@
 }
 
 .keyUnknown {
-  color: #5f6473;
+  color: var(--ink-soft);
 }
 
 .tone_navy .numUnknown .numSource {
-  color: rgb(255 250 243 / 85%);
-  box-shadow: inset 0 0 0 1.5px rgb(255 250 243 / 60%);
+  color: color-mix(in srgb, var(--t-on-strong) 85%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--t-on-strong) 60%, transparent);
 }
 
 .tone_navy .numUnknown .numValue {
-  color: rgb(255 250 243 / 78%);
+  color: color-mix(in srgb, var(--t-on-strong) 78%, transparent);
 }
 
 .tone_navy .dataTable td.calcCell,
@@ -1773,7 +1775,7 @@
 .pieceStack {
   display: flex;
   height: 1.1rem;
-  background: rgb(15 23 51 / 9%);
+  background: var(--t-shade);
 }
 
 .pieceSegment {
@@ -1818,7 +1820,7 @@
   flex: none;
   width: 2.8rem;
   height: 1.5rem;
-  background: rgb(15 23 51 / 18%);
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: 999px;
 }
 
@@ -2075,7 +2077,7 @@
   --fp-v2-cobalt-soft: var(--bone);
   --fp-v2-coral: var(--ink);
   --fp-v2-coral-ink: var(--ink);
-  --fp-v2-amber: #6f7488;
+  --fp-v2-amber: var(--ink-soft);
   --fp-v2-amber-ink: var(--ink);
   --fp-v2-violet: var(--ink-soft);
   --fp-v2-research: var(--ink-soft);
@@ -2104,7 +2106,7 @@
 
 /* "Next up" sits on a navy list too; an outline keeps it distinct without orange. */
 .tone_navy .lessonLink[data-state="current"] {
-  box-shadow: inset 0 0 0 2px var(--paper);
+  box-shadow: inset 0 0 0 2px var(--t-on-strong);
 }
 
 /* A newer annual report exists that FinPath hasn't checked yet. */
@@ -2144,10 +2146,10 @@
    off for people who ask for reduced motion. */
 .root :is(button, a, summary) {
   transition:
-    background-color 120ms ease-out,
-    color 120ms ease-out,
-    border-color 120ms ease-out,
-    box-shadow 120ms ease-out,
+    background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
     transform 80ms ease-out;
 }
 
@@ -2156,7 +2158,7 @@
 }
 
 .root details[open] > :not(summary) {
-  animation: reveal 160ms ease-out;
+  animation: reveal var(--motion-fast) var(--motion-ease);
 }
 
 @keyframes reveal {
@@ -2182,4 +2184,53 @@
   .root details[open] > :not(summary) {
     animation: none;
   }
+}
+
+/* ---------- V3.1 · progress map (Home) ---------- */
+
+.progressMeter {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 20rem;
+  margin: 0 0 1.25rem;
+}
+
+.progressMeter span {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--t-shade);
+}
+
+.progressMeter span::after {
+  position: absolute;
+  inset: 0;
+  background: var(--navy);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-base) var(--motion-ease);
+  transition-delay: calc(var(--i) * 80ms);
+  content: "";
+}
+
+.progressMeter span[data-filled]::after {
+  transform: scaleX(1);
+}
+
+:root[data-motion="reduce"] .progressMeter span::after {
+  transition: none;
+}
+
+/* The site's own Reduce motion switch does the same as the system setting. */
+:root[data-motion="reduce"] .root :is(button:not(:disabled), summary):active {
+  transform: none;
+}
+
+:root[data-motion="reduce"] .root details[open] > :not(summary) {
+  animation-name: reveal-fade;
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
 }

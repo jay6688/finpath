@@ -1,7 +1,9 @@
+import { Fragment, type ReactNode } from "react";
+
 import { FreeCashFlowLearning } from "@/components/free-cash-flow-learning";
 import { InvestingFinancingCashFlowLearning } from "@/components/investing-financing-cash-flow-learning";
 import { OperatingCashFlowLearning } from "@/components/operating-cash-flow-learning";
-import { formatBillions, formatDate, formatExactUsd, unroundedGapNote } from "@/components/v3/format";
+import { formatBillions, formatDate, formatExactUsd, formatSignedBillions, unroundedGapNote } from "@/components/v3/format";
 import type { CapstoneData } from "@/lib/capstone-data";
 import type { ReportedEvidence } from "@/lib/evidence";
 import { getLesson } from "@/lib/lesson-catalog";
@@ -10,6 +12,7 @@ import type { CashActivityPresentation, FreeCashFlowPresentation } from "@/lib/c
 import type { OperatingCashFlowPresentation } from "@/lib/operating-cash-flow";
 
 import { OperatingClause } from "./checkup-lines";
+import { CashWaterfall } from "./hero-waterfall";
 import { LessonPager } from "./pager";
 import {
   Hero,
@@ -185,6 +188,42 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
 
 /* ---------------- Lesson 7 · Investing and financing ---------------- */
 
+/** The waterfall's three step texts. They carry every number and use the same
+    in/out wording as the checkup line (cashVerb), so an inflow is never
+    described as cash going out. */
+function waterfallSteps(chain: CapstoneData): [ReactNode, ReactNode, ReactNode] {
+  const operating = value(chain.cash.activityEvidence.operating);
+  const investing = value(chain.cash.activityEvidence.investing);
+  const financing = value(chain.cash.activityEvidence.financing);
+  const reported = value(chain.cash.activityEvidence.reportedChange);
+  const net = operating + investing + financing;
+  const op = cashVerb(operating);
+  const inv = cashVerb(investing);
+  const fin = cashVerb(financing);
+  return [
+    <Fragment key="step-1">
+      <strong>Step 1.</strong> Start at $0. In FY{chain.filing.fiscalYear}, operating activities {op.verb}{" "}
+      <InlineNum kind="reported">{formatBillions(op.abs)}</InlineNum> of cash.
+    </Fragment>,
+    <Fragment key="step-2">
+      <strong>Step 2.</strong> Investing activities {inv.verb} <InlineNum kind="reported">{formatBillions(inv.abs)}</InlineNum>
+      {investing >= 0 ? ", so this bar goes up: cash came in from investing over the year." : "."}
+    </Fragment>,
+    <Fragment key="step-3">
+      <strong>Step 3.</strong> Financing activities {fin.verb} <InlineNum kind="reported">{formatBillions(fin.abs)}</InlineNum>. The net of the
+      three activities is <InlineNum kind="calculated">{formatSignedBillions(net)}</InlineNum>
+      {net === reported ? (
+        <>
+          , the same as the change in cash {chain.company.name} reported (<InlineNum kind="reported">{formatSignedBillions(reported)}</InlineNum>).
+          FinPath checks that the two match exactly.
+        </>
+      ) : (
+        "."
+      )}
+    </Fragment>,
+  ];
+}
+
 export function V3ActivityLesson({ data }: { data: CashLessonData<CashActivityPresentation> }) {
   const lesson = getLesson("investing-financing-cash-flow");
   const chain = data.chain.state === "available" ? data.chain.data : null;
@@ -203,11 +242,16 @@ export function V3ActivityLesson({ data }: { data: CashLessonData<CashActivityPr
       <LessonTop lesson={lesson} />
       <Hero>
         {chain ? (
-          <div className={styles.heroStack}>
-            <Num kind="reported" size="xl" source={`Apple reported · FY${chain.filing.fiscalYear} change in cash`} value={`${change >= 0 ? "+" : ""}${formatBillions(change)}`}>
-              is what all three activities added up to over the year
-            </Num>
-          </div>
+          <CashWaterfall
+            values={{
+              operating: value(chain.cash.activityEvidence.operating),
+              investing: value(chain.cash.activityEvidence.investing),
+              financing: value(chain.cash.activityEvidence.financing),
+            }}
+            companyName={chain.company.name}
+            fiscalYear={chain.filing.fiscalYear}
+            steps={waterfallSteps(chain)}
+          />
         ) : (
           <ChainUnavailable data={data} />
         )}
@@ -239,7 +283,21 @@ export function V3ActivityLesson({ data }: { data: CashLessonData<CashActivityPr
                   <small>{amount >= 0 ? "cash came in" : "cash went out"}</small>
                 </span>
                 <div className={styles.compareValue}>
-                  <Num kind="reported" size="md" source="Apple reported" value={formatBillions(amount)} />
+                  <Num
+                    kind="reported"
+                    size="md"
+                    source="Apple reported"
+                    value={formatBillions(amount)}
+                    provenance={{
+                      role: `${chain.company.name} reported`,
+                      lines: [
+                        `${label} activities, FY${chain.filing.fiscalYear} (${formatDate(chain.filing.startDate)} – ${formatDate(chain.filing.endDate)})`,
+                        `Form ${chain.filing.form}, filed ${formatDate(chain.filing.filedAt)}`,
+                        `Accession ${chain.filing.accession}`,
+                      ],
+                      href: chain.filing.sourceUrl,
+                    }}
+                  />
                   <div className={styles.barTrack} aria-hidden="true">
                     <div className={`${styles.barFill} ${styles.barFillReported}`} style={{ width: `${max > 0 ? (Math.abs(amount) / max) * 100 : 0}%` }} />
                   </div>

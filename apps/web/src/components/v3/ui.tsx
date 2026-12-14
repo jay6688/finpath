@@ -14,6 +14,7 @@ import {
   type LessonDefinition,
 } from "@/lib/lesson-catalog";
 
+import { PageTransition, SourcePopover, type Provenance } from "./motion";
 import styles from "./v3.module.css";
 
 export { styles as v3Styles };
@@ -33,12 +34,15 @@ export function Num({
   value,
   size = "md",
   children,
+  provenance,
 }: {
   kind: NumKind;
   source: string;
   value: ReactNode;
   size?: "sm" | "md" | "lg" | "xl";
   children?: ReactNode;
+  /** Tap the number to see where it comes from (V3.1). */
+  provenance?: Provenance;
 }) {
   const meta = numMeta[kind];
   return (
@@ -46,7 +50,7 @@ export function Num({
       <span className={styles.numSource}>
         <span aria-hidden="true">{meta.shape}</span> {source}
       </span>
-      <span className={styles.numValue}>{value}</span>
+      <span className={styles.numValue}>{provenance ? <SourcePopover provenance={provenance}>{value}</SourcePopover> : value}</span>
       {children ? <span className={styles.numNote}>{children}</span> : null}
     </span>
   );
@@ -69,7 +73,11 @@ export function InlineNum({ kind, children }: { kind: Exclude<NumKind, "unknown"
 
 /** Page wrapper for every V3 page. */
 export function V3Page({ children }: { children: ReactNode }) {
-  return <div className={styles.root}>{children}</div>;
+  return (
+    <PageTransition>
+      <div className={styles.root}>{children}</div>
+    </PageTransition>
+  );
 }
 
 export function LessonTop({ lesson, companyShortName }: { lesson: LessonDefinition; companyShortName?: string }) {
