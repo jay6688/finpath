@@ -35,8 +35,12 @@ test("Production Revenue teaches one reported top-line reference without becomin
   ]);
 
   // V3 Revenue embeds the V2 body and keeps Revenue's complete-on-next rule.
-  assert.match(page, /<WorkItThrough[^]*<RevenueLearning/);
-  assert.match(page, /<LessonPager conceptId="revenue"[^>]*completeCurrentOnNext/);
+  // Lesson 2 switches company in place: the body and the pager come through company-scope.tsx.
+  assert.match(page, /<WorkItThrough[^]*<CompanyRevenueLearning[^>]*part="practice"/);
+  assert.match(page, /<CompanyLessonPager conceptId="revenue"/);
+  const scope = await readSource("components/v3/company-scope.tsx");
+  assert.match(scope, /<RevenueLearning key=\{selected\.ticker\} \{\.\.\.data\} part=\{part\} \/>/);
+  assert.match(scope, /<LessonPager conceptId=\{conceptId\} companySlug=\{selected\.slug\} completeCurrentOnNext \/>/);
   assert.match(lesson, /Top-line reference/);
   assert.match(lesson, /Reported/);
   assert.match(lesson, /before the costs and expenses that lead to Profit/i);

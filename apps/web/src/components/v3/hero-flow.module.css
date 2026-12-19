@@ -14,13 +14,17 @@
 }
 
 /* ■ reported: every line here is a reported line, so the flow is navy.
-   Amounts that leave the flow are a lighter tint of the same colour. */
+   Amounts that leave the flow (costs, expenses, tax) are a navy outline
+   around a light neutral fill: not grey, which means ○ not available. */
 .node {
   fill: var(--t-navy);
 }
 
 .nodeOut {
-  fill: color-mix(in srgb, var(--t-navy) 55%, var(--t-paper));
+  fill: var(--t-out-fill);
+  stroke: var(--t-out-edge);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 .link {
@@ -28,7 +32,10 @@
 }
 
 .linkOut {
-  fill: color-mix(in srgb, var(--t-navy) 14%, transparent);
+  fill: color-mix(in srgb, var(--t-out-fill) 80%, transparent);
+  stroke: color-mix(in srgb, var(--t-out-edge) 45%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .label {
@@ -90,4 +97,87 @@
 .fallback {
   display: grid;
   gap: 0.75rem;
+}
+
+/* ---------- one chart per screen size ---------- */
+
+.phoneOnly {
+  display: block;
+}
+
+.desktopOnly {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .phoneOnly {
+    display: none;
+  }
+
+  .desktopOnly {
+    display: block;
+  }
+}
+
+/* ---------- phone chart: one step at a time ---------- */
+
+.phoneFigure {
+  display: grid;
+  gap: 1.25rem;
+  font-family: var(--c-body), "Segoe UI", sans-serif;
+}
+
+.panel {
+  position: relative;
+  height: 18rem;
+}
+
+/* With full motion the three steps share one place and only the current one
+   shows, so stepping never changes the page height. Reduced motion and
+   no-JS visitors see all three, stacked. */
+:root[data-motion="full"] .phoneFigure {
+  gap: 0;
+}
+
+:root[data-motion="full"] .panel {
+  grid-area: 1 / 1;
+}
+
+:root[data-motion="full"] .panel:not([data-active]) {
+  visibility: hidden;
+}
+
+/* Text in the phone chart is never smaller than 13px. */
+.phoneLabel {
+  position: absolute;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.05rem 0.3rem;
+  color: var(--t-ink);
+  background: color-mix(in srgb, var(--t-paper) 88%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.phoneLabel span {
+  color: var(--t-ink-soft);
+}
+
+.phoneLabel b {
+  /* An amount never breaks across lines. */
+  white-space: nowrap;
+  overflow-wrap: normal;
+  font-family: var(--c-num), "Segoe UI", sans-serif;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.phoneLegend {
+  color: var(--t-ink-soft);
+  font-size: 0.8125rem;
+}
+
+.phoneLegend span {
+  color: var(--t-navy);
 }

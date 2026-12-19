@@ -2234,3 +2234,12 @@
 @keyframes reveal-fade {
   from { opacity: 0; }
 }
+
+/* Lesson 2: one block per company, only the chosen one shown (company-scope.tsx). */
+.forCompany {
+  display: contents;
+}
+
+.forCompany[hidden] {
+  display: none;
+}

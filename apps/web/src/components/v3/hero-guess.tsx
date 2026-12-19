@@ -9,7 +9,8 @@
 import { useId, useState } from "react";
 
 import { formatPerHundred, formatWholeDollars } from "./format";
-import { ReplayButton, StageFrame, useStage } from "./motion";
+import { useAnswerGate } from "./answer-gate";
+import { StageFrame, useStage } from "./motion";
 import styles from "./hero-guess.module.css";
 
 /* All visible copy, in one place for a later translation. */
@@ -43,6 +44,7 @@ export function GuessReveal({
   const [touched, setTouched] = useState(false);
   const [revealed, setRevealed] = useState<"guess" | "skip" | null>(null);
   const stage = useStage(1, { autoplay: true });
+  const gate = useAnswerGate();
   const sliderId = useId();
   const answer = formatPerHundred(perHundred);
   const full = Math.floor(perHundred);
@@ -50,6 +52,7 @@ export function GuessReveal({
 
   const reveal = (how: "guess" | "skip") => {
     setRevealed(how);
+    gate?.reveal();
     stage.replay();
   };
 
@@ -100,11 +103,18 @@ export function GuessReveal({
             <span className={styles.yours}>
               <span aria-hidden="true">●</span> {copy.guessed(formatWholeDollars(guess))}
             </span>
-            <span className={styles.dot} aria-hidden="true">·</span>
           </>
         ) : null}
-        <span className={styles.calculated}>
-          <span aria-hidden="true">▲</span> {copy.kept(shortName, answer)}
+        {/* The "·" travels with the second half, so a line never ends with it. */}
+        <span className={styles.tail}>
+          {revealed === "guess" ? (
+            <span className={styles.dot} aria-hidden="true">
+              ·
+            </span>
+          ) : null}
+          <span className={styles.calculated}>
+            <span aria-hidden="true">▲</span> {copy.kept(shortName, answer)}
+          </span>
         </span>
       </p>
       <StageFrame stage={stage} label={copy.gridLabel(companyName, answer, fiscalYear)} className={styles.frame}>
@@ -132,7 +142,6 @@ export function GuessReveal({
       </StageFrame>
       <p className={styles.scale}>{copy.scale}</p>
       <div className={styles.actions}>
-        <ReplayButton stage={stage} />
         <button type="button" className={styles.secondary} onClick={() => setRevealed(null)}>
           {copy.again}
         </button>

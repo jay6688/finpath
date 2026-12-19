@@ -15,5 +15,5 @@ export default async function Page({
 }: {
   searchParams: Promise<{ company?: string | string[] }>;
 }) {
-  return <V3RevenueLesson data={await loadRevenueLesson((await searchParams).company)} />;
+  return <V3RevenueLesson data={await loadRevenueLesson((await searchParams).company, { allCompanies: true })} />;
 }

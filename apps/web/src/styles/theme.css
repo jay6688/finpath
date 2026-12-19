@@ -31,6 +31,12 @@
   --t-on-strong: #fffaf3;
   --t-on-strong-soft: rgb(255 250 243 / 78%);
 
+  /* ■ reported amounts that leave a total (costs, expenses, outflows):
+     a navy outline around a light neutral fill. Neutral, not grey (grey is
+     ○ not available) and not blue (light blue is ▲ calculated). */
+  --t-out-fill: #f1e9dc;
+  --t-out-edge: var(--t-navy);
+
   /* ● yours */
   --t-orange: #ff5a1f;
   --t-orange-soft: #ffd9c7;
@@ -72,6 +78,9 @@
   --t-on-strong: #ece6da;
   --t-on-strong-soft: rgb(236 230 218 / 78%);
 
+  --t-out-fill: #2e2a2c;
+  --t-out-edge: var(--t-navy);
+
   --t-orange: #e8744a;
   --t-orange-soft: #4a2a1e;
   --t-orange-text: #f4a07c;
@@ -92,11 +101,13 @@
   --surface: #141b34;
   --ink: #ece6da;
   --muted: #b9b4c3;
-  --trust: #8fc7b5;
-  --trust-dark: #a6d4c4;
+  /* FinPath has no green: the V2 accent becomes a muted night blue
+     (greyer than ▲ sky-deep, so it never reads as calculated). */
+  --trust: #aab6dc;
+  --trust-dark: #c5cee9;
   --divider: #2c3556;
   --divider-strong: #49537a;
-  --soft-jade: #1a2e33;
+  --soft-jade: #1e2850;
   --soft-peach: #3a2a22;
   --trace: #e0a96e;
   --soft-warning: #3a2326;
@@ -114,8 +125,8 @@
   --fp-v2-line-strong: #49537a;
   --fp-v2-amber-ink: #e7b56a;
   --fp-v2-coral-ink: #f0a99c;
-  --fp-v2-jade: #7fcab2;
-  --fp-v2-jade-soft: #17302c;
+  --fp-v2-jade: #aab6dc;
+  --fp-v2-jade-soft: #1e2850;
   --fp-v2-cobalt: #8fb4f5;
   --fp-v2-cobalt-soft: #1b2a4a;
   --fp-v2-coral: #e3907f;

@@ -11,7 +11,6 @@
    <html data-motion="full"> and the stage is still pending, so a visitor with
    reduced motion, or without JavaScript, never sees an empty or flashing hero. */
 
-import { animate } from "motion";
 import {
   createContext,
   useCallback,
@@ -36,12 +35,65 @@ export const motionMs = { fast: 150, base: 300, slow: 600 } as const;
 /** Quick start, slow stop (matches --motion-ease). */
 export const motionEase = [0.2, 0, 0, 1] as const;
 
+/* ---------------- a small number tween (no animation library) ---------------- */
+
+/** The CSS cubic-bezier curve as a function: elapsed time 0…1 → progress 0…1. */
+export function cubicBezier([x1, y1, x2, y2]: readonly [number, number, number, number]) {
+  const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  return (x: number) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    // Find the curve point whose x is the elapsed time (20 halvings: far below a pixel).
+    let low = 0;
+    let high = 1;
+    let t = x;
+    for (let i = 0; i < 20; i += 1) {
+      t = (low + high) / 2;
+      if (at(x1, x2, t) < x) low = t;
+      else high = t;
+    }
+    return at(y1, y2, t);
+  };
+}
+
+const ease = cubicBezier(motionEase);
+
+/**
+ * Moves a number from `from` to `to` over `duration` ms, one value per
+ * animation frame. `stop()` halts it; the caller then shows the exact final value.
+ */
+export function tween(
+  from: number,
+  to: number,
+  duration: number,
+  onUpdate: (value: number) => void,
+  onComplete: () => void,
+): { stop: () => void } {
+  let frame = 0;
+  let start: number | null = null;
+  const step = (now: number) => {
+    if (start === null) start = now;
+    const progress = Math.min(1, (now - start) / duration);
+    if (progress >= 1) {
+      onComplete();
+      return;
+    }
+    onUpdate(from + (to - from) * ease(progress));
+    frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+  return { stop: () => cancelAnimationFrame(frame) };
+}
+
 const copy = {
   replay: "Replay",
   next: "Next",
   step: (current: number, total: number) => `Step ${current} of ${total}`,
   skipHint: "Tap the chart to skip to the end.",
 };
+
+/** The page's actual motion setting, as the head script wrote it on <html>. */
+const motionIsReduced = () => document.documentElement.getAttribute("data-motion") !== "full";
 
 /* ---------------- the stage ---------------- */
 
@@ -54,7 +106,7 @@ export type Stage = {
   status: StageStatus;
   reduced: boolean;
   skip: () => void;
-  replay: () => void;
+  replay: (all?: boolean) => void;
   next: () => void;
   /** Reveal up to step n (never goes back: each step plays once). */
   reach: (n: number) => void;
@@ -101,26 +153,37 @@ export function useStage(total: number, { autoplay = true }: { autoplay?: boolea
     [total],
   );
 
-  // Reduced motion: always the last state, at once.
+  // Reduced motion: always the last state, at once. `reduced` is also true
+  // for the hydration render (the server can't know), so check the page's
+  // real setting: otherwise a stage below the fold was marked finished
+  // before the reader ever reached it, and never played on scroll.
   useEffect(() => {
-    if (!reduced) return;
+    if (!reduced || !motionIsReduced()) return;
     clear();
     setReached(total);
     setStatus("done");
   }, [reduced, total]);
 
-  // Play once, the first time the stage is in view.
+  // Play once, the first time the stage is properly in view: most of it on
+  // screen (or, for a stage taller than the screen, half the screen filled).
+  // Starting at the first visible sliver played step 1 below the fold on
+  // phones, so readers arrived at an already finished, static step.
   useEffect(() => {
     if (reduced || !node || started.current) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting) && !started.current) {
+        const seen = entries.some(
+          (entry) =>
+            entry.isIntersecting &&
+            (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= window.innerHeight * 0.5),
+        );
+        if (seen && !started.current && document.visibilityState === "visible") {
           started.current = true;
           observer.disconnect();
           runFrom(0, autoplay);
         }
       },
-      { threshold: 0.3 },
+      { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -135,15 +198,19 @@ export function useStage(total: number, { autoplay = true }: { autoplay?: boolea
     setStatus("done");
   }, [total]);
 
-  const replay = useCallback(() => {
-    if (reduced) return;
-    started.current = true;
-    clear();
-    setStatus("playing");
-    setReached(0);
-    // Two frames at 0 so the parts are hidden before they animate back in.
-    requestAnimationFrame(() => requestAnimationFrame(() => runFrom(0, true)));
-  }, [reduced, runFrom]);
+  /** Back to the start. `all`: play every step in a row; otherwise step 1 only, then Next. */
+  const replay = useCallback(
+    (all = true) => {
+      if (reduced) return;
+      started.current = true;
+      clear();
+      setStatus("playing");
+      setReached(0);
+      // Two frames at 0 so the parts are hidden before they animate back in.
+      requestAnimationFrame(() => requestAnimationFrame(() => runFrom(0, all)));
+    },
+    [reduced, runFrom],
+  );
 
   const reach = useCallback(
     (n: number) => {
@@ -203,13 +270,17 @@ export function StageFrame({
   );
 }
 
-export function ReplayButton({ stage }: { stage: Stage }) {
+/** Phones step through a story with Next; desktop scrolls through it. */
+const isPhone = () => window.matchMedia("(max-width: 63.99rem)").matches;
+
+export function ReplayButton({ stage, stepwise = false }: { stage: Stage; stepwise?: boolean }) {
   // Always rendered (hidden by CSS under reduced motion), so it never pops in after hydration.
+  // `stepwise`: on a phone, Replay goes back to step 1 and the reader moves on with Next.
   return (
     <button
       type="button"
       className={styles.replay}
-      onClick={stage.replay}
+      onClick={() => stage.replay(!(stepwise && isPhone()))}
       disabled={stage.status !== "done"}
       aria-label={`${copy.replay} the animation`}
     >
@@ -299,7 +370,7 @@ export function StepStory({
               <span className={styles.stepCount}>{copy.step(Math.max(stage.reached, 1), stage.total)}</span>
             </>
           ) : null}
-          <ReplayButton stage={stage} />
+          <ReplayButton stage={stage} stepwise />
         </div>
       </div>
       <ol className={styles.storySteps} id={listId} aria-live="polite">
@@ -404,12 +475,16 @@ export function AnimatedNumber({
 
   useEffect(() => {
     if (playProp !== undefined || reduced || !wrapRef.current) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setSeen(true);
-        observer.disconnect();
-      }
-    });
+    // Counts once the whole number is on screen, not at its first visible pixel.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.9)) {
+          setSeen(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: [0, 0.9, 1] },
+    );
     observer.observe(wrapRef.current);
     return () => observer.disconnect();
   }, [playProp, reduced]);
@@ -423,6 +498,9 @@ export function AnimatedNumber({
     };
 
     if (reduced) {
+      // Hydration render (server value): wait for the real setting instead of
+      // marking the count as already played.
+      if (!motionIsReduced()) return;
       current.current = value;
       played.current = true;
       setText(value, true);
@@ -431,6 +509,7 @@ export function AnimatedNumber({
     }
 
     let from: number | null = null;
+    let morph = false;
     if (replayToken !== lastReplay.current) {
       lastReplay.current = replayToken;
       played.current = false;
@@ -441,6 +520,7 @@ export function AnimatedNumber({
       from = countFrom;
     } else if (current.current !== null && current.current !== value) {
       from = current.current;
+      morph = true;
     }
     current.current = value;
     if (from === null) {
@@ -450,15 +530,17 @@ export function AnimatedNumber({
     }
     setText(from);
     setCount("running");
-    const controls = animate(from, value, {
-      duration: motionMs.slow / 1000,
-      ease: motionEase as unknown as [number, number, number, number],
-      onUpdate: (latest) => setText(latest),
-      onComplete: () => {
+    // A first count-up takes the slow step; a new value (another company) morphs in the base step.
+    const controls = tween(
+      from,
+      value,
+      morph ? motionMs.base : motionMs.slow,
+      (latest) => setText(latest),
+      () => {
         setText(value, true);
         setCount("done");
       },
-    });
+    );
     controlsRef.current = controls;
     return () => {
       controls.stop();

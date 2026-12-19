@@ -144,8 +144,9 @@ test("V3 lessons use the V3 skeleton and keep their V2 teaching body in Work it 
   for (const [conceptId, file, body] of v3Lessons) {
     const component = await readSource(`components/v3/${file}.tsx`);
     assert.doesNotMatch(component, /<h1/);
-    assert.match(component, new RegExp(`<WorkItThrough[^]*<${body}`));
-    assert.match(component, new RegExp(`<LessonPager conceptId="${conceptId}"`));
+    // Lesson 2 renders the same body and pager through company-scope.tsx (CompanyRevenueLearning, CompanyLessonPager).
+    assert.match(component, new RegExp(`<WorkItThrough[^]*<(Company)?${body}`));
+    assert.match(component, new RegExp(`<(Company)?LessonPager conceptId="${conceptId}"`));
     assert.match(component, new RegExp(`<LessonTop lesson=`));
     assert.match(component, /<SayLine/);
     assert.match(component, /<Notes/);
@@ -276,8 +277,8 @@ test("Work it through holds only practice; material that repeats the skeleton si
   ];
   for (const [file, body] of pairs) {
     const component = await readSource(`components/v3/${file}.tsx`);
-    assert.match(component, new RegExp(`<WorkItThrough[^]*?<${body}[^>]*part="practice"`), `${body} practice`);
-    assert.match(component, new RegExp(`more=\\{[^]*?<${body}[^>]*part="detail"`), `${body} detail`);
+    assert.match(component, new RegExp(`<WorkItThrough[^]*?<(Company)?${body}[^>]*part="practice"`), `${body} practice`);
+    assert.match(component, new RegExp(`more=\\{[^]*?<(Company)?${body}[^>]*part="detail"`), `${body} detail`);
   }
   // Practice keeps each lesson's own completion trigger; detail never completes.
   for (const [file, id] of [
@@ -503,7 +504,7 @@ test("the checkup is Apple's: another company's sentence is labelled and never c
   // Every lesson that can switch company passes the company to its line.
   const switchers = [
     ["lesson-business-model", "business-model", "company={company}"],
-    ["lesson-revenue", "revenue", "company={selected}"],
+    ["lesson-revenue", "revenue", "company={entry.company}"],
     ["lesson-revenue", "revenue-growth", "company={selected}"],
     ["lesson-position", "balance-sheet", "company={data.selected}"],
     ["lesson-position", "cash-and-debt", "company={data.selected}"],

@@ -170,19 +170,175 @@ function FlowFigure({ lines, stage, label }: { lines: FlowLines; stage: Stage; l
   );
 }
 
+/* ---------- phone: one step at a time, two or three columns ----------
+   A phone is too narrow for five columns at a readable size (labels were
+   about 10px). Each step draws only its own columns, at its own scale, with
+   labels of at least 13px:
+     1. Revenue → gross margin, cost of sales
+     2. Gross margin → operating income, operating expenses
+     3. Operating income → income before taxes (± other) → net income, tax */
+
+type PNode = { key: keyof FlowLines; value: number; out?: boolean };
+type PLink = { from: keyof FlowLines; to: keyof FlowLines; value: number; out?: boolean };
+type Panel = { columns: PNode[][]; links: PLink[] };
+
+function phonePanels(lines: FlowLines): Panel[] {
+  const otherOut = lines.otherIncomeExpense < 0;
+  const other = Math.abs(lines.otherIncomeExpense);
+  return [
+    {
+      columns: [
+        [{ key: "revenue", value: lines.revenue }],
+        [{ key: "grossMargin", value: lines.grossMargin }, { key: "costOfSales", value: lines.costOfSales, out: true }],
+      ],
+      links: [
+        { from: "revenue", to: "grossMargin", value: lines.grossMargin },
+        { from: "revenue", to: "costOfSales", value: lines.costOfSales, out: true },
+      ],
+    },
+    {
+      columns: [
+        [{ key: "grossMargin", value: lines.grossMargin }],
+        [{ key: "operatingIncome", value: lines.operatingIncome }, { key: "operatingExpenses", value: lines.operatingExpenses, out: true }],
+      ],
+      links: [
+        { from: "grossMargin", to: "operatingIncome", value: lines.operatingIncome },
+        { from: "grossMargin", to: "operatingExpenses", value: lines.operatingExpenses, out: true },
+      ],
+    },
+    otherOut
+      ? {
+          columns: [
+            [{ key: "operatingIncome", value: lines.operatingIncome }],
+            [{ key: "incomeBeforeTaxes", value: lines.incomeBeforeTaxes }, { key: "otherIncomeExpense", value: lines.otherIncomeExpense, out: true }],
+            [{ key: "netIncome", value: lines.netIncome }, { key: "incomeTax", value: lines.incomeTax, out: true }],
+          ],
+          links: [
+            { from: "operatingIncome", to: "incomeBeforeTaxes", value: lines.incomeBeforeTaxes },
+            { from: "operatingIncome", to: "otherIncomeExpense", value: other, out: true },
+            { from: "incomeBeforeTaxes", to: "netIncome", value: lines.netIncome },
+            { from: "incomeBeforeTaxes", to: "incomeTax", value: lines.incomeTax, out: true },
+          ],
+        }
+      : {
+          columns: [
+            [{ key: "operatingIncome", value: lines.operatingIncome }, { key: "otherIncomeExpense", value: lines.otherIncomeExpense }],
+            [{ key: "incomeBeforeTaxes", value: lines.incomeBeforeTaxes }],
+            [{ key: "netIncome", value: lines.netIncome }, { key: "incomeTax", value: lines.incomeTax, out: true }],
+          ],
+          links: [
+            { from: "operatingIncome", to: "incomeBeforeTaxes", value: lines.operatingIncome },
+            { from: "otherIncomeExpense", to: "incomeBeforeTaxes", value: other },
+            { from: "incomeBeforeTaxes", to: "netIncome", value: lines.netIncome },
+            { from: "incomeBeforeTaxes", to: "incomeTax", value: lines.incomeTax, out: true },
+          ],
+        },
+  ];
+}
+
+/* Phone geometry in a 100 × 100 box stretched to the panel (bars and bands only;
+   labels are HTML so they keep their real size). */
+const P_BAR = 3;
+const P_SPAN = 58; // height of the tallest column's flow
+const P_GAP = 6;
+const P_LABEL_ROOM = 24; // two-line name + value at 13px in an 18rem panel
+
+function placePanel(panel: Panel) {
+  const xs = panel.columns.length === 2 ? [0, 52] : [0, 35, 70];
+  const u = P_SPAN / Math.max(...panel.columns.map((column) => column.reduce((sum, node) => sum + Math.abs(node.value), 0)));
+  const hh = (value: number) => Math.max(Math.abs(value) * u, 0.8);
+  const placed = new Map<keyof FlowLines, { node: PNode; x: number; y: number; h: number; col: number; outUsed: number; inUsed: number }>();
+  panel.columns.forEach((column, col) => {
+    let y = 0;
+    column.forEach((node) => {
+      const h = hh(node.value);
+      placed.set(node.key, { node, x: xs[col], y, h, col, outUsed: 0, inUsed: 0 });
+      y += Math.max(h + P_GAP, P_LABEL_ROOM);
+    });
+  });
+  const bands = panel.links.map((link) => {
+    const from = placed.get(link.from)!;
+    const to = placed.get(link.to)!;
+    const h = hh(link.value);
+    const fy = from.y + from.outUsed;
+    const ty = to.y + to.inUsed;
+    from.outUsed += h;
+    to.inUsed += h;
+    const x1 = from.x + P_BAR;
+    const x2 = to.x;
+    const xm = (x1 + x2) / 2;
+    return {
+      out: link.out,
+      d: `M${x1},${fy} C${xm},${fy} ${xm},${ty} ${x2},${ty} L${x2},${ty + h} C${xm},${ty + h} ${xm},${fy + h} ${x1},${fy + h} Z`,
+    };
+  });
+  const nodes = [...placed.values()].map((item) => ({
+    ...item,
+    labelWidth: (item.col + 1 < xs.length ? xs[item.col + 1] : 100) - item.x - P_BAR - 2,
+  }));
+  return { nodes, bands };
+}
+
+function PhoneFlowFigure({ lines, stage, label }: { lines: FlowLines; stage: Stage; label: string }) {
+  const panels = phonePanels(lines);
+  const current = Math.max(1, stage.reached);
+  return (
+    <div className={styles.phoneFigure}>
+      {panels.map((panel, index) => {
+        const step = index + 1;
+        const { nodes, bands } = placePanel(panel);
+        return (
+          <div key={step} className={styles.panel} data-active={step === current || undefined}>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={styles.svg} aria-hidden="true" focusable="false">
+              {bands.map((band, bandIndex) => (
+                <Reveal key={bandIndex} stage={stage} at={step} as="g" variant="grow-x">
+                  <path d={band.d} className={band.out ? styles.linkOut : styles.link} />
+                </Reveal>
+              ))}
+              {nodes.map((item) => (
+                <Reveal key={item.node.key} stage={stage} at={step} as="g" variant="fade">
+                  <rect x={item.x} y={item.y} width={P_BAR} height={item.h} className={item.node.out ? styles.nodeOut : styles.node} />
+                </Reveal>
+              ))}
+            </svg>
+            {nodes.map((item) => (
+              <Reveal key={item.node.key} stage={stage} at={step} variant="fade" className={styles.label}>
+                <span
+                  className={styles.phoneLabel}
+                  style={{ top: `${item.y}%`, left: `${item.x + P_BAR + 1}%`, maxWidth: `${item.labelWidth}%` }}
+                >
+                  <span>{copy.names[item.node.key].replaceAll("/", "/​")}</span>
+                  <b>{formatBillions(item.node.value)}</b>
+                </span>
+              </Reveal>
+            ))}
+          </div>
+        );
+      })}
+      <span className={styles.phoneLegend}>
+        <span aria-hidden="true">■</span> {label}
+      </span>
+    </div>
+  );
+}
+
 export function RevenueFlow({
   lines,
   companyName,
   fiscalYear,
   steps,
+  phoneSteps,
 }: {
   lines: FlowLines;
   companyName: string;
   fiscalYear: number;
-  /** The two step texts; they carry every number in words. */
+  /** The two desktop step texts; they carry every number in words. */
   steps: [ReactNode, ReactNode];
+  /** The three phone step texts, one per phone chart step. */
+  phoneSteps: [ReactNode, ReactNode, ReactNode];
 }) {
   const stage = useStage(2, { autoplay: false });
+  const phoneStage = useStage(3, { autoplay: false });
   if (!canDrawFlow(lines)) {
     return (
       <div className={styles.fallback}>
@@ -191,12 +347,27 @@ export function RevenueFlow({
       </div>
     );
   }
+  const legend = `${companyName} reported · FY${fiscalYear} income statement`;
+  // Both are in the page; CSS shows one per screen size. The hidden one never
+  // scrolls into view, so it never plays, and it is out of the accessibility tree.
   return (
-    <StepStory
-      stage={stage}
-      label={copy.label(companyName, fiscalYear)}
-      figure={<FlowFigure lines={lines} stage={stage} label={`${companyName} reported · FY${fiscalYear} income statement`} />}
-      steps={steps}
-    />
+    <>
+      <div className={styles.desktopOnly}>
+        <StepStory
+          stage={stage}
+          label={copy.label(companyName, fiscalYear)}
+          figure={<FlowFigure lines={lines} stage={stage} label={legend} />}
+          steps={steps}
+        />
+      </div>
+      <div className={styles.phoneOnly}>
+        <StepStory
+          stage={phoneStage}
+          label={copy.label(companyName, fiscalYear)}
+          figure={<PhoneFlowFigure lines={lines} stage={phoneStage} label={legend} />}
+          steps={phoneSteps}
+        />
+      </div>
+    </>
   );
 }

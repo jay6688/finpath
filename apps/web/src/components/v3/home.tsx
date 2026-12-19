@@ -46,6 +46,28 @@ function flowSteps(lines: FlowLines, year: number): [ReactNode, ReactNode] {
   ];
 }
 
+/** The phone chart's three steps: each sentence names exactly what its chart step draws. */
+function phoneFlowSteps(lines: FlowLines, year: number): [ReactNode, ReactNode, ReactNode] {
+  const other = lines.otherIncomeExpense;
+  return [
+    <Fragment key="phone-step-1">
+      <strong>Step 1.</strong> In FY{year} customers paid Apple <InlineNum kind="reported">{formatBillions(lines.revenue)}</InlineNum>. Cost of
+      sales took <InlineNum kind="reported">{formatBillions(lines.costOfSales)}</InlineNum>, leaving gross margin of{" "}
+      <InlineNum kind="reported">{formatBillions(lines.grossMargin)}</InlineNum>.
+    </Fragment>,
+    <Fragment key="phone-step-2">
+      <strong>Step 2.</strong> From gross margin, operating expenses took <InlineNum kind="reported">{formatBillions(lines.operatingExpenses)}</InlineNum>,
+      leaving operating income of <InlineNum kind="reported">{formatBillions(lines.operatingIncome)}</InlineNum>.
+    </Fragment>,
+    <Fragment key="phone-step-3">
+      <strong>Step 3.</strong> Other income/(expense), net of <InlineNum kind="reported">{formatBillions(other)}</InlineNum> gives income before
+      taxes of <InlineNum kind="reported">{formatBillions(lines.incomeBeforeTaxes)}</InlineNum>. After income tax of{" "}
+      <InlineNum kind="reported">{formatBillions(lines.incomeTax)}</InlineNum>, net income is{" "}
+      <InlineNum kind="reported">{formatBillions(lines.netIncome)}</InlineNum>.
+    </Fragment>,
+  ];
+}
+
 export function V3Home({ data }: { data: HomeData }) {
   const apple = data.apple?.state === "available" ? data.apple : null;
   const income = data.appleIncome?.state === "available" ? data.appleIncome : null;
@@ -98,6 +120,7 @@ export function V3Home({ data }: { data: HomeData }) {
               companyName={apple.company.name}
               fiscalYear={income.statement.statement.fiscalYear}
               steps={flowSteps(flow, income.statement.statement.fiscalYear)}
+              phoneSteps={phoneFlowSteps(flow, income.statement.statement.fiscalYear)}
             />
           ) : (
             <Unavailable>

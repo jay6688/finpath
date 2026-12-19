@@ -25,16 +25,18 @@
   stroke-dasharray: 6 5;
 }
 
-/* ■ reported: inflows solid navy, outflows a lighter tint of the same colour.
-   The sign in the label says which way each one went. */
+/* ■ reported: inflows solid navy; outflows a navy outline around a light
+   neutral fill (not grey: grey means ○ not available). The sign in the
+   label says which way each one went. */
 .inflow {
   fill: var(--t-navy);
 }
 
 .outflow {
-  fill: color-mix(in srgb, var(--t-navy) 45%, var(--t-paper));
-  stroke: var(--t-navy);
+  fill: var(--t-out-fill);
+  stroke: var(--t-out-edge);
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 /* ▲ calculated: sky with an outline. */

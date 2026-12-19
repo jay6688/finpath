@@ -167,7 +167,8 @@ test("lesson 2 names each company's fiscal year so different years aren't read a
   const revenue = await readSource("components/v3/lesson-revenue.tsx");
   assert.match(revenue, /<YearsNote entries=\{data\.all\} \/>/);
   assert.match(revenue, /aren’t the same period/);
-  assert.match(revenue, /<AnimatedNumber value=\{current\.latest\.value\} format="billions" \/>/);
+  const scope = await readSource("components/v3/company-scope.tsx");
+  assert.match(scope, /<AnimatedNumber value=\{entry\.value\} format="billions" \/>/);
 });
 
 test("home flow is drawn only when the statement matches the headline revenue exactly", async () => {
@@ -193,4 +194,122 @@ test("formats used by the heroes", () => {
   assert.equal(formatWholeDollars(40), "$40");
   assert.equal(formatSignedBillions(15_195_000_000), "+$15.2B");
   assert.match(formatSignedBillions(-120_686_000_000), /^[−-]\$120\.7B$/);
+});
+
+/* ---------------- V3.1 review round (phone fixes) ---------------- */
+
+test("no animation library: numbers move with FinPath's own requestAnimationFrame tween", async () => {
+  const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(pkg.dependencies?.motion, undefined);
+  assert.equal(pkg.dependencies?.["framer-motion"], undefined);
+  const motion = stripComments(await readSource("components/v3/motion.tsx"));
+  assert.doesNotMatch(motion, /from "motion"|from "framer-motion"/);
+  assert.match(motion, /export function tween\(/);
+  assert.match(motion, /requestAnimationFrame\(step\)/);
+  assert.match(motion, /cancelAnimationFrame\(frame\)/);
+  // A change of company morphs within the base step (300ms); the first count-up keeps the slow step.
+  assert.match(motion, /morph \? motionMs\.base : motionMs\.slow/);
+  // Screen readers still get only the final value; reduced motion shows it at once.
+  assert.match(motion, /<span className=\{styles\.srOnly\}>\{text\}<\/span>/);
+});
+
+test("phone autoplay: a hero waits until it is properly on screen, and hydration never marks it finished", async () => {
+  const motion = stripComments(await readSource("components/v3/motion.tsx"));
+  assert.match(motion, /entry\.intersectionRatio >= 0\.6/);
+  // The server value of useReducedMotion (true) must not finish a stage before the reader scrolls to it.
+  assert.match(motion, /const motionIsReduced = \(\) => document\.documentElement\.getAttribute\("data-motion"\) !== "full"/);
+  assert.match(motion, /if \(!reduced \|\| !motionIsReduced\(\)\) return;/);
+  assert.match(motion, /if \(!motionIsReduced\(\)\) return;/);
+  const css = await readSource("components/v3/motion.module.css");
+  assert.match(css, /\.frame \{[^}]*-webkit-tap-highlight-color: transparent/);
+  assert.match(css, /\.frame:focus:not\(:focus-visible\) \{\s*outline: none;/);
+});
+
+test("Replay is a quiet text button with a 44px target; on phones it goes back to step 1", async () => {
+  const css = await readSource("components/v3/motion.module.css");
+  const replay = css.match(/\.replay \{[^}]*\}/)[0];
+  assert.match(replay, /min-block-size: 2\.75rem/);
+  assert.match(replay, /min-inline-size: 2\.75rem/);
+  assert.match(replay, /border: 0/);
+  assert.match(replay, /background: none/);
+  const motion = stripComments(await readSource("components/v3/motion.tsx"));
+  assert.match(motion, /onClick=\{\(\) => stage\.replay\(!\(stepwise && isPhone\(\)\)\)\}/);
+  assert.match(motion, /<ReplayButton stage=\{stage\} stepwise \/>/);
+  // Lesson 5 has "Change my guess" instead.
+  const guess = stripComments(await readSource("components/v3/hero-guess.tsx"));
+  assert.doesNotMatch(guess, /ReplayButton/);
+  assert.match(guess, /copy\.again/);
+});
+
+test("home phone flow: three steps of two or three columns, text at least 13px, matching three step texts", async () => {
+  const flow = stripComments(await readSource("components/v3/hero-flow.tsx"));
+  assert.match(flow, /const phoneStage = useStage\(3, \{ autoplay: false \}\)/);
+  assert.match(flow, /const stage = useStage\(2, \{ autoplay: false \}\)/); // desktop unchanged
+  assert.match(flow, /panel\.columns\.length === 2 \? \[0, 52\] : \[0, 35, 70\]/);
+  const css = await readSource("components/v3/hero-flow.module.css");
+  assert.match(css, /\.phoneLabel \{[^}]*font-size: 0\.8125rem/);
+  assert.match(css, /\.phoneLegend \{[^}]*font-size: 0\.8125rem/);
+  assert.match(css, /@media \(min-width: 64rem\) \{\s*\.phoneOnly \{\s*display: none;/);
+  const home = stripComments(await readSource("components/v3/home.tsx"));
+  assert.match(home, /phoneSteps=\{phoneFlowSteps\(flow, income\.statement\.statement\.fiscalYear\)\}/);
+  for (const key of ["phone-step-1", "phone-step-2", "phone-step-3"]) assert.match(home, new RegExp(`<Fragment key="${key}">`));
+});
+
+test("lesson 5 hides everything that gives the answer away until Reveal or Show me, but not without JavaScript", async () => {
+  const gateCss = await readSource("components/v3/answer-gate.module.css");
+  // Hidden only when the head script ran (JS on); no-JS visitors see the full server render.
+  assert.match(gateCss, /:root\[data-motion\] \.gate\[data-answer="hidden"\] \.spoiler \{\s*display: none;/);
+  const gate = stripComments(await readSource("components/v3/answer-gate.tsx"));
+  assert.match(gate, /useState\(false\)/);
+  assert.doesNotMatch(gate, /useReducedMotion|localStorage/);
+  const guess = stripComments(await readSource("components/v3/hero-guess.tsx"));
+  assert.match(guess, /gate\?\.reveal\(\);/);
+  const income = await readSource("components/v3/lesson-income.tsx");
+  const margin = income.slice(income.indexOf("export function V3MarginLesson"));
+  const spoiler = margin.slice(margin.indexOf("<Spoiler>"), margin.indexOf("</Spoiler>"));
+  for (const hidden of ["How we got", "Last year, and other companies", "<WorkItThrough", "<SayLine"]) assert.ok(spoiler.includes(hidden), hidden);
+  assert.match(margin, /<Spoiler>\s*<ProfitMarginLearning[^>]*part="detail"/);
+  // Completion stays with the lesson's own practice check.
+  const practice = await readSource("components/profit-margin-learning.tsx");
+  assert.match(practice, /markExplored\(\["net-profit-margin"\]\)/);
+});
+
+test("lesson 5 result line: the · travels with the answer, never alone at a line end", async () => {
+  const guess = stripComments(await readSource("components/v3/hero-guess.tsx"));
+  assert.match(guess, /<span className=\{styles\.tail\}>\s*\{revealed === "guess" \? \(\s*<span className=\{styles\.dot\}/);
+  const css = await readSource("components/v3/hero-guess.module.css");
+  assert.match(css, /\.tail \{[^}]*display: inline-flex/);
+});
+
+test("reported amounts that leave a total: navy outline, light neutral fill (never grey, never sky)", async () => {
+  const theme = await readSource("styles/theme.css");
+  assert.match(theme, /--t-out-fill: #f1e9dc;/);
+  assert.match(theme, /--t-out-fill: #2e2a2c;/);
+  for (const file of ["hero-flow.module.css", "hero-waterfall.module.css"]) {
+    const css = await readSource(`components/v3/${file}`);
+    const out = css.match(file.startsWith("hero-flow") ? /\.nodeOut \{[^}]*\}/ : /\.outflow \{[^}]*\}/)[0];
+    assert.match(out, /fill: var\(--t-out-fill\)/);
+    assert.match(out, /stroke: var\(--t-out-edge\)/);
+    assert.doesNotMatch(out, /--t-grey|--t-sky/);
+  }
+});
+
+test("dark mode has no green: --trust and the V2 jade tokens are night blues", async () => {
+  const theme = await readSource("styles/theme.css");
+  const dark = theme.slice(theme.indexOf(':root[data-theme="dark"]'));
+  for (const [name, value] of [["--trust", "#aab6dc"], ["--trust-dark", "#c5cee9"], ["--soft-jade", "#1e2850"], ["--fp-v2-jade", "#aab6dc"], ["--fp-v2-jade-soft", "#1e2850"]]) {
+    assert.match(dark, new RegExp(`${name}: ${value};`));
+  }
+  assert.doesNotMatch(dark, /#8fc7b5|#a6d4c4|#7fcab2|#17302c|#1a2e33/);
+});
+
+test("lesson 2 switches company in place: all three loaded up front, no page load on tap", async () => {
+  const page = await readSource("app/learn/company-analysis/revenue/page.tsx");
+  assert.match(page, /loadRevenueLesson\(\(await searchParams\)\.company, \{ allCompanies: true \}\)/);
+  const growth = await readSource("app/learn/company-analysis/revenue-growth/page.tsx");
+  assert.doesNotMatch(growth, /allCompanies/);
+  const scope = stripComments(await readSource("components/v3/company-scope.tsx"));
+  assert.match(scope, /event\.preventDefault\(\);\s*select\(company\);\s*window\.history\.replaceState/);
+  // Links stay real links (no-JS, new tab).
+  assert.match(scope, /<Link\s+key=\{company\.ticker\}\s+href=\{hrefs\[company\.slug\]\}/);
 });

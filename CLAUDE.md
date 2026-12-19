@@ -92,6 +92,8 @@ format, hydration, completion semantics or previous/next routing.
   with an outline), ● orange "you chose it". Orange is only for ● and the
   learner's own numbers; buttons are solid navy and never turn orange on hover
   or press (V3.1). V2 accent colours are mapped to neutrals inside `.workBridge`.
+  Reported amounts that leave a total (costs, expenses, outflows) are a navy
+  outline around the light neutral `--t-out-fill`, never grey: grey is ○ only.
 - Colours are theme tokens (`styles/theme.css`, light and dark). Display
   preferences live in `finpath.display-preferences` (`{theme, reduceMotion}`),
   never in learning progress. Motion follows `components/v3/motion.tsx`.

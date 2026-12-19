@@ -16,6 +16,14 @@
   position: relative;
   outline-offset: 4px;
   cursor: default;
+  /* No grey/blue flash when a phone taps the chart to skip. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A tap or click focuses the frame (so a key can skip), but only keyboard
+   focus draws the ring. */
+.frame:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .frame[data-play="playing"] {
@@ -75,7 +83,6 @@
   margin-top: 0.75rem;
 }
 
-.replay,
 .next {
   min-block-size: 2.75rem;
   display: inline-flex;
@@ -90,14 +97,28 @@
     transform 80ms ease-out;
 }
 
+/* Replay is a quiet text button: small type, no box, but still a 44px tap target. */
 .replay {
-  color: var(--t-ink);
-  background: transparent;
-  border: 1.5px solid var(--t-rule-strong);
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.35rem;
+  color: var(--t-ink-soft);
+  background: none;
+  border: 0;
+  font: 600 0.8rem var(--c-body), "Segoe UI", sans-serif;
+  text-decoration: underline;
+  text-decoration-color: var(--t-rule-strong);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .replay:hover:not(:disabled) {
-  background: var(--t-shade);
+  color: var(--t-ink);
+  text-decoration-color: currentColor;
 }
 
 .replay:disabled {
@@ -110,7 +131,6 @@
   border: 0;
 }
 
-.replay:active:not(:disabled),
 .next:active {
   transform: translateY(1px);
 }
