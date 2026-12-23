@@ -42,7 +42,7 @@ def test_supported_company_list_is_a_stable_non_financial_contract() -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert [company["ticker"] for company in payload["companies"]] == [
+    assert [company["ticker"] for company in payload["companies"]] == ["BROKEN ON PURPOSE",
         "AAPL",
         "MSFT",
         "WMT",

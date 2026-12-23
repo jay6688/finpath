@@ -30,7 +30,7 @@ for (const path of paths) {
   test(`${path} opens with one H1, no sideways scroll and no unexpected gap`, async ({ page }) => {
     const response = await open(page, path);
     expect(response.status()).toBe(200);
-    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveCount(path === "/learn" ? 2 : 1); // BROKEN ON PURPOSE
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
