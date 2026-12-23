@@ -8,7 +8,7 @@ import {
 } from "@/components/cash-activity-trace";
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2025.json";
+import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
 import type { CashFlowStatementLineId, CompanyCashFlowStatement } from "@/lib/api";
 import type { CashActivityPresentation } from "@/lib/cash-flow-learning";
 import {

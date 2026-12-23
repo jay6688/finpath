@@ -79,6 +79,67 @@ EXPECTED_FY2024_SECTION_VALUES = {
     },
 }
 
+# Apple Form 10-K for FY2026 (filed 2026-11-03), signed as cash effects.
+# Investing is a net outflow; term-debt issuance is a reported SEC fact of 0.
+EXPECTED_FY2026_SECTION_VALUES = {
+    "operating": {
+        "net-income": 132_175_000_000,
+        "depreciation-and-amortization": 13_423_000_000,
+        "share-based-compensation-expense": 13_789_000_000,
+        "other": 568_000_000,
+        "accounts-receivable-net": -3_994_000_000,
+        "vendor-non-trade-receivables": -6_716_000_000,
+        "inventories": -8_905_000_000,
+        "other-current-and-non-current-assets": -21_117_000_000,
+        "accounts-payable": 12_171_000_000,
+        "other-current-and-non-current-liabilities": 13_703_000_000,
+        "cash-generated-by-operating-activities": 145_097_000_000,
+    },
+    "investing": {
+        "purchases-of-marketable-securities": -54_945_000_000,
+        "maturities-of-marketable-securities": 34_815_000_000,
+        "sales-of-marketable-securities": 14_280_000_000,
+        "payments-for-property-plant-and-equipment": -9_041_000_000,
+        "other-investing-activities": -2_389_000_000,
+        "cash-generated-by-investing-activities": -17_280_000_000,
+    },
+    "financing": {
+        "taxes-related-to-net-share-settlement": -6_793_000_000,
+        "dividends-and-dividend-equivalents": -15_721_000_000,
+        "common-stock-repurchases": -86_390_000_000,
+        "term-debt-issuance-net": 0,
+        "term-debt-repayment": -12_396_000_000,
+        "commercial-paper-net": -5_911_000_000,
+        "other-financing-activities": -235_000_000,
+        "cash-used-in-financing-activities": -127_446_000_000,
+    },
+}
+
+
+def test_fy2026_reconciles_net_income_and_three_activities_exactly() -> None:
+    statement = extract_cash_flow_statement(
+        load_sec_fixture("aapl_companyfacts.json"),
+        cik="0000320193",
+        fiscal_year=2026,
+    )
+
+    assert statement.start_date.isoformat() == "2025-09-28"
+    assert statement.end_date.isoformat() == "2026-09-26"
+    assert statement.accession == "0000320193-26-000026"
+    assert section_values(statement) == EXPECTED_FY2026_SECTION_VALUES
+    for section in statement.sections:
+        assert sum(line.value for line in section.lines[:-1]) == section.lines[-1].value
+    movement = statement.cash_movement
+    assert (
+        sum(section.lines[-1].value for section in statement.sections)
+        == movement.net_change.value
+        == 371_000_000
+    )
+    assert movement.beginning_cash.value == 35_934_000_000
+    assert movement.beginning_cash.as_of_date.isoformat() == "2025-09-27"
+    assert movement.ending_cash.value == 36_305_000_000
+    assert movement.ending_cash.as_of_date.isoformat() == "2026-09-26"
+
 
 def extract_fixture_statement():
     return extract_cash_flow_statement(
@@ -296,7 +357,7 @@ def test_fy2024_does_not_borrow_ending_cash_from_the_fy2025_filing() -> None:
         extract_cash_flow_statement(payload, cik="0000320193", fiscal_year=2024)
 
 
-@pytest.mark.parametrize("fiscal_year", [2022, 2023, 2026])
+@pytest.mark.parametrize("fiscal_year", [2022, 2023, 2027])
 def test_rejects_unreviewed_apple_years(fiscal_year: int) -> None:
     with pytest.raises(
         CashFlowStatementUnavailableError,

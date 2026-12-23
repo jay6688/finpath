@@ -25,11 +25,12 @@ const expectedProfiles = {
     slug: "aapl",
     name: "Apple Inc.",
     cik: "0000320193",
-    fiscalYear: 2025,
-    filedAt: "2025-10-31",
-    accession: "0000320193-25-000079",
+    fiscalYear: 2026,
+    filedAt: "2026-11-03",
+    accession: "0000320193-26-000026",
     sourceUrl:
-      "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+    reviewedAt: "2026-12-23",
   },
   MSFT: {
     slug: "msft",
@@ -40,6 +41,7 @@ const expectedProfiles = {
     accession: "0001193125-26-323660",
     sourceUrl:
       "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+    reviewedAt: "2026-09-26",
   },
   WMT: {
     slug: "wmt",
@@ -50,6 +52,7 @@ const expectedProfiles = {
     accession: "0000104169-26-000055",
     sourceUrl:
       "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/0000104169-26-000055-index.htm",
+    reviewedAt: "2026-09-26",
   },
 };
 
@@ -76,7 +79,7 @@ test("three reviewed profiles preserve exact filing identity and narrative evide
       accession: expected.accession,
       sourceUrl: expected.sourceUrl,
       primarySection: "Item 1 · Business",
-      reviewedAt: "2026-09-26",
+      reviewedAt: expected.reviewedAt,
     });
     assert.ok(profile.summary.length > 0);
     assert.ok(profile.offerings.length > 0);
@@ -262,7 +265,7 @@ test("Explore links all reviewed companies to the same company-preserving lesson
 
 test("Profit Layers remains covered by Lesson 3 rather than becoming a duplicate lesson", async () => {
   const profitContent = await readFile(
-    new URL("../src/content/profit-lessons/aapl-profit-fy2025.json", import.meta.url),
+    new URL("../src/content/profit-lessons/aapl-profit-fy2026.json", import.meta.url),
     "utf8",
   );
   const catalog = await readSource("lib/lesson-catalog.ts");

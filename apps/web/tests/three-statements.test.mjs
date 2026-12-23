@@ -231,7 +231,7 @@ test("Lesson 10 is an Apple-only statement connection trace with truthful bounda
     readSource("components/v3/lesson-position.tsx"),
   ]);
   assert.match(page, /<V3ThreeStatementsLesson/);
-  assert.match(lessonV3, /checked this connection for Apple’s FY2025 filing only/i);
+  assert.match(lessonV3, /checked this connection for \$\{apple10K\(connection\?\.filing\.fiscalYear\)\} only/i);
   assert.match(loaderV3, /company\.ticker === "AAPL" && company\.capabilities\.threeStatements/);
   assert.doesNotMatch(page, /CompanyExampleSelector|searchParams/);
   assert.match(component, /Three statements · one filing/i);

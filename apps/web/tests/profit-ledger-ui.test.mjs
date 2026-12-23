@@ -77,7 +77,7 @@ test("selection changes explanation but not geometry or learning progress", asyn
 test("the migrated body preserves evidence, exact records, and source access", async () => {
   const [journey, content] = await Promise.all([
     readSource("components/profit-learning-journey.tsx"),
-    readSource("content/profit-lessons/aapl-profit-fy2025.json").then(JSON.parse),
+    readSource("content/profit-lessons/aapl-profit-fy2026.json").then(JSON.parse),
   ]);
 
   assert.equal(content.ledger.defaultSelection, "total-cost-of-sales");

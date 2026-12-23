@@ -59,7 +59,7 @@ files outside `D:\gpt work\finpath` unless asked.
   shown as a fresh learner.
 - Each lesson has its own completion trigger. Inspect it and adjacent-lesson
   navigation before changing a lesson.
-- Reviewed companies: `apps/api/app/domain/company_registry.py` (AAPL FY2025,
+- Reviewed companies: `apps/api/app/domain/company_registry.py` (AAPL FY2026,
   MSFT FY2026, WMT FY2026, with different capabilities). Do not duplicate this
   registry elsewhere, and never infer a capability because a ticker is
   supported for another lesson.

@@ -154,9 +154,9 @@ export function ForCompany({ ticker, children }: { ticker: string; children: Rea
 export type HeroEntry = {
   ticker: string;
   value: number;
-  /** "Apple Inc. reported · FY2025" */
+  /** "Apple Inc. reported · FY2026" */
   source: string;
-  /** "came in from customers in one year (FY2025 · …)" */
+  /** "came in from customers in one year (FY2026 · …)" */
   note: string;
   /** For the counting frame's accessible name. */
   label: string;

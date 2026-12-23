@@ -32,13 +32,13 @@
       "accessedAt": "2026-08-19"
     },
     {
-      "id": "apple-2025-10k",
-      "title": "Apple Inc. 2025 Form 10-K",
+      "id": "apple-2026-10k",
+      "title": "Apple Inc. 2026 Form 10-K",
       "publisher": "Apple Inc. via SEC EDGAR",
-      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
       "sourceType": "primary-filing",
       "supports": ["appleExample"],
-      "accessedAt": "2026-08-19"
+      "accessedAt": "2026-12-23"
     },
     {
       "id": "fasb-topic-606-implementation",

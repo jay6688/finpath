@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import lessonContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json";
+import lessonContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json";
 import type { CompanyCashFlowStatement } from "@/lib/api";
 import type { FreeCashFlowPresentation } from "@/lib/cash-flow-learning";
 import {

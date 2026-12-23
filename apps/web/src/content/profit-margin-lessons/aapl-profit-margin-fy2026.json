@@ -1,0 +1,79 @@
+{
+  "lessonId": "aapl-profit-margin-fy2026",
+  "ticker": "AAPL",
+  "fiscalYear": 2026,
+  "startDate": "2025-09-28",
+  "endDate": "2026-09-26",
+  "form": "10-K",
+  "filedAt": "2026-11-03",
+  "accession": "0000320193-26-000026",
+  "title": "How much Net Income for each $100 of Revenue?",
+  "introduction": "Use Revenue as the full reference, then measure Net Income as one part of that same whole.",
+  "ruler": {
+    "title": "Measure Net Income against the Revenue whole",
+    "normalizedLabel": "Every $100 of sales",
+    "remainingBoundary": "Outside the Net Income share — not one expense line.",
+    "anchors": {
+      "revenue-reference": {
+        "label": "Revenue reference",
+        "meaning": "This is the whole being compared. Revenue sets the full 100% reference."
+      },
+      "net-income-part": {
+        "label": "Net Income part",
+        "meaning": "This is the part measured against Revenue. It keeps the same Net Income identity as the Profit lesson."
+      },
+      "margin-relationship": {
+        "label": "Margin relationship",
+        "meaning": "FinPath derives this percentage from the two reported amounts. Apple did not report the ratio as a financial line."
+      }
+    }
+  },
+  "formula": {
+    "heading": "FinPath calculation · derived",
+    "expression": "Net Income ÷ Revenue × 100",
+    "resultLabel": "Net Profit Margin"
+  },
+  "ratioBoundary": "This is a comparison ratio. It does not mean this amount of cash moved, was generated, or was retained.",
+  "misconceptionBoundary": "The amount per $100 is a ratio FinPath calculates. It isn’t cash Apple kept.",
+  "terminology": "Net profit margin uses net income, not the gross margin subtotal.",
+  "question": {
+    "prompt": "If Revenue were $100 and the margin stayed the same, about how much would be Net Income?",
+    "hint": "Choose one.",
+    "supportedChoiceId": "net-income-share",
+    "supportedFeedback": "That uses the Net Profit Margin as the Net Income share of a $100 Revenue scale.",
+    "unsupportedFeedback": "That is the remainder of the $100 comparison scale, not the Net Income share. It is not one Apple-reported expense line."
+  },
+  "verification": {
+    "statementName": "Consolidated Statements of Operations",
+    "location": "Item 8 · page 32",
+    "unitNote": "Apple reports USD millions. FinPath displays the same reported values in USD billions before deriving the ratio.",
+    "roundingNote": "FinPath calculates with the exact reported values, verifies to three decimal places, and displays the learning result to one decimal place."
+  },
+  "limitation": "Net Profit Margin alone does not explain why the margin changed, how much cash Apple generated, whether Apple’s shares are fairly priced, or whether Apple is a good investment.",
+  "sources": [
+    {
+      "id": "apple-2026-10k",
+      "title": "Apple Inc. FY2026 Form 10-K",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "location": "Consolidated Statements of Operations · page 32",
+      "supports": [
+        "Apple FY2026 Total net sales",
+        "Apple FY2026 Net income",
+        "period, form and filing provenance"
+      ],
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "sec-financial-statements-guide",
+      "title": "Beginners’ Guide to Financial Statements",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
+      "location": "Income Statements",
+      "supports": [
+        "Revenue and Net Income teaching context"
+      ],
+      "accessedAt": "2026-08-30"
+    }
+  ]
+}

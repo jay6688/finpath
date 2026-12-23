@@ -18,11 +18,11 @@ from V1. The 15 lessons include:
 - a runnable Next.js product shell and real-data Apple company page;
 - a FastAPI company endpoint backed by SEC ticker and Company Facts data;
 - annual Revenue normalization with complete filing provenance;
-- a progressive FY2025 Profit lesson backed by one coherent SEC filing context;
+- a progressive FY2026 Profit lesson backed by one coherent SEC filing context;
 - exact income-statement reconciliation from Total net sales to Net income;
 - a discovery-first Net Profit Margin lesson derived from validated Revenue and Net Income;
 - a static $100 Revenue ratio visualization, low-pressure application, and explicit rounding evidence;
-- a complete FY2025 Operating, Investing, and Financing Cash Flow model from one filing context;
+- a complete FY2026 Operating, Investing, and Financing Cash Flow model from one filing context;
 - exact section, net-change, and beginning-to-ending cash reconciliations;
 - a simple Free Cash Flow lesson derived from reported Operating Cash Flow and PP&E purchases, with an explicit non-GAAP/definition boundary;
 - reviewed AAPL, MSFT and WMT Balance Sheet profiles with exact instant-date provenance;
@@ -41,7 +41,7 @@ from V1. The 15 lessons include:
   Form 10-K narrative, with company-specific offerings, counterparties, money
   paths, business structure and explicit source boundaries;
 - an Apple-only Company Analysis Capstone that composes the complete reviewed
-  FY2025 evidence chain, preserves reported/derived/narrative boundaries, and
+  FY2026 evidence chain, preserves reported/derived/narrative boundaries, and
   marks current valuation as not assessed without verified market-price evidence;
 - an existing separate SQLite cache containing only public SEC JSON;
 - sourced English and Chinese Revenue learning content;

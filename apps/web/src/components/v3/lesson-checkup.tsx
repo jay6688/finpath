@@ -2,6 +2,7 @@ import { getLesson } from "@/lib/lesson-catalog";
 import type { CheckupData } from "@/lib/v3-data-c";
 
 import { Checkup, CheckupEvidence } from "./checkup";
+import { apple10K } from "./format";
 import { LessonPager } from "./pager";
 import { LessonTop, Notes, NumberKey, Section, Unavailable, V3Page } from "./ui";
 
@@ -32,7 +33,7 @@ export function V3CheckupLesson({ data }: { data: CheckupData }) {
       </Section>
 
       <LessonPager conceptId="capstone" />
-      <NumberKey dataNote="Every figure comes from Apple’s FY2025 10-K via SEC company facts. Your views stay in this browser." />
+      <NumberKey dataNote={`Every figure comes from ${apple10K(data.state === "available" ? data.capstone.filing.fiscalYear : null)} via SEC company facts. Your views stay in this browser.`} />
     </V3Page>
   );
 }

@@ -90,7 +90,7 @@ After both projects are deployed, verify:
 
 1. `/health` returns the FinPath API health response over HTTPS.
 2. `/`, `/learn`, `/explore`, all three company routes and all 15 lesson routes load over HTTPS.
-3. FY2025 Revenue is `$416.2B` and the five-year history appears.
+3. Apple's FY2026 Revenue is `$478.8B` and the five-year history appears.
 4. The latest source link opens the official SEC filing index.
 5. the production page does not request `localhost`.
 6. no SEC contact value appears in HTML, browser JavaScript, console output, or

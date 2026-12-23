@@ -1,7 +1,7 @@
 import { BalanceSheetLearning } from "@/components/balance-sheet-learning";
 import { CashDebtLearning } from "@/components/cash-debt-learning";
 import { ThreeStatementsLearning } from "@/components/three-statements-learning";
-import { formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
+import { apple10K, formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
 import { nonCurrentSecuritiesBasis } from "@/lib/balance-sheet-learning";
 import { getLesson } from "@/lib/lesson-catalog";
 import type { PositionEntry, PositionLessonData, ThreeStatementsLessonData } from "@/lib/v3-data-b";
@@ -499,14 +499,14 @@ export function V3ThreeStatementsLesson({ data }: { data: ThreeStatementsLessonD
           notes={[
             "The income statement and cash flow cover a year; the balance sheet is one day.",
             "Net income starts the cash flow statement, but cash and profit then go separate ways.",
-            "FinPath has checked this connection for Apple’s FY2025 filing only.",
+            `FinPath has checked this connection for ${apple10K(connection?.filing.fiscalYear)} only.`,
           ]}
           more={connection ? <ThreeStatementsLearning data={connection} part="detail" /> : undefined}
         />
       </Section>
 
       <LessonPager conceptId="three-statements-connect" />
-      <NumberKey dataNote="Income statement, cash flow statement and balance sheet from Apple’s FY2025 10-K via SEC company facts." />
+      <NumberKey dataNote={`Income statement, cash flow statement and balance sheet from ${apple10K(connection?.filing.fiscalYear)} via SEC company facts.`} />
     </V3Page>
   );
 }

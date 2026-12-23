@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { FreeCashFlowLearning } from "@/components/free-cash-flow-learning";
 import { InvestingFinancingCashFlowLearning } from "@/components/investing-financing-cash-flow-learning";
 import { OperatingCashFlowLearning } from "@/components/operating-cash-flow-learning";
-import { formatBillions, formatDate, formatExactUsd, formatSignedBillions, unroundedGapNote } from "@/components/v3/format";
+import { apple10K, formatBillions, formatDate, formatExactUsd, formatSignedBillions, unroundedGapNote } from "@/components/v3/format";
 import type { CapstoneData } from "@/lib/capstone-data";
 import type { ReportedEvidence } from "@/lib/evidence";
 import { getLesson } from "@/lib/lesson-catalog";
@@ -181,7 +181,7 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
       </Section>
 
       <LessonPager conceptId="operating-cash-flow" />
-      <NumberKey dataNote="Cash flow and income statements from Apple’s FY2025 10-K via SEC company facts." />
+      <NumberKey dataNote={`Cash flow and income statements from ${apple10K(chain?.filing.fiscalYear)} via SEC company facts.`} />
     </V3Page>
   );
 }
@@ -347,7 +347,7 @@ export function V3ActivityLesson({ data }: { data: CashLessonData<CashActivityPr
       </Section>
 
       <LessonPager conceptId="investing-financing-cash-flow" />
-      <NumberKey dataNote="Cash flow statement from Apple’s FY2025 10-K via SEC company facts." />
+      <NumberKey dataNote={`Cash flow statement from ${apple10K(chain?.filing.fiscalYear)} via SEC company facts.`} />
     </V3Page>
   );
 }
@@ -465,7 +465,7 @@ export function V3FreeCashLesson({ data }: { data: CashLessonData<FreeCashFlowPr
       </Section>
 
       <LessonPager conceptId="free-cash-flow" />
-      <NumberKey dataNote="Cash flow statement from Apple’s FY2025 10-K via SEC company facts. Free cash flow is calculated by FinPath." />
+      <NumberKey dataNote={`Cash flow statement from ${apple10K(chain?.filing.fiscalYear)} via SEC company facts. Free cash flow is calculated by FinPath.`} />
     </V3Page>
   );
 }

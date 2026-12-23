@@ -82,6 +82,7 @@ export function SignedAdjustmentMarker({
       aria-pressed={selected}
       className={styles.markerTarget}
       data-selected={selected}
+      data-sign={line.reportedSign}
       onClick={onSelect}
       style={{ "--ledger-position": position } as CSSProperties}
       type="button"
@@ -165,6 +166,7 @@ export function QuantitativeLedger({
                 }
                 data-line-id={line.id}
                 data-selected={line.id === selectedId}
+                data-sign={line.reportedSign}
                 key={line.id}
                 style={
                   {

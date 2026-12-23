@@ -52,12 +52,12 @@ const APPLE_CAPSTONE = {
   ticker: "AAPL",
   name: "Apple Inc.",
   cik: "0000320193",
-  reviewedFiscalYear: 2025,
-  accession: "0000320193-25-000079",
-  startDate: "2024-09-29",
-  endDate: "2025-09-27",
-  filedAt: "2025-10-31",
-  sharesAsOfDate: "2025-10-17",
+  reviewedFiscalYear: 2026,
+  accession: "0000320193-26-000026",
+  startDate: "2025-09-28",
+  endDate: "2026-09-26",
+  filedAt: "2026-11-03",
+  sharesAsOfDate: "2026-10-23",
 } as const;
 
 export class CapstoneDataError extends Error {
@@ -492,7 +492,7 @@ function isCanonicalFilingUrl(sourceUrl: string): boolean {
       parsed.protocol === "https:" &&
       ["sec.gov", "www.sec.gov"].includes(parsed.hostname.toLowerCase()) &&
       parsed.pathname ===
-        "/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+        "/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
     );
   } catch {
     return false;

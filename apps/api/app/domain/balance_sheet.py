@@ -67,15 +67,11 @@ CASH = ReportedLineSpec(
     "supporting-fact",
 )
 
-BALANCE_SHEET_PROFILES = {
-    ("0000320193", 2025): BalanceSheetProfile(
-        context=InstantFactContext(
-            fiscal_year=2025,
-            as_of_date=date(2025, 9, 27),
-            form="10-K",
-            filed_at=date(2025, 10, 31),
-            accession="0000320193-25-000079",
-        ),
+
+def _apple_balance_sheet(context: InstantFactContext) -> BalanceSheetProfile:
+    """The lines below were checked against each Apple 10-K listed in the table."""
+    return BalanceSheetProfile(
+        context=context,
         statement_name="Consolidated Balance Sheets",
         assets=ASSETS,
         liabilities=ReportedLineSpec(
@@ -123,6 +119,27 @@ BALANCE_SHEET_PROFILES = {
                 "borrowing-component",
             ),
         ),
+    )
+
+
+BALANCE_SHEET_PROFILES = {
+    ("0000320193", 2025): _apple_balance_sheet(
+        InstantFactContext(
+            fiscal_year=2025,
+            as_of_date=date(2025, 9, 27),
+            form="10-K",
+            filed_at=date(2025, 10, 31),
+            accession="0000320193-25-000079",
+        )
+    ),
+    ("0000320193", 2026): _apple_balance_sheet(
+        InstantFactContext(
+            fiscal_year=2026,
+            as_of_date=date(2026, 9, 26),
+            form="10-K",
+            filed_at=date(2026, 11, 3),
+            accession="0000320193-26-000026",
+        )
     ),
     ("0000789019", 2026): BalanceSheetProfile(
         context=InstantFactContext(

@@ -29,6 +29,7 @@ type ReviewedIdentity = {
 
 const reviewedIdentities = new Map<string, ReviewedIdentity>([
   ["0000320193-25-000079", { cik: "0000320193", fiscalYear: 2025, startDate: "2024-09-29", endDate: "2025-09-27", filedAt: "2025-10-31" }],
+  ["0000320193-26-000026", { cik: "0000320193", fiscalYear: 2026, startDate: "2025-09-28", endDate: "2026-09-26", filedAt: "2026-11-03" }],
   ["0001193125-26-323660", { cik: "0000789019", fiscalYear: 2026, startDate: "2025-07-01", endDate: "2026-06-30", filedAt: "2026-07-29" }],
   ["0000104169-26-000055", { cik: "0000104169", fiscalYear: 2026, startDate: "2025-02-01", endDate: "2026-01-31", filedAt: "2026-03-13" }],
 ]);

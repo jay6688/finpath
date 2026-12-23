@@ -135,6 +135,12 @@
   background: transparent;
 }
 
+/* Income adds to what is left, so it opens no gap: the blocks keep their true
+   lengths and together run slightly past the 100% reference. */
+.locatorSpace[data-sign="positive"] {
+  width: 0;
+}
+
 .markerTarget {
   position: absolute;
   z-index: 2;
@@ -180,6 +186,10 @@
   font-weight: 900;
   line-height: .55rem;
   text-align: center;
+}
+
+.markerTarget[data-sign="positive"] .markerRule::before {
+  content: "+";
 }
 
 .markerTarget[data-selected="true"] .markerRule {

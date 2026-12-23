@@ -1,0 +1,629 @@
+{
+  "overview": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "metric": {
+      "id": "revenue",
+      "label": "Revenue",
+      "currency": "USD",
+      "taxonomyTag": "RevenueFromContractWithCustomerExcludingAssessedTax"
+    },
+    "series": [
+      {
+        "fiscalYear": 2022,
+        "startDate": "2021-09-26",
+        "endDate": "2022-09-24",
+        "value": 394328000000,
+        "form": "10-K",
+        "filedAt": "2022-10-28",
+        "accession": "0000320193-22-000108",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/0000320193-22-000108-index.htm"
+      },
+      {
+        "fiscalYear": 2023,
+        "startDate": "2022-09-25",
+        "endDate": "2023-09-30",
+        "value": 383285000000,
+        "form": "10-K",
+        "filedAt": "2025-10-31",
+        "accession": "0000320193-25-000079",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+      },
+      {
+        "fiscalYear": 2024,
+        "startDate": "2023-10-01",
+        "endDate": "2024-09-28",
+        "value": 391035000000,
+        "form": "10-K",
+        "filedAt": "2026-11-03",
+        "accession": "0000320193-26-000026",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
+      },
+      {
+        "fiscalYear": 2025,
+        "startDate": "2024-09-29",
+        "endDate": "2025-09-27",
+        "value": 416161000000,
+        "form": "10-K",
+        "filedAt": "2026-11-03",
+        "accession": "0000320193-26-000026",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
+      },
+      {
+        "fiscalYear": 2026,
+        "startDate": "2025-09-28",
+        "endDate": "2026-09-26",
+        "value": 478834000000,
+        "form": "10-K",
+        "filedAt": "2026-11-03",
+        "accession": "0000320193-26-000026",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
+      }
+    ],
+    "newerAnnualFiling": null,
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "incomeStatement": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-09-28",
+      "endDate": "2026-09-26",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+      "lines": [
+        {
+          "id": "total-net-sales",
+          "taxonomyTag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "taxonomyLabel": "Revenue",
+          "value": 478834000000,
+          "role": "starting-line"
+        },
+        {
+          "id": "total-cost-of-sales",
+          "taxonomyTag": "CostOfGoodsAndServicesSold",
+          "taxonomyLabel": "Cost of Goods and Services Sold",
+          "value": 245232000000,
+          "role": "deduction"
+        },
+        {
+          "id": "gross-margin",
+          "taxonomyTag": "GrossProfit",
+          "taxonomyLabel": "Gross Profit",
+          "value": 233602000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "total-operating-expenses",
+          "taxonomyTag": "OperatingExpenses",
+          "taxonomyLabel": "Operating Expenses",
+          "value": 75539000000,
+          "role": "deduction"
+        },
+        {
+          "id": "operating-income",
+          "taxonomyTag": "OperatingIncomeLoss",
+          "taxonomyLabel": "Operating Income (Loss)",
+          "value": 158063000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "other-income-expense-net",
+          "taxonomyTag": "NonoperatingIncomeExpense",
+          "taxonomyLabel": "Nonoperating Income (Expense)",
+          "value": 1174000000,
+          "role": "signed-adjustment"
+        },
+        {
+          "id": "income-before-income-taxes",
+          "taxonomyTag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "taxonomyLabel": "Income (Loss) from Continuing Operations before Income Taxes, Extraordinary Items, Noncontrolling Interest",
+          "value": 159237000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "income-tax-provision",
+          "taxonomyTag": "IncomeTaxExpenseBenefit",
+          "taxonomyLabel": "Income Tax Expense (Benefit)",
+          "value": 27062000000,
+          "role": "deduction"
+        },
+        {
+          "id": "net-income",
+          "taxonomyTag": "NetIncomeLoss",
+          "taxonomyLabel": "Net Income (Loss)",
+          "value": 132175000000,
+          "role": "final-total"
+        }
+      ]
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "cashFlowStatement": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-09-28",
+      "endDate": "2026-09-26",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+      "sections": [
+        {
+          "id": "operating",
+          "lines": [
+            {
+              "id": "net-income",
+              "taxonomyTag": "NetIncomeLoss",
+              "taxonomyLabel": "Net Income (Loss)",
+              "value": 132175000000,
+              "role": "starting-line"
+            },
+            {
+              "id": "depreciation-and-amortization",
+              "taxonomyTag": "DepreciationDepletionAndAmortization",
+              "taxonomyLabel": "Depreciation, Depletion and Amortization",
+              "value": 13423000000,
+              "role": "non-cash-adjustment"
+            },
+            {
+              "id": "share-based-compensation-expense",
+              "taxonomyTag": "ShareBasedCompensation",
+              "taxonomyLabel": "Share-based Payment Arrangement, Noncash Expense",
+              "value": 13789000000,
+              "role": "non-cash-adjustment"
+            },
+            {
+              "id": "other",
+              "taxonomyTag": "OtherNoncashIncomeExpense",
+              "taxonomyLabel": "Other Noncash Income (Expense)",
+              "value": 568000000,
+              "role": "non-cash-adjustment"
+            },
+            {
+              "id": "accounts-receivable-net",
+              "taxonomyTag": "IncreaseDecreaseInAccountsReceivable",
+              "taxonomyLabel": "Increase (Decrease) in Accounts Receivable",
+              "value": -3994000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "vendor-non-trade-receivables",
+              "taxonomyTag": "IncreaseDecreaseInOtherReceivables",
+              "taxonomyLabel": "Increase (Decrease) in Other Receivables",
+              "value": -6716000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "inventories",
+              "taxonomyTag": "IncreaseDecreaseInInventories",
+              "taxonomyLabel": "Increase (Decrease) in Inventories",
+              "value": -8905000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-current-and-non-current-assets",
+              "taxonomyTag": "IncreaseDecreaseInOtherOperatingAssets",
+              "taxonomyLabel": "Increase (Decrease) in Other Operating Assets",
+              "value": -21117000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "accounts-payable",
+              "taxonomyTag": "IncreaseDecreaseInAccountsPayable",
+              "taxonomyLabel": "Increase (Decrease) in Accounts Payable",
+              "value": 12171000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-current-and-non-current-liabilities",
+              "taxonomyTag": "IncreaseDecreaseInOtherOperatingLiabilities",
+              "taxonomyLabel": "Increase (Decrease) in Other Operating Liabilities",
+              "value": 13703000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "cash-generated-by-operating-activities",
+              "taxonomyTag": "NetCashProvidedByUsedInOperatingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Operating Activities",
+              "value": 145097000000,
+              "role": "final-total"
+            }
+          ]
+        },
+        {
+          "id": "investing",
+          "lines": [
+            {
+              "id": "purchases-of-marketable-securities",
+              "taxonomyTag": "PaymentsToAcquireAvailableForSaleSecuritiesDebt",
+              "taxonomyLabel": "Payments to Acquire Debt Securities, Available-for-sale",
+              "value": -54945000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "maturities-of-marketable-securities",
+              "taxonomyTag": "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities",
+              "taxonomyLabel": "Proceeds from Maturities, Prepayments and Calls of Debt Securities, Available-for-sale",
+              "value": 34815000000,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "sales-of-marketable-securities",
+              "taxonomyTag": "ProceedsFromSaleOfAvailableForSaleSecuritiesDebt",
+              "taxonomyLabel": "Proceeds from Sale of Debt Securities, Available-for-sale",
+              "value": 14280000000,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "payments-for-property-plant-and-equipment",
+              "taxonomyTag": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "taxonomyLabel": "Payments to Acquire Property, Plant, and Equipment",
+              "value": -9041000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "other-investing-activities",
+              "taxonomyTag": "PaymentsForProceedsFromOtherInvestingActivities",
+              "taxonomyLabel": "Payments for (Proceeds from) Other Investing Activities",
+              "value": -2389000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "cash-generated-by-investing-activities",
+              "taxonomyTag": "NetCashProvidedByUsedInInvestingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Investing Activities",
+              "value": -17280000000,
+              "role": "section-total"
+            }
+          ]
+        },
+        {
+          "id": "financing",
+          "lines": [
+            {
+              "id": "taxes-related-to-net-share-settlement",
+              "taxonomyTag": "PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+              "taxonomyLabel": "Payment, Tax Withholding, Share-based Payment Arrangement",
+              "value": -6793000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "dividends-and-dividend-equivalents",
+              "taxonomyTag": "PaymentsOfDividends",
+              "taxonomyLabel": "Payments of Dividends",
+              "value": -15721000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "common-stock-repurchases",
+              "taxonomyTag": "PaymentsForRepurchaseOfCommonStock",
+              "taxonomyLabel": "Payments for Repurchase of Common Stock",
+              "value": -86390000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "term-debt-issuance-net",
+              "taxonomyTag": "ProceedsFromIssuanceOfLongTermDebt",
+              "taxonomyLabel": "Proceeds from Issuance of Long-term Debt",
+              "value": 0,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "term-debt-repayment",
+              "taxonomyTag": "RepaymentsOfLongTermDebt",
+              "taxonomyLabel": "Repayments of Long-term Debt",
+              "value": -12396000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "commercial-paper-net",
+              "taxonomyTag": "ProceedsFromRepaymentsOfCommercialPaper",
+              "taxonomyLabel": "Proceeds from (Repayments of) Commercial Paper",
+              "value": -5911000000,
+              "role": "signed-cash-flow"
+            },
+            {
+              "id": "other-financing-activities",
+              "taxonomyTag": "ProceedsFromPaymentsForOtherFinancingActivities",
+              "taxonomyLabel": "Proceeds from (Payments for) Other Financing Activities",
+              "value": -235000000,
+              "role": "signed-cash-flow"
+            },
+            {
+              "id": "cash-used-in-financing-activities",
+              "taxonomyTag": "NetCashProvidedByUsedInFinancingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Financing Activities",
+              "value": -127446000000,
+              "role": "section-total"
+            }
+          ]
+        }
+      ],
+      "cashMovement": {
+        "beginningCash": {
+          "id": "beginning-cash",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents",
+          "value": 35934000000,
+          "asOfDate": "2025-09-27"
+        },
+        "netChange": {
+          "id": "net-change-in-cash",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Period Increase (Decrease), Including Exchange Rate Effect",
+          "value": 371000000,
+          "role": "cash-change"
+        },
+        "endingCash": {
+          "id": "ending-cash",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents",
+          "value": 36305000000,
+          "asOfDate": "2026-09-26"
+        }
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "balanceSheet": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "asOfDate": "2026-09-26",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+      "statementName": "Consolidated Balance Sheets",
+      "assets": {
+        "evidenceKind": "reported",
+        "id": "total-assets",
+        "taxonomyTag": "Assets",
+        "taxonomyLabel": "Assets",
+        "reportedLabel": "Total assets",
+        "value": 404548000000,
+        "role": "assets"
+      },
+      "liabilities": {
+        "evidenceKind": "reported",
+        "id": "total-liabilities",
+        "taxonomyTag": "Liabilities",
+        "taxonomyLabel": "Liabilities",
+        "reportedLabel": "Total liabilities",
+        "value": 292455000000,
+        "role": "liabilities"
+      },
+      "otherClaims": [],
+      "equity": {
+        "evidenceKind": "reported",
+        "id": "shareholders-equity",
+        "taxonomyTag": "StockholdersEquity",
+        "taxonomyLabel": "Stockholders' Equity Attributable to Parent",
+        "reportedLabel": "Total shareholders’ equity",
+        "value": 112093000000,
+        "role": "equity"
+      },
+      "cashAndCashEquivalents": {
+        "evidenceKind": "reported",
+        "id": "cash-and-cash-equivalents",
+        "taxonomyTag": "CashAndCashEquivalentsAtCarryingValue",
+        "taxonomyLabel": "Cash and Cash Equivalents, at Carrying Value",
+        "reportedLabel": "Cash and cash equivalents",
+        "value": 36305000000,
+        "role": "supporting-fact"
+      },
+      "supplementalFinancialAssets": [
+        {
+          "evidenceKind": "reported",
+          "id": "current-marketable-securities",
+          "taxonomyTag": "MarketableSecuritiesCurrent",
+          "taxonomyLabel": "Marketable Securities, Current",
+          "reportedLabel": "Current marketable securities",
+          "value": 20417000000,
+          "role": "supplemental-financial-asset"
+        },
+        {
+          "evidenceKind": "reported",
+          "id": "noncurrent-marketable-securities",
+          "taxonomyTag": "MarketableSecuritiesNoncurrent",
+          "taxonomyLabel": "Marketable Securities, Noncurrent",
+          "reportedLabel": "Non-current marketable securities",
+          "value": 80213000000,
+          "role": "supplemental-financial-asset"
+        }
+      ],
+      "simpleBorrowings": {
+        "evidenceKind": "derived",
+        "id": "simple-borrowings",
+        "label": "FinPath simple borrowings",
+        "value": 80111000000,
+        "formula": "Commercial paper + Current term debt + Non-current term debt",
+        "definition": "The sum of the reviewed borrowing lines used in this lesson.",
+        "inputs": [
+          {
+            "evidenceKind": "reported",
+            "id": "commercial-paper",
+            "taxonomyTag": "CommercialPaper",
+            "taxonomyLabel": "Commercial Paper",
+            "reportedLabel": "Commercial paper",
+            "value": 1997000000,
+            "role": "borrowing-component"
+          },
+          {
+            "evidenceKind": "reported",
+            "id": "current-term-debt",
+            "taxonomyTag": "LongTermDebtCurrent",
+            "taxonomyLabel": "Long-term Debt, Current Maturities",
+            "reportedLabel": "Current term debt",
+            "value": 9906000000,
+            "role": "borrowing-component"
+          },
+          {
+            "evidenceKind": "reported",
+            "id": "noncurrent-term-debt",
+            "taxonomyTag": "LongTermDebtNoncurrent",
+            "taxonomyLabel": "Long-term Debt, Excluding Current Maturities",
+            "reportedLabel": "Non-current term debt",
+            "value": 68208000000,
+            "role": "borrowing-component"
+          }
+        ]
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "earningsPerShare": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-09-28",
+      "endDate": "2026-09-26",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+      "statementName": "Earnings Per Share",
+      "earningsNumerator": {
+        "evidenceKind": "reported",
+        "id": "earnings-numerator",
+        "taxonomyTag": "NetIncomeLoss",
+        "taxonomyLabel": "Net Income (Loss)",
+        "reportedLabel": "Net income",
+        "value": 132175000000,
+        "unit": "USD"
+      },
+      "basicWeightedAverageShares": {
+        "evidenceKind": "reported",
+        "id": "basic-weighted-average-shares",
+        "taxonomyTag": "WeightedAverageNumberOfSharesOutstandingBasic",
+        "taxonomyLabel": "Weighted Average Number of Shares Outstanding, Basic",
+        "reportedLabel": "Weighted-average basic shares",
+        "value": 14661935000,
+        "unit": "shares"
+      },
+      "dilutedWeightedAverageShares": {
+        "evidenceKind": "reported",
+        "id": "diluted-weighted-average-shares",
+        "taxonomyTag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "taxonomyLabel": "Weighted Average Number of Shares Outstanding, Diluted",
+        "reportedLabel": "Weighted-average diluted shares",
+        "value": 14720306000,
+        "unit": "shares"
+      },
+      "basicEps": {
+        "evidenceKind": "reported",
+        "id": "basic-eps",
+        "taxonomyTag": "EarningsPerShareBasic",
+        "taxonomyLabel": "Earnings Per Share, Basic",
+        "reportedLabel": "Basic earnings per share",
+        "value": "9.01",
+        "unit": "USD/share"
+      },
+      "dilutedEps": {
+        "evidenceKind": "reported",
+        "id": "diluted-eps",
+        "taxonomyTag": "EarningsPerShareDiluted",
+        "taxonomyLabel": "Earnings Per Share, Diluted",
+        "reportedLabel": "Diluted earnings per share",
+        "value": "8.98",
+        "unit": "USD/share"
+      },
+      "basicVerification": {
+        "evidenceKind": "verification",
+        "basis": "basic",
+        "formula": "Earnings numerator ÷ weighted-average shares",
+        "numerator": 132175000000,
+        "denominator": 14661935000,
+        "unroundedResult": "9.014840128536922309367760803741116025954",
+        "roundedResult": "9.01",
+        "reportedResult": "9.01",
+        "decimalPlaces": 2,
+        "roundingMode": "ROUND_HALF_UP",
+        "matchesReported": true
+      },
+      "dilutedVerification": {
+        "evidenceKind": "verification",
+        "basis": "diluted",
+        "formula": "Earnings numerator ÷ weighted-average shares",
+        "numerator": 132175000000,
+        "denominator": 14720306000,
+        "unroundedResult": "8.979093233523813975062746657576275927960",
+        "roundedResult": "8.98",
+        "reportedResult": "8.98",
+        "decimalPlaces": 2,
+        "roundingMode": "ROUND_HALF_UP",
+        "matchesReported": true
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "sharesOutstanding": {
+    "company": {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "cik": "0000320193"
+    },
+    "fact": {
+      "evidenceKind": "reported",
+      "id": "common-shares-outstanding",
+      "fiscalYear": 2026,
+      "asOfDate": "2026-10-23",
+      "form": "10-K",
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+      "taxonomyNamespace": "dei",
+      "taxonomyTag": "EntityCommonStockSharesOutstanding",
+      "taxonomyLabel": "Entity Common Stock, Shares Outstanding",
+      "reportedLabel": "Shares of common stock outstanding",
+      "value": 14532182000,
+      "unit": "shares"
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  }
+}

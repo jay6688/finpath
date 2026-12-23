@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { ProfitToCashTrace } from "@/components/profit-to-cash-trace";
-import cashFlowContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2025.json";
+import cashFlowContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json";
 import type {
   CashFlowStatementLineId,
   CashFlowStatementLineRole,
@@ -173,7 +173,7 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
       <>
       <aside className={styles.boundaries} aria-labelledby="cash-boundaries-heading">
         <p className="eyebrow" id="cash-boundaries-heading">Read this bridge carefully</p>
-        <p>{cashFlowContent.nearCancellation}</p>
+        <p>{cashFlowContent.gapExplanation}</p>
         <p><strong>Keep the endpoint clear.</strong> {cashFlowContent.boundary}</p>
       </aside>
       </>

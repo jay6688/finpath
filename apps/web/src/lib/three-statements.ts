@@ -330,7 +330,7 @@ function buildValidatedData({
         sourceEvidence: incomeNetIncomeEvidence,
         targetEvidence: incomeNetIncomeEvidence,
         boundary:
-          "This is the validated FY2025 Income Statement arithmetic, not a claim that Revenue itself becomes cash or a Balance Sheet asset.",
+          `This is the validated FY${income.fiscalYear} Income Statement arithmetic, not a claim that Revenue itself becomes cash or a Balance Sheet asset.`,
       },
       {
         id: "net-income-to-operating-cash",
@@ -357,7 +357,7 @@ function buildValidatedData({
         sourceEvidence: operatingCashEvidence,
         targetEvidence: netChangeEvidence,
         boundary:
-          "FinPath has checked that the three sections add up exactly for Apple’s FY2025 filing; that doesn’t mean exchange rates never matter.",
+          `FinPath has checked that the three sections add up exactly for Apple’s FY${income.fiscalYear} filing; that doesn’t mean exchange rates never matter.`,
       },
       {
         id: "change-to-ending-balance",

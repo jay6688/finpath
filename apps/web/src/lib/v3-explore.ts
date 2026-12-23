@@ -101,7 +101,7 @@ export async function loadExplore(
 
 /**
  * The reviewed cash flow view (activity totals, beginning and ending cash, free
- * cash flow) is bound to Apple's FY2025 filing today. Another company with the
+ * cash flow) is bound to Apple's reviewed filing today. Another company with the
  * capability would need its own reviewed binding first, so it fails closed.
  */
 async function loadCash(company: SupportedCompany): Promise<ExploreData["cash"]> {

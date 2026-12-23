@@ -21,16 +21,16 @@ def test_aapl_overview_http_contract_from_offline_sec_fixture() -> None:
     payload = response.json()
     assert payload["company"]["cik"] == "0000320193"
     assert payload["series"][-1] == {
-        "fiscalYear": 2025,
-        "startDate": "2024-09-29",
-        "endDate": "2025-09-27",
-        "value": 416_161_000_000,
+        "fiscalYear": 2026,
+        "startDate": "2025-09-28",
+        "endDate": "2026-09-26",
+        "value": 478_834_000_000,
         "form": "10-K",
-        "filedAt": "2025-10-31",
-        "accession": "0000320193-25-000079",
+        "filedAt": "2026-11-03",
+        "accession": "0000320193-26-000026",
         "sourceUrl": (
             "https://www.sec.gov/Archives/edgar/data/320193/"
-            "000032019325000079/0000320193-25-000079-index.htm"
+            "000032019326000026/0000320193-26-000026-index.htm"
         ),
     }
     # The fixture has no later 10-K, so nothing newer is reported.
@@ -60,14 +60,14 @@ def test_supported_company_list_is_a_stable_non_financial_contract() -> None:
     }
     assert [
         company["reviewedFiscalYear"] for company in payload["companies"]
-    ] == [2025, 2026, 2026]
+    ] == [2026, 2026, 2026]
     assert [company["reviewedFiscalYears"] for company in payload["companies"]] == [
         {
-            "incomeStatement": [2025, 2024],
-            "cashFlow": [2025, 2024],
-            "balanceSheet": [2025],
-            "earningsPerShare": [2025],
-            "sharesOutstanding": [2025],
+            "incomeStatement": [2026, 2025, 2024],
+            "cashFlow": [2026, 2025, 2024],
+            "balanceSheet": [2026, 2025],
+            "earningsPerShare": [2026, 2025],
+            "sharesOutstanding": [2026, 2025],
         },
         {
             "incomeStatement": [2026],
@@ -490,7 +490,7 @@ def test_unreviewed_years_still_fail_closed_on_every_year_route() -> None:
         # Earlier Apple years were never reviewed for these statements.
         "/v1/companies/AAPL/income-statements/2023": "CIK 0000320193 FY2023",
         "/v1/companies/AAPL/cash-flow-statements/2023": "CIK 0000320193 FY2023",
-        "/v1/companies/AAPL/income-statements/2026": "CIK 0000320193 FY2026",
+        "/v1/companies/AAPL/income-statements/2027": "CIK 0000320193 FY2027",
         # FY2024 was reviewed for two statements only.
         "/v1/companies/AAPL/balance-sheets/2024": "CIK 0000320193 FY2024",
         "/v1/companies/AAPL/earnings-per-share/2024": "CIK 0000320193 FY2024",

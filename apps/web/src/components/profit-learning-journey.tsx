@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { QuantitativeLedger } from "@/components/quantitative-ledger";
-import profitContent from "@/content/profit-lessons/aapl-profit-fy2025.json";
+import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import type {
   CompanyIncomeStatement,
   IncomeStatementLineId,

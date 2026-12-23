@@ -1,9 +1,9 @@
 // Server-side data for Redesign V3 lessons 6-11. Each loader reuses the V2
 // lesson's own content binding and validators, then adds what the V3 skeleton
 // needs. Missing or mismatched evidence comes back as unavailable, never as 0.
-import ifContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2025.json";
-import fcfContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json";
-import ocfContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2025.json";
+import ifContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
+import fcfContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json";
+import ocfContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json";
 import {
   FinPathApiError,
   getCompanyBalanceSheet,
@@ -46,12 +46,12 @@ const identity = (company: SupportedCompany): CompanyIdentity => ({
   slug: company.slug,
 });
 
-/** Apple's full reviewed FY2025 chain (net income, cash flow, position). */
+/** Apple's full reviewed chain for its newest reviewed year (net income, cash flow, position). */
 async function loadAppleChain(): Promise<{ state: "available"; data: CapstoneData } | Unavailable> {
   try {
     return { state: "available", data: await getCapstoneData() };
   } catch (error) {
-    return { state: "unavailable", message: describe(error, "Apple’s FY2025 records could not be loaded together.") };
+    return { state: "unavailable", message: describe(error, "Apple’s reviewed records could not be loaded together.") };
   }
 }
 

@@ -1,0 +1,151 @@
+{
+  "lessonId": "aapl-profit-fy2026",
+  "ticker": "AAPL",
+  "fiscalYear": 2026,
+  "startDate": "2025-09-28",
+  "endDate": "2026-09-26",
+  "form": "10-K",
+  "filedAt": "2026-11-03",
+  "accession": "0000320193-26-000026",
+  "title": "What sits between Revenue and Net Income?",
+  "introduction": "Apple reported Revenue and Net Income for FY2026. Read the reported income-statement lines that connect the two figures.",
+  "boundary": "This lesson follows Apple’s income statement. It does not show when cash moved, Apple’s cash balance, or the cash generated during the year.",
+  "lines": {
+    "total-net-sales": {
+      "reportedLabel": "Total net sales",
+      "helper": "FinPath learning term: Revenue"
+    },
+    "total-cost-of-sales": {
+      "reportedLabel": "Total cost of sales",
+      "helper": "Cost recorded for the products and services Apple sold"
+    },
+    "gross-margin": {
+      "reportedLabel": "Gross margin",
+      "helper": "Apple’s label for this dollar subtotal; it is often called gross profit"
+    },
+    "total-operating-expenses": {
+      "reportedLabel": "Total operating expenses",
+      "helper": "Research and development plus selling, general and administrative expenses"
+    },
+    "operating-income": {
+      "reportedLabel": "Operating income",
+      "helper": "After cost of sales and operating expenses"
+    },
+    "other-income-expense-net": {
+      "reportedLabel": "Other income/(expense), net",
+      "helper": "A signed line; it was positive in FY2026"
+    },
+    "income-before-income-taxes": {
+      "reportedLabel": "Income before provision for income taxes",
+      "helper": "The subtotal before Apple’s income tax provision"
+    },
+    "income-tax-provision": {
+      "reportedLabel": "Provision for income taxes",
+      "helper": "Accounting tax expense, not necessarily cash tax paid during the year"
+    },
+    "net-income": {
+      "reportedLabel": "Net income",
+      "helper": "The final Profit line used in this lesson"
+    }
+  },
+  "ledger": {
+    "defaultSelection": "total-cost-of-sales",
+    "title": "Revenue becomes Net Income through one continuous composition.",
+    "scaleNote": "Every filled length uses Revenue as the same 100% reference. The small signed Other line is a marker, not a block. It added to Profit in FY2026, so the four blocks together run slightly past 100%: that extra comes from Other income, not from Revenue.",
+    "instruction": "Choose each transformation to inspect its exact Before, Adjustment and After values.",
+    "transformations": {
+      "total-cost-of-sales": {
+        "shortLabel": "Cost of Sales",
+        "summary": "Revenue becomes Gross Margin.",
+        "explanation": "Apple reported the direct costs associated with the products and services it sold. Subtracting them from Revenue produces Gross Margin.",
+        "boundary": "Gross Margin is a dollar subtotal here, not the Gross Margin percentage."
+      },
+      "total-operating-expenses": {
+        "shortLabel": "Operating Expenses",
+        "summary": "Gross Margin becomes Operating Income.",
+        "explanation": "Apple reported research and development plus selling, general and administrative expenses. Subtracting those operating expenses produces Operating Income.",
+        "boundary": "Operating Income is not final Profit; the signed Other line and tax still follow."
+      },
+      "other-income-expense-net": {
+        "shortLabel": "Other Income / (Expense), net",
+        "summary": "A signed adjustment changes Operating Income into Pre-tax Income.",
+        "explanation": "Apple reported this line as positive in FY2026. Adding it raises Operating Income to Income before provision for income taxes.",
+        "boundary": "Other is not always an expense. Its sign controls whether it increases or reduces the next subtotal."
+      },
+      "income-tax-provision": {
+        "shortLabel": "Provision for Income Taxes",
+        "summary": "Pre-tax Income becomes Net Income.",
+        "explanation": "Subtracting Apple’s reported Provision for income taxes from Pre-tax Income produces Net Income.",
+        "boundary": "The tax provision is an accounting expense and is not necessarily cash tax paid during the year."
+      }
+    },
+    "result": {
+      "label": "Net Income",
+      "summary": "The resulting remainder after costs, operating expenses, the signed adjustment and tax.",
+      "boundary": "Net Income is an accounting result. It is not cash held or cash generated."
+    }
+  },
+  "question": {
+    "prompt": "Revenue rises next year, but costs and expenses rise even faster. What could happen to Net Income?",
+    "hint": "Choose one.",
+    "choices": [
+      {
+        "id": "could-fall",
+        "label": "Net Income could still fall."
+      },
+      {
+        "id": "must-rise",
+        "label": "Net Income must rise too."
+      }
+    ],
+    "supportedChoiceId": "could-fall",
+    "supportedFeedback": "Yes. Revenue is the starting line. If costs and expenses grow faster, Net Income may be lower.",
+    "unsupportedFeedback": "Revenue alone does not decide Net Income. Costs, expenses, other income or expense, and tax can change too."
+  },
+  "verification": {
+    "statementName": "Consolidated Statements of Operations",
+    "location": "Item 8 · page 32",
+    "unitNote": "Apple reports USD millions. FinPath displays the same values in USD billions.",
+    "displayNote": "Minus and plus signs organize the learning calculation. The exact record preserves Apple’s reported line names and signed other-income/expense amount."
+  },
+  "nextPreview": "Next: Profit Margin — compare Net Income with Revenue to ask how much Net Income Apple reported for every $100 of Revenue.",
+  "sources": [
+    {
+      "id": "apple-2026-10k",
+      "title": "Apple Inc. FY2026 Form 10-K",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "location": "Consolidated Statements of Operations · page 32",
+      "supports": [
+        "Apple FY2026 reported income-statement labels",
+        "Apple FY2026 reported values",
+        "period, form and filing provenance"
+      ],
+      "accessedAt": "2026-12-23"
+    },
+    {
+      "id": "sec-financial-statements-guide",
+      "title": "Beginners’ Guide to Financial Statements",
+      "publisher": "U.S. Securities and Exchange Commission",
+      "url": "https://www.sec.gov/about/reports-publications/beginners-guide-financial-statements",
+      "location": "Income Statements",
+      "supports": [
+        "income-statement sequence",
+        "cost, expense and Net Income teaching context"
+      ],
+      "accessedAt": "2026-08-30"
+    },
+    {
+      "id": "investor-gov-net-income",
+      "title": "Net Income",
+      "publisher": "Investor.gov",
+      "url": "https://www.investor.gov/introduction-investing/investing-basics/glossary/net-income",
+      "location": "Glossary",
+      "supports": [
+        "Net Income definition",
+        "Revenue less expenses and taxes relationship"
+      ],
+      "accessedAt": "2026-08-30"
+    }
+  ]
+}

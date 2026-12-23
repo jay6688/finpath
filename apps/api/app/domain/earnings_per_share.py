@@ -88,6 +88,26 @@ EPS_PROFILES = {
         basic_eps=BASIC_EPS,
         diluted_eps=DILUTED_EPS,
     ),
+    ("0000320193", 2026): EarningsPerShareProfile(
+        context=DurationContext(
+            fiscal_year=2026,
+            start_date=date(2025, 9, 28),
+            end_date=date(2026, 9, 26),
+            form="10-K",
+            filed_at=date(2026, 11, 3),
+            accession="0000320193-26-000026",
+        ),
+        statement_name="Earnings Per Share",
+        earnings_numerator=ReportedFactSpec(
+            taxonomy_tag="NetIncomeLoss",
+            unit="USD",
+            reported_label="Net income",
+        ),
+        basic_shares=BASIC_SHARES,
+        diluted_shares=DILUTED_SHARES,
+        basic_eps=BASIC_EPS,
+        diluted_eps=DILUTED_EPS,
+    ),
     ("0000789019", 2026): EarningsPerShareProfile(
         context=DurationContext(
             fiscal_year=2026,

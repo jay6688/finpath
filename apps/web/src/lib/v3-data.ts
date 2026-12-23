@@ -8,7 +8,7 @@ import {
   type BusinessModelProfile,
   type RevenueOriginTrace,
 } from "@/content/business-models";
-import profitContent from "@/content/profit-lessons/aapl-profit-fy2025.json";
+import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import {
   FinPathApiError,
   getCompanyIncomeStatement,
@@ -172,8 +172,8 @@ export type IncomeResult = ReconciledIncome | (Unavailable & { company: CompanyI
 /**
  * Loads one reviewed income statement and checks it end to end:
  * company identity, a reviewed fiscal year, structure and arithmetic
- * reconciliation (buildProfitLedgerPresentation). Apple FY2025 additionally
- * keeps the production Profit lesson's filing binding.
+ * reconciliation (buildProfitLedgerPresentation). Apple's newest reviewed
+ * year also keeps the Profit lesson's filing binding.
  */
 export async function loadIncome(company: SupportedCompany, fiscalYear: number): Promise<IncomeResult> {
   const reviewedYears = company.reviewedFiscalYears?.incomeStatement ?? [company.reviewedFiscalYear];

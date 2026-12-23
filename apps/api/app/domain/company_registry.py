@@ -81,7 +81,7 @@ _COMPANIES = (
         ticker="AAPL",
         cik="0000320193",
         display_name="Apple Inc.",
-        reviewed_fiscal_year=2025,
+        reviewed_fiscal_year=2026,
         capabilities=CompanyCapabilities(
             revenue=True,
             revenue_growth=True,
@@ -95,17 +95,21 @@ _COMPANIES = (
         ),
         revenue_profile=RevenueProfile(
             taxonomy_tag="RevenueFromContractWithCustomerExcludingAssessedTax",
-            fiscal_year=2025,
-            start_date=date(2024, 9, 29),
-            end_date=date(2025, 9, 27),
+            fiscal_year=2026,
+            start_date=date(2025, 9, 28),
+            end_date=date(2026, 9, 26),
             form="10-K",
-            filed_at=date(2025, 10, 31),
-            accession="0000320193-25-000079",
+            filed_at=date(2026, 11, 3),
+            accession="0000320193-26-000026",
         ),
+        # FY2025 10-K, accession 0000320193-25-000079, filed 2025-10-31.
         # FY2024 10-K, accession 0000320193-24-000123, filed 2024-11-01.
         earlier_reviewed_fiscal_years={
-            "income_statement": (2024,),
-            "cash_flow": (2024,),
+            "income_statement": (2025, 2024),
+            "cash_flow": (2025, 2024),
+            "balance_sheet": (2025,),
+            "earnings_per_share": (2025,),
+            "shares_outstanding": (2025,),
         },
     ),
     SupportedCompany(

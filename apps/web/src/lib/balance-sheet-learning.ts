@@ -34,6 +34,14 @@ export const reviewedIdentities = new Map<
     },
   ],
   [
+    "0000320193-26-000026",
+    {
+      cik: "0000320193", fiscalYear: 2026, asOfDate: "2026-09-26", filedAt: "2026-11-03",
+      supplementalIds: ["current-marketable-securities", "noncurrent-marketable-securities"],
+      borrowingIds: ["commercial-paper", "current-term-debt", "noncurrent-term-debt"],
+    },
+  ],
+  [
     "0001193125-26-323660",
     {
       cik: "0000789019", fiscalYear: 2026, asOfDate: "2026-06-30", filedAt: "2026-07-29",
@@ -100,7 +108,7 @@ const securityHorizons = new Map<BalanceSheetLineId, "current" | "non-current">(
 ]);
 
 // Why a company calls securities non-current, only where its own filing says
-// so. Apple FY2025 10-K, Note 1: it "classifies marketable debt securities as
+// so. Apple FY2026 10-K, page 41 (same words as FY2025): it "classifies marketable debt securities as
 // either current or non-current based on each instrument's underlying
 // maturity." Classification describes maturity, not whether the securities
 // could be sold sooner, so FinPath does not turn it into a liquidity claim.
