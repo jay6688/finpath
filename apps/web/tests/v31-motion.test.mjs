@@ -309,7 +309,12 @@ test("lesson 2 switches company in place: all three loaded up front, no page loa
   const growth = await readSource("app/learn/company-analysis/revenue-growth/page.tsx");
   assert.doesNotMatch(growth, /allCompanies/);
   const scope = stripComments(await readSource("components/v3/company-scope.tsx"));
-  assert.match(scope, /event\.preventDefault\(\);\s*select\(company\);\s*window\.history\.replaceState/);
+  assert.match(scope, /event\.preventDefault\(\);\s*choose\(company, hrefs\[company\.slug\]\);/);
+  // Slow phones: the button and number answer on touch, the rest after a paint, the URL last.
+  assert.match(scope, /event\.pointerType !== "mouse" && event\.isPrimary\) press\(company\)/);
+  assert.match(scope, /onPointerCancel=\{cancel\}/);
+  assert.match(scope, /setShown\(company\);\s*frame\.current = requestAnimationFrame\([^]*setSelected\(company\);[^]*window\.history\.replaceState\(window\.history\.state, "", href\)/);
+  assert.match(scope, /useEffect\(\(\) => clearPending, \[clearPending\]\)/);
   // Links stay real links (no-JS, new tab).
   assert.match(scope, /<Link\s+key=\{company\.ticker\}\s+href=\{hrefs\[company\.slug\]\}/);
 });
