@@ -94,6 +94,7 @@ test("the signed Other line and Net Income result retain their distinct teaching
   const other = content.ledger.transformations["other-income-expense-net"];
 
   assert.match(other.shortLabel, /Other Income \/ \(Expense\)/);
+  assert.match(other.explanation, /positive in FY2026\. Adding it raises Operating Income/);
   assert.match(content.ledger.scaleNote, /signed Other line is a marker, not a block/i);
   assert.match(other.boundary, /sign controls/i);
   assert.equal(content.ledger.result.label, "Net Income");
