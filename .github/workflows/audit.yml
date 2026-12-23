@@ -43,9 +43,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # In a folder of their own, so only the API's packages are checked, not the audit tool's.
-      - run: python -m pip install --target "$RUNNER_TEMP/api-packages" "./apps/api[dev]"
-      - run: python -m pip install pip-audit==2.10.1
+      - run: python -m pip install uv==0.13.9 pip-audit==2.10.1
+      # The exact versions in apps/api/uv.lock, which Vercel installs too, in an
+      # environment of their own so the audit tool's packages are not checked.
+      - run: uv sync --project apps/api --locked --extra dev --no-install-project
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/api-env
+          UV_PYTHON: "3.12"
+          UV_PYTHON_DOWNLOADS: never
       # pip-audit has no severity filter and stops at any finding, so the next step decides.
-      - run: pip-audit --path "$RUNNER_TEMP/api-packages" --format json --output "$RUNNER_TEMP/pip-audit.json" || true
+      - run: pip-audit --path "$RUNNER_TEMP/api-env/lib/python3.12/site-packages" --format json --output "$RUNNER_TEMP/pip-audit.json" || true
       - run: python .github/scripts/pip_audit_gate.py "$RUNNER_TEMP/pip-audit.json"

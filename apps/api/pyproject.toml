@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -19,6 +19,11 @@ dependencies = [
 dev = [
   "pytest>=8.4,<10"
 ]
+
+[tool.uv]
+# Not a direct dependency: a floor so a new lock never goes back to the certifi
+# release with a critical advisory (PYSEC-2026-4320).
+constraint-dependencies = ["certifi>=2026.10.19"]
 
 [tool.pytest.ini_options]
 addopts = "-q -p no:cacheprovider"

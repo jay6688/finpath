@@ -157,7 +157,7 @@ function Wait-ForEndpoint {
 
 function Assert-StartupPrerequisites {
     if (-not (Test-Path -LiteralPath $PythonExe -PathType Leaf)) {
-        throw "Python environment not found. Create .venv and install apps/api[dev] first."
+        throw "Python environment not found. Create .venv and install the API dependencies first (see README.md)."
     }
     if (-not (Test-Path -LiteralPath $EnvFile -PathType Leaf)) {
         throw "Missing .env. Copy .env.example to .env and add the SEC project contact."
@@ -187,7 +187,7 @@ function Assert-StartupPrerequisites {
 
     & $PythonExe -c "import app, dotenv, fastapi, httpx, uvicorn" 2>$null
     if ($LASTEXITCODE -ne 0) {
-        throw 'API dependencies are missing. Run: .\.venv\Scripts\python.exe -m pip install -e ".\apps\api[dev]"'
+        throw 'API dependencies are missing. Run the one-time setup in README.md.'
     }
 
     & $PythonExe -c "from app.core.settings import Settings; settings = Settings.from_project_environment(); raise SystemExit(0 if settings.sec_user_agent else 2)" 2>$null
