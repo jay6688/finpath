@@ -8,6 +8,7 @@ import type {
   OperatingCashFlowPresentationGroup,
 } from "@/lib/operating-cash-flow";
 
+import { roundedSumNote } from "@/components/v3/format";
 import styles from "./profit-to-cash-trace.module.css";
 
 type GroupCopy = {
@@ -262,6 +263,7 @@ function GroupInspector({
             </li>
           ))}
         </ul>
+        <p className={styles.rounding} data-rounding-note="">{roundedSumNote}</p>
       </details>
     </div>
   );

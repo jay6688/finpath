@@ -110,7 +110,7 @@ export function MaturityToggle({
           </>
         )}
       </p>
-      <p className={styles.fine}>{!touched ? "Try the switch. " : null}{unroundedGapNote}</p>
+      <p className={styles.fine}>{!touched ? "Try the switch. " : null}<span data-rounding-note="">{unroundedGapNote}</span></p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { ProfitLearningJourney } from "@/components/profit-learning-journey";
 import { ProfitMarginLearning } from "@/components/profit-margin-learning";
-import { formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
+import { formatBillions, formatDate, formatExactUsd, unroundedGapNote } from "@/components/v3/format";
 import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import type { IncomeStatementLineId } from "@/lib/api";
 import { getLesson } from "@/lib/lesson-catalog";
@@ -101,6 +101,7 @@ function PriorYearTable({ current, prior, lineIds }: { current: ReconciledIncome
           ))}
         </tbody>
       </table>
+      <p className={`${styles.fine} ${styles.tableNote}`} data-rounding-note="">{unroundedGapNote}</p>
     </div>
   );
 }

@@ -384,3 +384,9 @@
     transition-duration: 1ms !important;
   }
 }
+
+.rounding {
+  margin: var(--fp-v2-space-3) 0;
+  color: var(--fp-v2-ink-soft);
+  font-size: .75rem;
+}

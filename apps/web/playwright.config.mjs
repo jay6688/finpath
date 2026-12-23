@@ -24,7 +24,7 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", use: phone },
-    { name: "desktop", testMatch: "pages.spec.mjs", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "desktop", testMatch: ["pages.spec.mjs", "rounding.spec.mjs"], use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: {
     command: "node tests/browser/servers.mjs",

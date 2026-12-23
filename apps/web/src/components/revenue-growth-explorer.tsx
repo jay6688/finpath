@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
+import { unroundedGapNote } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import styles from "@/components/revenue-growth-explorer.module.css";
 import type { AnnualFinancialFact, CompanyOverview } from "@/lib/api";
@@ -177,6 +178,7 @@ export function RevenueGrowthExplorer({
             <small>FinPath calculated</small>
           </div>
         </dl>
+        <p className={styles.rounding} data-rounding-note="">{unroundedGapNote}</p>
 
         <div className={styles.signedScale}>
           <div className={styles.scaleLabels}>

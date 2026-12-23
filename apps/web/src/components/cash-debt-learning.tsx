@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
+import { roundedSumNote } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import type { CompanyBalanceSheet } from "@/lib/api";
 import {
@@ -254,6 +255,7 @@ export function CashDebtLearning({ balanceSheet, presentation, part }: Props & {
           <span>{statement.simpleBorrowings.formula}</span>
           <strong>= {formatBillions(statement.simpleBorrowings.value)}</strong>
         </div>
+        <p data-rounding-note="">{roundedSumNote}</p>
         <p>
           This lesson excludes lease obligations from FinPath simple borrowings.
           Debt definitions can vary.

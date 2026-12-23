@@ -73,6 +73,13 @@ export const capabilityLabels = {
  */
 export const unroundedGapNote = "Figures are rounded; the difference uses unrounded reported values.";
 
+/**
+ * For figures that add up to a total also on screen: "$158.1B + $1.2B" can sit
+ * beside $159.2B. Put data-rounding-note on the element that shows either note;
+ * tests/browser/rounding.spec.mjs fails when figures don't add up and none is there.
+ */
+export const roundedSumNote = "Each figure is rounded on its own, so they may not add up exactly.";
+
 /** Dollars kept out of every $100 of sales, one decimal: 26.9 → "$26.9". */
 export function formatPerHundred(value: number): string {
   return `${sign(value)}$${oneDecimal.format(Math.abs(value))}`;

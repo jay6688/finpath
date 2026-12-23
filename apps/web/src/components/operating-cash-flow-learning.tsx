@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
+import { roundedSumNote } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { ProfitToCashTrace } from "@/components/profit-to-cash-trace";
 import cashFlowContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json";
@@ -201,6 +202,7 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
               </div>
             ))}
           </dl>
+          <p data-rounding-note="">{roundedSumNote}</p>
           <p>{cashFlowContent.verification.displayNote}</p>
           <a href={cashFlowContent.sources[0].url} rel="noreferrer" target="_blank">
             Open the filed statement ↗

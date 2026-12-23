@@ -9,6 +9,7 @@ import type {
   ProfitLedgerTransformation,
 } from "@/lib/profit-learning";
 
+import { roundedSumNote } from "@/components/v3/format";
 import styles from "./quantitative-ledger.module.css";
 
 type LineCopy = Record<
@@ -264,6 +265,7 @@ export function QuantitativeLedger({
             <em>{lineCopy[selected.after.id].reportedLabel}</em>
           </span>
         </div>
+        <p data-rounding-note="">{roundedSumNote}</p>
 
         <p>{selectedCopy.explanation}</p>
         <p className={styles.boundary}>

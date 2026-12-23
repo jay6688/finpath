@@ -20,6 +20,7 @@ import {
   type ProfitLedgerTransformation,
 } from "@/lib/profit-learning";
 
+import { roundedSumNote } from "@/components/v3/format";
 import styles from "./profit-learning-journey.module.css";
 
 type ProfitLearningJourneyProps = {
@@ -223,6 +224,8 @@ export function ProfitLearningJourney({
             </div>
           ))}
         </div>
+
+        <p className={styles.rounding} data-rounding-note="">{roundedSumNote}</p>
 
         <div className={styles.sourceLinks}>
           <a href={statement.sourceUrl} rel="noreferrer" target="_blank">

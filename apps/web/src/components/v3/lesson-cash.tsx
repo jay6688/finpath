@@ -138,7 +138,7 @@ export function V3OperatingCashLesson({ data }: { data: CashLessonData<Operating
           </div>
           <p className={styles.fine}>
             {max > 0 && Math.abs(ni - ocf) / max < 0.05 ? "The bars are almost the same length: the gap is " : "The gap is "}<InlineNum kind="calculated">{formatBillions(Math.abs(ni - ocf))}</InlineNum>. Apple’s cash flow
-            statement shows the adjustments between the two; the next section walks through them. {unroundedGapNote}
+            statement shows the adjustments between the two; the next section walks through them. <span data-rounding-note="">{unroundedGapNote}</span>
           </p>
         </Section>
       ) : null}
