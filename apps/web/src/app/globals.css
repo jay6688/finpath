@@ -256,8 +256,8 @@ h2 {
 }
 
 .revenue-table thead th {
-  color: #52625d;
-  background: #eef2ef;
+  color: var(--muted);
+  background: var(--soft-jade);
   font-size: 0.7rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -269,7 +269,7 @@ h2 {
 }
 
 .revenue-table tbody tr:hover {
-  background: rgb(229 240 236 / 55%);
+  background: color-mix(in srgb, var(--soft-jade) 55%, transparent);
 }
 
 .revenue-table a {

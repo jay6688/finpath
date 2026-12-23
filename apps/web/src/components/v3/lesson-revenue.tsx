@@ -10,6 +10,16 @@ import { getLesson } from "@/lib/lesson-catalog";
 import type { LatestRevenue, RevenueLessonData } from "@/lib/v3-data";
 
 import { BusinessLine } from "./checkup-lines";
+import {
+  CompanyLessonPager,
+  CompanyLinks,
+  CompanyRevenueHero,
+  CompanyRevenueLearning,
+  CompanyScope,
+  ForCompany,
+  type HeroEntry,
+} from "./company-scope";
+import { type Provenance } from "./motion";
 import { LessonPager } from "./pager";
 import {
   CompanySwitcher,
@@ -84,6 +94,32 @@ function RevenueBars({ entries, selectedTicker }: { entries: LatestRevenue[]; se
   );
 }
 
+/** Each company's reviewed year sits next to the switcher: the years end in different months. */
+function YearsNote({ entries }: { entries: LatestRevenue[] }) {
+  const years = entries.flatMap((entry) =>
+    entry.state === "available" ? [`${shortCompanyName(entry.company.name)} FY${entry.latest.fiscalYear} (to ${formatDate(entry.latest.endDate)})`] : [],
+  );
+  if (years.length === 0) return null;
+  return (
+    <p className={styles.fine}>
+      Each company’s latest reviewed year: {years.join(" · ")}. The years end in different months, so they aren’t the same period.
+    </p>
+  );
+}
+
+function factProvenance(entry: AvailableRevenue): Provenance {
+  const fact = entry.latest;
+  return {
+    role: `${entry.company.name} reported`,
+    lines: [
+      `Revenue, ${period(fact)}`,
+      `Form ${fact.form}, filed ${formatDate(fact.filedAt)}`,
+      `Accession ${fact.accession}`,
+    ],
+    href: fact.sourceUrl,
+  };
+}
+
 /** The opening of the completed Part 1 line: how the company gets paid, condensed. */
 function businessSentence(selected: RevenueLessonData["selected"]): string {
   if (!selected) return "";
@@ -96,82 +132,124 @@ function businessSentence(selected: RevenueLessonData["selected"]): string {
 
 /* ---------------- Lesson 2 ---------------- */
 
+/* Every company-dependent part is rendered for all three reviewed companies
+   and the chosen one is shown (company-scope.tsx), so switching company is
+   instant: no new request, no page load. */
+
+function revenueSentence(entry: AvailableRevenue) {
+  return (
+    <>
+      In FY{entry.latest.fiscalYear}, {shortCompanyName(entry.company.name)} took in{" "}
+      <InlineNum kind="reported">{formatBillions(entry.latest.value)}</InlineNum>.
+    </>
+  );
+}
+
 export function V3RevenueLesson({ data }: { data: RevenueLessonData }) {
   const lesson = getLesson("revenue");
   const selected = data.selected;
-  const entry = data.all.find((item) => item.company.ticker === selected?.ticker);
-  const current = entry?.state === "available" ? entry : null;
-  const shortName = selected ? shortCompanyName(selected.name) : "the company";
+  const available = data.all.filter((item): item is AvailableRevenue => item.state === "available");
+  const hrefs = Object.fromEntries(data.companies.map((company) => [company.slug, `${lesson.href}?company=${company.slug}`]));
+  const heroEntries: HeroEntry[] = available.map((entry) => ({
+    ticker: entry.company.ticker,
+    value: entry.latest.value,
+    source: `${entry.company.name} reported · FY${entry.latest.fiscalYear}`,
+    note: `came in from customers in one year (${period(entry.latest)})`,
+    label: `${entry.company.name}’s FY${entry.latest.fiscalYear} revenue`,
+    provenance: factProvenance(entry),
+  }));
+
+  if (!selected) {
+    return (
+      <V3Page>
+        <LessonTop lesson={lesson} />
+        <Hero>
+          <Unavailable>{data.error} FinPath won’t show a guessed number.</Unavailable>
+        </Hero>
+        <LessonPager conceptId="revenue" completeCurrentOnNext />
+      </V3Page>
+    );
+  }
 
   return (
     <V3Page>
       <LessonTop lesson={lesson} />
-      <Hero>
-        {selected ? (
-          <CompanySwitcher companies={data.companies} selectedTicker={selected.ticker} hrefFor={(slug) => `${lesson.href}?company=${slug}`} />
-        ) : null}
-        {current ? (
+      <CompanyScope initial={selected}>
+        <Hero>
+          <CompanyLinks companies={data.companies} hrefs={hrefs} />
+          <YearsNote entries={data.all} />
           <div className={styles.heroStack}>
-            <Num kind="reported" size="xl" source={`${current.company.name} reported · FY${current.latest.fiscalYear}`} value={formatBillions(current.latest.value)}>
-              came in from customers in one year ({period(current.latest)})
-            </Num>
-            <NewerFilingNote companyName={current.company.name} newerFiling={current.newerFiling} fiscalYear={current.latest.fiscalYear} />
+            {/* One number for all three companies, so a switch morphs it in place. */}
+            <CompanyRevenueHero entries={heroEntries} />
+            {data.all.map((entry) => (
+              <ForCompany key={entry.company.ticker} ticker={entry.company.ticker}>
+                {entry.state === "available" ? (
+                  <NewerFilingNote companyName={entry.company.name} newerFiling={entry.newerFiling} fiscalYear={entry.latest.fiscalYear} />
+                ) : (
+                  <Unavailable>{entry.message} FinPath won’t show a guessed number.</Unavailable>
+                )}
+              </ForCompany>
+            ))}
           </div>
-        ) : (
-          <Unavailable>{entry?.state === "unavailable" ? entry.message : data.error} FinPath won’t show a guessed number.</Unavailable>
-        )}
-      </Hero>
+        </Hero>
 
-      {current ? (
-        <Section title="One line from the annual filing" tone="white">
-          <FactReceipt fact={current.latest} companyName={current.company.name} />
+        {available.map((entry) => (
+          <ForCompany key={entry.company.ticker} ticker={entry.company.ticker}>
+            <Section title="One line from the annual filing" tone="white">
+              <FactReceipt fact={entry.latest} companyName={entry.company.name} />
+            </Section>
+          </ForCompany>
+        ))}
+
+        <Section title="Same question, three companies" tone="navy">
+          {data.companies.map((company) => (
+            <ForCompany key={company.ticker} ticker={company.ticker}>
+              <RevenueBars entries={data.all} selectedTicker={company.ticker} />
+            </ForCompany>
+          ))}
+          <p className={styles.fine}>Each company’s year ends in a different month, so these years overlap but aren’t identical.</p>
         </Section>
-      ) : null}
 
-      <Section title="Same question, three companies" tone="navy">
-        <RevenueBars entries={data.all} selectedTicker={selected?.ticker ?? ""} />
-        <p className={styles.fine}>Each company’s year ends in a different month, so these years overlap but aren’t identical.</p>
-      </Section>
+        {data.lessonData ? (
+          <WorkItThrough title="Revenue is not cash, profit or value">
+            <CompanyRevenueLearning byTicker={data.lessonDataByTicker} part="practice" />
+          </WorkItThrough>
+        ) : null}
 
-      {data.lessonData ? (
-        <WorkItThrough title="Revenue is not cash, profit or value">
-          <RevenueLearning {...data.lessonData} part="practice" />
-        </WorkItThrough>
-      ) : null}
+        <Section title="Your line for Part 1, continued" tone="bone">
+          {data.all.map((entry) => (
+            <ForCompany key={entry.company.ticker} ticker={entry.company.ticker}>
+              {entry.state === "available" ? (
+                <SayLine
+                  conceptId="revenue"
+                  company={entry.company}
+                  sentence={revenueSentence(entry)}
+                  lookAt={[
+                    "How much of that money is left after costs. That’s Part 2.",
+                    "More than one year, to see a direction. That’s the next lesson.",
+                    "Which months each company’s year covers before you compare them.",
+                  ]}
+                />
+              ) : (
+                <Unavailable>This line stays empty until the Revenue record loads.</Unavailable>
+              )}
+            </ForCompany>
+          ))}
+        </Section>
 
-      <Section title="Your line for Part 1, continued" tone="bone">
-        {current ? (
-          <SayLine
-            conceptId="revenue"
-            company={selected}
-            sentence={
-              <>
-                In FY{current.latest.fiscalYear}, {shortCompanyName(current.company.name)} took in <InlineNum kind="reported">{formatBillions(current.latest.value)}</InlineNum>.
-              </>
-            }
-            lookAt={[
-              "How much of that money is left after costs. That’s Part 2.",
-              "More than one year, to see a direction. That’s the next lesson.",
-              "Which months each company’s year covers before you compare them.",
+        <Section title="Keep in mind" tone="white">
+          <Notes
+            notes={[
+              "Revenue is money from sales before any costs are taken out.",
+              "A bigger Revenue number isn’t automatically a better business.",
+              "Company years end in different months, so comparisons are close, not exact.",
             ]}
+            more={data.lessonData ? <CompanyRevenueLearning byTicker={data.lessonDataByTicker} part="detail" /> : undefined}
           />
-        ) : (
-          <Unavailable>This line stays empty until the Revenue record loads.</Unavailable>
-        )}
-      </Section>
+        </Section>
 
-      <Section title="Keep in mind" tone="white">
-        <Notes
-          notes={[
-            "Revenue is money from sales before any costs are taken out.",
-            "A bigger Revenue number isn’t automatically a better business.",
-            "Company years end in different months, so comparisons are close, not exact.",
-          ]}
-          more={data.lessonData ? <RevenueLearning {...data.lessonData} part="detail" /> : undefined}
-        />
-      </Section>
-
-      <LessonPager conceptId="revenue" companySlug={selected?.slug} completeCurrentOnNext />
+        <CompanyLessonPager conceptId="revenue" />
+      </CompanyScope>
       <NumberKey dataNote="Revenue from each company’s annual 10-K via SEC company facts." />
     </V3Page>
   );

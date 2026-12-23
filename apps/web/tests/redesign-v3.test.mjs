@@ -144,8 +144,9 @@ test("V3 lessons use the V3 skeleton and keep their V2 teaching body in Work it 
   for (const [conceptId, file, body] of v3Lessons) {
     const component = await readSource(`components/v3/${file}.tsx`);
     assert.doesNotMatch(component, /<h1/);
-    assert.match(component, new RegExp(`<WorkItThrough[^]*<${body}`));
-    assert.match(component, new RegExp(`<LessonPager conceptId="${conceptId}"`));
+    // Lesson 2 renders the same body and pager through company-scope.tsx (CompanyRevenueLearning, CompanyLessonPager).
+    assert.match(component, new RegExp(`<WorkItThrough[^]*<(Company)?${body}`));
+    assert.match(component, new RegExp(`<(Company)?LessonPager conceptId="${conceptId}"`));
     assert.match(component, new RegExp(`<LessonTop lesson=`));
     assert.match(component, /<SayLine/);
     assert.match(component, /<Notes/);
@@ -276,8 +277,8 @@ test("Work it through holds only practice; material that repeats the skeleton si
   ];
   for (const [file, body] of pairs) {
     const component = await readSource(`components/v3/${file}.tsx`);
-    assert.match(component, new RegExp(`<WorkItThrough[^]*?<${body}[^>]*part="practice"`), `${body} practice`);
-    assert.match(component, new RegExp(`more=\\{[^]*?<${body}[^>]*part="detail"`), `${body} detail`);
+    assert.match(component, new RegExp(`<WorkItThrough[^]*?<(Company)?${body}[^>]*part="practice"`), `${body} practice`);
+    assert.match(component, new RegExp(`more=\\{[^]*?<(Company)?${body}[^>]*part="detail"`), `${body} detail`);
   }
   // Practice keeps each lesson's own completion trigger; detail never completes.
   for (const [file, id] of [
@@ -399,7 +400,7 @@ test("every CSS variable the app uses is defined somewhere (no silent dark-on-da
     }
   }
   // Set at runtime by next/font on <html>, or inline from component state.
-  for (const runtime of ["--c-display", "--c-body", "--c-num", "--growth-column-count", "--net-income-share", "--change-extent", "--margin-geometry", "--bar-height", "--balance-share", "--position-magnitude", "--chapter-tone"]) {
+  for (const runtime of ["--c-display", "--c-body", "--c-num", "--growth-column-count", "--net-income-share", "--change-extent", "--margin-geometry", "--bar-height", "--balance-share", "--position-magnitude", "--chapter-tone", "--fill", "--i"]) {
     defined.add(runtime);
   }
   const missing = [...used].filter((name) => !defined.has(name));
@@ -488,7 +489,8 @@ test("bars are a tinted track with a solid fill, never a bordered box", async ()
   const css = await readSource("components/v3/v3.module.css");
   const track = css.match(/\.barTrack \{[^}]*\}/)?.[0] ?? "";
   assert.doesNotMatch(track, /border/);
-  assert.match(css, /\.tone_navy \.barTrack \{\s*background: rgb\(255 250 243 \/ 16%\);\s*\}/);
+  // V3.1: the track tint follows the theme; in light mode it is still on-strong (#fffaf3) at 16%.
+  assert.match(css, /\.tone_navy \.barTrack \{\s*background: color-mix\(in srgb, var\(--t-on-strong\) 16%, transparent\);\s*\}/);
 });
 
 /* ---------------- Phase C review fixes ---------------- */
@@ -502,7 +504,7 @@ test("the checkup is Apple's: another company's sentence is labelled and never c
   // Every lesson that can switch company passes the company to its line.
   const switchers = [
     ["lesson-business-model", "business-model", "company={company}"],
-    ["lesson-revenue", "revenue", "company={selected}"],
+    ["lesson-revenue", "revenue", "company={entry.company}"],
     ["lesson-revenue", "revenue-growth", "company={selected}"],
     ["lesson-position", "balance-sheet", "company={data.selected}"],
     ["lesson-position", "cash-and-debt", "company={data.selected}"],

@@ -1,0 +1,346 @@
+/* Motion parts for V3.1. Durations and easing come from styles/theme.css.
+   Only transform and opacity move. */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- stage frame ---------- */
+
+.frame {
+  position: relative;
+  outline-offset: 4px;
+  cursor: default;
+  /* No grey/blue flash when a phone taps the chart to skip. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A tap or click focuses the frame (so a key can skip), but only keyboard
+   focus draws the ring. */
+.frame:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.frame[data-play="playing"] {
+  cursor: pointer;
+}
+
+.frame:focus-visible {
+  outline: 3px solid var(--t-focus);
+}
+
+/* An animated part. Hidden only while the stage waits to play, and only when
+   full motion is on: reduced motion and no-JS visitors see the last state. */
+.anim {
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    transform var(--motion-slow) var(--motion-ease);
+}
+
+.anim:not([data-on]) {
+  opacity: 0;
+}
+
+.anim_rise:not([data-on]) { transform: translateY(12px); }
+.anim_grow-x { transform-box: fill-box; transform-origin: left center; }
+.anim_grow-x:not([data-on]) { transform: scaleX(0); }
+.anim_grow-y { transform-box: fill-box; transform-origin: center bottom; }
+.anim_grow-y:not([data-on]) { transform: scaleY(0); }
+.anim_grow-down { transform-box: fill-box; transform-origin: center top; }
+.anim_grow-down:not([data-on]) { transform: scaleY(0); }
+
+:root[data-motion="full"] .frame[data-play="pending"] .anim,
+:root[data-motion="full"] [data-play="pending"] .anim {
+  opacity: 0;
+  transition: none;
+}
+
+:root[data-motion="reduce"] .anim {
+  transform: none !important;
+  transition: opacity var(--motion-fast) linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim {
+    transform: none !important;
+    transition: opacity 150ms linear;
+  }
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  min-height: 2.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.next {
+  min-block-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font: 700 0.9rem var(--c-body), "Segoe UI", sans-serif;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    transform 80ms ease-out;
+}
+
+/* Replay is a quiet text button: small type, no box, but still a 44px tap target. */
+.replay {
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.35rem;
+  color: var(--t-ink-soft);
+  background: none;
+  border: 0;
+  font: 600 0.8rem var(--c-body), "Segoe UI", sans-serif;
+  text-decoration: underline;
+  text-decoration-color: var(--t-rule-strong);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.replay:hover:not(:disabled) {
+  color: var(--t-ink);
+  text-decoration-color: currentColor;
+}
+
+.replay:disabled {
+  visibility: hidden;
+}
+
+.next {
+  color: var(--t-on-navy);
+  background: var(--t-navy);
+  border: 0;
+}
+
+.next:active {
+  transform: translateY(1px);
+}
+
+.replay:focus-visible,
+.next:focus-visible {
+  outline: 3px solid var(--t-focus);
+  outline-offset: 3px;
+}
+
+.stepCount {
+  color: var(--t-ink-soft);
+  font-size: 0.85rem;
+}
+
+/* ---------- step story: sticky figure on desktop, Next on phones ---------- */
+
+.story {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.storySteps {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.storyStep {
+  padding-left: 1rem;
+  border-left: 3px solid var(--t-rule-strong);
+}
+
+/* Phones: a step's text shows once it is reached. It keeps its space while
+   hidden, so revealing it never moves the page (no layout shift). */
+@media (max-width: 63.99rem) {
+  :root[data-motion="full"] .storyStep:not([data-reached]) {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .storyStep[data-reached] {
+    animation: step-in var(--motion-base) var(--motion-ease);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+:root[data-motion="reduce"] .storyStep {
+  animation: none !important;
+}
+
+/* Desktop: figure sticks, step texts scroll past it. */
+@media (min-width: 64rem) {
+  .story {
+    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr);
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .storyFigure {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .storySteps {
+    gap: 0;
+    padding-bottom: 20vh;
+  }
+
+  .storyStep {
+    min-height: 42vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: 1.25rem;
+    color: var(--t-ink-soft);
+    transition: color var(--motion-base) var(--motion-ease), border-color var(--motion-base) var(--motion-ease);
+  }
+
+  .storyStep:first-child {
+    min-height: 30vh;
+    justify-content: flex-start;
+  }
+
+  .storyStep[data-reached] {
+    color: var(--t-ink);
+    border-left-color: var(--t-navy);
+  }
+
+  .next,
+  .stepCount {
+    display: none;
+  }
+}
+
+:root[data-motion="reduce"] .storyStep {
+  min-height: 0;
+  color: var(--t-ink);
+}
+
+/* ---------- numbers ---------- */
+
+/* The final value sets the width (invisible sizer); the moving digits sit on
+   top of it, so the count never changes the number's width. */
+.number {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.number > [aria-hidden] {
+  grid-area: 1 / 1;
+}
+
+.sizer {
+  visibility: hidden;
+}
+
+/* Waiting to count up: hidden for a moment rather than flashing the end value
+   and then dropping to zero. Reduced motion never waits. */
+:root[data-motion="full"] .number[data-count="pending"] > [aria-hidden] {
+  opacity: 0;
+}
+
+/* ---------- source popover ---------- */
+
+.sourceWrap {
+  position: relative;
+  display: inline-block;
+}
+
+.sourceButton {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted 0.06em;
+  text-decoration-color: var(--t-rule-strong);
+  text-underline-offset: 0.12em;
+}
+
+.sourceButton:focus-visible {
+  outline: 3px solid var(--t-focus);
+  outline-offset: 3px;
+}
+
+.sourcePanel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem 0.9rem;
+  color: var(--t-ink);
+  background: var(--t-paper);
+  border: 2px solid var(--t-ink);
+  font: 400 0.82rem/1.45 var(--c-body), "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.sourcePanel[hidden] {
+  display: none;
+}
+
+.sourcePanel[data-open] {
+  animation: source-in var(--motion-fast) var(--motion-ease);
+}
+
+.sourcePanel a {
+  color: var(--t-ink);
+  font-weight: 700;
+}
+
+@keyframes source-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+:root[data-motion="reduce"] .sourcePanel[data-open] {
+  animation-name: source-fade;
+}
+
+@keyframes source-fade {
+  from { opacity: 0; }
+}
+
+.storyText {
+  margin: 0;
+}
+
+/* Replay exists in the page from the server render; reduced motion hides it
+   before first paint (data-motion is set in <head>), so nothing moves. */
+:root[data-motion="reduce"] .replay {
+  display: none;
+}

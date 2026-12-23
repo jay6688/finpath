@@ -1,0 +1,213 @@
+/* FinPath V3.1 theme and motion tokens.
+   Every colour a component uses comes from here, in a light and a dark set.
+   The theme is chosen before first paint by the script in app/layout.tsx,
+   which sets <html data-theme="light|dark"> and, when motion should be
+   reduced (system setting or the site's own switch), data-motion="reduce".
+
+   Evidence colours keep one meaning each:
+   ■ reported = navy (light) / warm ink (dark)
+   ▲ FinPath calculated = sky, always with an outline
+   ● you entered it = orange
+   ○ not available = grey */
+
+:root {
+  color-scheme: light;
+
+  /* V3 surfaces and text */
+  --t-bone: #f2ede5;
+  --t-paper: #fffaf3;
+  --t-ink: #0f1733;
+  --t-ink-soft: #4a5170;
+  --t-rule: #d9d1c4;
+  --t-rule-strong: #b9ae9b;
+  --t-shade: rgb(15 23 51 / 9%);
+  --t-header-bg: rgb(242 237 229 / 94%);
+
+  /* ■ reported, and the solid navy used for buttons */
+  --t-navy: #101a3d;
+  --t-on-navy: #fffaf3;
+  /* Large solid blocks (tone_navy sections). In dark mode a raised navy, not a light slab. */
+  --t-strong-bg: #101a3d;
+  --t-on-strong: #fffaf3;
+  --t-on-strong-soft: rgb(255 250 243 / 78%);
+
+  /* ■ reported amounts that leave a total (costs, expenses, outflows):
+     a navy outline around a light neutral fill. Neutral, not grey (grey is
+     ○ not available) and not blue (light blue is ▲ calculated). */
+  --t-out-fill: #f1e9dc;
+  --t-out-edge: var(--t-navy);
+
+  /* ● yours */
+  --t-orange: #ff5a1f;
+  --t-orange-soft: #ffd9c7;
+  --t-orange-text: #b23c0d;
+  --t-on-orange: #0f1733;
+
+  /* ▲ calculated */
+  --t-sky: #c4dcff;
+  --t-sky-deep: #2b5fc7;
+  --t-sky-edge: #2b5fc7;
+
+  /* ○ not available */
+  --t-grey: #8b8f9c;
+
+  --t-focus: #2b5fc7;
+
+  /* Motion: three durations and one quick-start, slow-stop curve. */
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-slow: 600ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --t-bone: #0d1226;
+  --t-paper: #141b34;
+  --t-ink: #ece6da;
+  --t-ink-soft: #b9b4c3;
+  --t-rule: #2c3556;
+  --t-rule-strong: #49537a;
+  --t-shade: rgb(236 230 218 / 10%);
+  --t-header-bg: rgb(13 18 38 / 94%);
+
+  --t-navy: #e6e0d3;
+  --t-on-navy: #0d1226;
+  --t-strong-bg: #1b2449;
+  --t-on-strong: #ece6da;
+  --t-on-strong-soft: rgb(236 230 218 / 78%);
+
+  --t-out-fill: #2e2a2c;
+  --t-out-edge: var(--t-navy);
+
+  --t-orange: #e8744a;
+  --t-orange-soft: #4a2a1e;
+  --t-orange-text: #f4a07c;
+  --t-on-orange: #0d1226;
+
+  --t-sky: #24406e;
+  --t-sky-deep: #8fb4f5;
+  --t-sky-edge: #8fb4f5;
+
+  --t-grey: #7f88a6;
+
+  --t-focus: #8fb4f5;
+
+  /* Older (V2) tokens still used by lesson parts embedded in V3 pages and by
+     pages outside the prototype. Light values are unchanged; these are the
+     dark counterparts so text stays readable. */
+  --canvas: #0d1226;
+  --surface: #141b34;
+  --ink: #ece6da;
+  --muted: #b9b4c3;
+  /* FinPath has no green: the V2 accent becomes a muted night blue
+     (greyer than ▲ sky-deep, so it never reads as calculated). */
+  --trust: #aab6dc;
+  --trust-dark: #c5cee9;
+  --divider: #2c3556;
+  --divider-strong: #49537a;
+  --soft-jade: #1e2850;
+  --soft-peach: #3a2a22;
+  --trace: #e0a96e;
+  --soft-warning: #3a2326;
+  --warning: #f0a99c;
+  --shadow: 0 0.85rem 2.2rem rgb(0 0 0 / 30%);
+  --background: #141b34;
+  --trace-dark: #e8b984;
+
+  --fp-v2-ink: #ece6da;
+  --fp-v2-ink-soft: #b9b4c3;
+  --fp-v2-ivory: #0d1226;
+  --fp-v2-paper: #141b34;
+  --fp-v2-neutral: #1a2240;
+  --fp-v2-line: #2c3556;
+  --fp-v2-line-strong: #49537a;
+  --fp-v2-amber-ink: #e7b56a;
+  --fp-v2-coral-ink: #f0a99c;
+  --fp-v2-jade: #aab6dc;
+  --fp-v2-jade-soft: #1e2850;
+  --fp-v2-cobalt: #8fb4f5;
+  --fp-v2-cobalt-soft: #1b2a4a;
+  --fp-v2-coral: #e3907f;
+  --fp-v2-coral-soft: #3a2526;
+  --fp-v2-amber: #e0a24a;
+  --fp-v2-amber-soft: #3a2e18;
+  --fp-v2-violet: #b9a6dc;
+  --fp-v2-violet-soft: #2a2440;
+  --fp-v2-focus: #8fb4f5;
+  --fp-v2-shadow-attached: none;
+}
+
+/* Theme changes are instant; nothing animates between the two palettes. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* ---------- reduced motion ----------
+   Either the system setting or the site's switch turns it on (the script
+   in layout.tsx folds both into data-motion="reduce"). Movement, scaling
+   and count-ups stop; short fades of at most 150ms remain. */
+:root[data-motion="reduce"] {
+  --motion-base: 150ms;
+  --motion-slow: 150ms;
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  scroll-behavior: auto !important;
+}
+
+/* ---------- page transitions (React <ViewTransition>) ---------- */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page-fade) {
+  animation: var(--motion-fast) var(--motion-ease) both vt-fade-out;
+}
+
+::view-transition-new(.page-fade) {
+  animation:
+    var(--motion-base) var(--motion-ease) both vt-fade-in,
+    var(--motion-base) var(--motion-ease) both vt-rise;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes vt-rise {
+  from { transform: translateY(8px); }
+}
+
+:root[data-motion="reduce"]::view-transition-new(.page-fade) {
+  animation: var(--motion-fast) linear both vt-fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(.page-fade) {
+    animation: var(--motion-fast) linear both vt-fade-in;
+  }
+}

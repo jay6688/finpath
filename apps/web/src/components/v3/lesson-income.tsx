@@ -9,6 +9,9 @@ import { buildMarginPresentation } from "@/lib/profit-margin";
 import type { IncomeLessonData, IncomeResult, ReconciledIncome } from "@/lib/v3-data";
 
 import { MarginLine, perHundred } from "./checkup-lines";
+import { AnswerGate, Spoiler, SpoilerNote } from "./answer-gate";
+import { GuessReveal } from "./hero-guess";
+import type { Provenance } from "./motion";
 import { LessonPager } from "./pager";
 import {
   Hero,
@@ -43,6 +46,20 @@ const plainLabels: Partial<Record<IncomeStatementLineId, string>> = {
 };
 
 const reviewedLabels = profitContent.lines as Record<IncomeStatementLineId, { reportedLabel: string }>;
+
+/** Where a FinPath per-$100 amount comes from, for the tap-a-number popover. */
+function marginProvenance(income: ReconciledIncome): Provenance {
+  const s = income.statement.statement;
+  return {
+    role: "FinPath calculated",
+    lines: [
+      `Net income ÷ revenue × $100, ${period(income)}`,
+      `From ${income.company.name}’s Form ${s.form}, filed ${formatDate(s.filedAt)}`,
+      `Accession ${s.accession}`,
+    ],
+    href: s.sourceUrl,
+  };
+}
 
 function SourceNote({ income }: { income: ReconciledIncome }) {
   const s = income.statement.statement;
@@ -221,24 +238,25 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
   return (
     <V3Page>
       <LessonTop lesson={lesson} />
+      {/* Everything that gives the answer away waits for Reveal or Show me (see answer-gate.tsx). */}
+      <AnswerGate>
       <Hero>
         {apple ? (
-          <div className={styles.heroStack}>
-            <Num kind="calculated" size="xl" source="FinPath calculated from Apple’s filing" value={perHundred(apple)}>
-              of every $100 in sales, Apple kept in FY{apple.statement.statement.fiscalYear}
-            </Num>
-            <div className={styles.bar100} aria-hidden="true">
-              <div className={styles.barTrack}>
-                <div className={styles.barFill} style={{ width: fill(apple) }} />
-              </div>
-              <div className={styles.barScale}><span>$0</span><span>$100 of sales</span></div>
-            </div>
-          </div>
+          <GuessReveal
+            companyName={apple.company.name}
+            shortName="Apple"
+            fiscalYear={apple.statement.statement.fiscalYear}
+            perHundred={apple.derivation.displayPercent}
+          />
         ) : (
           <Unavailable>{data.apple?.state === "unavailable" ? data.apple.message : data.error} FinPath won’t show a guessed number.</Unavailable>
         )}
+        {apple ? (
+          <SpoilerNote>The working, last year and the other companies appear below after you press Reveal or Show me.</SpoilerNote>
+        ) : null}
       </Hero>
 
+      <Spoiler>
       {apple ? (
         <Section title="Net income ÷ revenue, scaled to $100" tone="white">
           <Receipt summary={`How we got ${perHundred(apple)}`}>
@@ -273,7 +291,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
                 </span>
                 {income ? (
                   <div className={styles.compareValue}>
-                    <Num kind="calculated" size="md" source="FinPath calculated" value={perHundred(income)}>
+                    <Num kind="calculated" size="md" source="FinPath calculated" value={perHundred(income)} provenance={marginProvenance(income)}>
                       of every $100 in sales
                     </Num>
                     <div className={styles.barTrack} style={{ height: "1rem" }} aria-hidden="true">
@@ -326,6 +344,7 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
           <Unavailable>This line stays empty until Apple’s figures load.</Unavailable>
         )}
       </Section>
+      </Spoiler>
 
       <Section title="Keep in mind" tone="white">
         <Notes
@@ -337,18 +356,22 @@ export function V3MarginLesson({ data }: { data: IncomeLessonData }) {
           more={
             apple ? (
               <>
-                <ProfitMarginLearning
-                  derivation={apple.derivation}
-                  incomeStatement={apple.statement}
-                  part="detail"
-                  presentation={buildMarginPresentation(apple.derivation)}
-                />
-                <p>{apple.marginEvidence.calculation.roundingNote}</p>
+                <SpoilerNote>The full working appears here after you press Reveal or Show me.</SpoilerNote>
+                <Spoiler>
+                  <ProfitMarginLearning
+                    derivation={apple.derivation}
+                    incomeStatement={apple.statement}
+                    part="detail"
+                    presentation={buildMarginPresentation(apple.derivation)}
+                  />
+                  <p>{apple.marginEvidence.calculation.roundingNote}</p>
+                </Spoiler>
               </>
             ) : undefined
           }
         />
       </Section>
+      </AnswerGate>
 
       <LessonPager conceptId="net-profit-margin" />
       <NumberKey dataNote="Income statements from each company’s annual 10-K via SEC company facts. Margins are calculated by FinPath." />

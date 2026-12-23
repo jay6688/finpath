@@ -104,12 +104,19 @@ export async function loadRevenueForAll(registry: SupportedCompany[]): Promise<L
 
 /* ---------------- Home ---------------- */
 
-export type HomeData = { companies: SupportedCompany[]; apple: LatestRevenue | null };
+export type HomeData = {
+  companies: SupportedCompany[];
+  apple: LatestRevenue | null;
+  /** Apple's reviewed, reconciled income statement for the flow chart (V3.1). */
+  appleIncome: IncomeResult | null;
+};
 
 export async function loadHome(): Promise<HomeData> {
   const companies = await loadRegistry();
   const apple = companies.find((company) => company.ticker === "AAPL");
-  return { companies, apple: apple ? await loadRevenue(apple) : null };
+  if (!apple) return { companies, apple: null, appleIncome: null };
+  const [revenue, income] = await Promise.all([loadRevenue(apple), loadIncome(apple, apple.reviewedFiscalYear)]);
+  return { companies, apple: revenue, appleIncome: income };
 }
 
 /* ---------------- Lesson 1 · Business Model ---------------- */
@@ -241,17 +248,26 @@ export type RevenueLessonData = {
   selected: CompanyIdentity | null;
   /** The V2 lesson's own data for the selected company (Work it through). */
   lessonData: CompanyRevenueData | null;
+  /** The same for every reviewed company (by ticker), so lesson 2 can switch company without a reload. */
+  lessonDataByTicker: Record<string, CompanyRevenueData | null>;
   /** Every company's Revenue record, for the comparison. */
   all: LatestRevenue[];
   error: string | null;
 };
 
-export async function loadRevenueLesson(query: string | string[] | undefined): Promise<RevenueLessonData> {
+/** `allCompanies`: also load the lesson body for every company (lesson 2 switches company in place). */
+export async function loadRevenueLesson(
+  query: string | string[] | undefined,
+  { allCompanies = false }: { allCompanies?: boolean } = {},
+): Promise<RevenueLessonData> {
   const registry = await loadRegistry();
   if (registry.length === 0) {
-    return { companies: [], selected: null, lessonData: null, all: [], error: "The company list is unavailable right now." };
+    return { companies: [], selected: null, lessonData: null, lessonDataByTicker: {}, all: [], error: "The company list is unavailable right now." };
   }
   const selected = resolveCompanyQuery(query, registry);
-  const [lessonData, all] = await Promise.all([getCompanyRevenueData(selected), loadRevenueForAll(registry)]);
-  return { companies: registry.map(identity), selected: identity(selected), lessonData, all, error: null };
+  const bodies = allCompanies ? registry : [selected];
+  const [perCompany, all] = await Promise.all([Promise.all(bodies.map(getCompanyRevenueData)), loadRevenueForAll(registry)]);
+  const lessonDataByTicker = Object.fromEntries(bodies.map((company, index) => [company.ticker, perCompany[index]]));
+  const lessonData = lessonDataByTicker[selected.ticker] ?? null;
+  return { companies: registry.map(identity), selected: identity(selected), lessonData, lessonDataByTicker, all, error: null };
 }

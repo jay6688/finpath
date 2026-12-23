@@ -65,6 +65,16 @@ export function CheckupProgress() {
         <b>{filled === null ? "–" : filled}/5</b>
         <span>{filled === null ? "Reading your progress…" : "lines filled in so far"}</span>
       </p>
+      {/* Progress map: filled lines slide in once your saved progress is read (motion 14). */}
+      <div className={styles.progressMeter} aria-hidden="true">
+        {lessonParts.map((part, index) => (
+          <span
+            key={part.number}
+            data-filled={lineFilled(part.number) || undefined}
+            style={{ ["--i" as string]: index }}
+          />
+        ))}
+      </div>
       <ol className={styles.checkup}>
         {lessonParts.map((part) => (
           <li key={part.number} className={styles.checkupRow}>

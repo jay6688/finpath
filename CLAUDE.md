@@ -86,12 +86,17 @@ format, hydration, completion semantics or previous/next routing.
   checkup is Apple's only: on a lesson that can switch company, another
   company's sentence is labelled as its own version (`SayLine company`).
 - Numbers in the body use one decimal (`formatBillions`); exact values belong
-  in receipts and More detail. A gap shown next to rounded numbers is worked
-  out from the rounded numbers (`shownGap`). EPS and P/E keep two decimals.
-- Colour carries evidence meaning: ■ navy reported, ▲ sky calculated,
-  ● orange "you chose it". Orange is reserved for ● plus the home headline
-  question and the primary button hover; V2 accent colours are mapped to
-  neutrals inside `.workBridge`.
+  in receipts and More detail. A gap is worked out from the exact amounts and
+  then rounded, with `unroundedGapNote` beside it. EPS and P/E keep two decimals.
+- Colour carries evidence meaning: ■ navy reported, ▲ sky calculated (always
+  with an outline), ● orange "you chose it". Orange is only for ● and the
+  learner's own numbers; buttons are solid navy and never turn orange on hover
+  or press (V3.1). V2 accent colours are mapped to neutrals inside `.workBridge`.
+  Reported amounts that leave a total (costs, expenses, outflows) are a navy
+  outline around the light neutral `--t-out-fill`, never grey: grey is ○ only.
+- Colours are theme tokens (`styles/theme.css`, light and dark). Display
+  preferences live in `finpath.display-preferences` (`{theme, reduceMotion}`),
+  never in learning progress. Motion follows `components/v3/motion.tsx`.
 - Non-current securities are described by maturity only where the company's
   own filing says so (`nonCurrentSecuritiesBasis`); never as a liquidity claim.
 - `lib/balance-sheet-learning.ts` compares the API's borrowing definition text
