@@ -1,0 +1,126 @@
+/* What readers do on a phone (390 × 844, touch). Waits are always for a state,
+   never for a fixed time, and nothing here measures speed. */
+
+import { api, chart, expect, expectStep, hydrated, open, playThroughAndReplay, test } from "./fixtures.mjs";
+import { lessonCatalog } from "../../src/lib/lesson-catalog.ts";
+
+const lesson = (id) => `/learn/company-analysis/${id}`;
+const storage = (page) =>
+  page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
+
+test("home: the chart starts on scroll, Next reaches the end, Replay goes back to step 1", async ({ page }) => {
+  // A shorter screen, so the chart is clearly below the fold until we scroll to it.
+  await page.setViewportSize({ width: 390, height: 600 });
+  await open(page, "/");
+  await expect(chart(page)).toHaveAttribute("data-play", "pending");
+  await playThroughAndReplay(page);
+});
+
+test("home: tapping the chart draws no focus box", async ({ page }) => {
+  await open(page, "/");
+  await chart(page).evaluate((node) => node.scrollIntoView({ block: "center" }));
+  await expectStep(page, "playing", 1);
+  await chart(page).tap();
+  // The tap was handled: it skips to the end.
+  await expectStep(page, "done", 3);
+  await expect(chart(page)).toHaveCSS("outline-style", "none");
+  await expect(chart(page)).toHaveCSS("-webkit-tap-highlight-color", "rgba(0, 0, 0, 0)");
+});
+
+test("lesson 2: switching company changes the number, the fiscal year and the URL together", async ({ page }) => {
+  await open(page, lesson("revenue"));
+  const number = page.locator("[data-count]");
+  // The last part is the number on screen; the one before it only holds the width.
+  const shown = number.locator("[aria-hidden]").last();
+  await expect(number).toHaveAttribute("data-count", "done");
+  await page.evaluate(() => {
+    window.sameDocument = true;
+  });
+
+  for (const ticker of ["msft", "wmt", "aapl"]) {
+    const { company, series } = await api(`/${ticker}/overview`);
+    const latest = series.at(-1);
+    await page
+      .getByRole("navigation", { name: "Choose a company" })
+      .getByRole("link", { name: ticker.toUpperCase() })
+      .tap();
+    await expect(shown).toHaveText(`$${(latest.value / 1e9).toFixed(1)}B`);
+    await expect(page.getByText(`${company.name} reported · FY${latest.fiscalYear}`).first()).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`\\?company=${ticker}$`));
+  }
+  // Changed in place, not by loading a new page.
+  expect(await page.evaluate(() => window.sameDocument)).toBe(true);
+});
+
+test("lesson 5: the answer is hidden until the reveal, and the guess is never saved", async ({ page }) => {
+  const { statement } = await api("/aapl/income-statements/2025");
+  const amount = (id) => statement.lines.find((line) => line.id === id).value;
+  const answer = ((amount("net-income") / amount("total-net-sales")) * 100).toFixed(1);
+  const main = page.locator("main");
+  const visibleText = () => main.evaluate((node) => node.innerText);
+
+  await open(page, lesson("net-profit-margin"));
+  expect(await visibleText()).not.toContain(answer);
+  const before = await storage(page);
+
+  await page.getByRole("slider").fill("37");
+  await page.getByRole("button", { name: "Reveal", exact: true }).tap();
+  await expect(main).toContainText("You guessed $37");
+  await expect(main.getByText(`Apple kept $${answer}`)).toBeVisible();
+  expect(await storage(page)).toBe(before);
+
+  await page.reload();
+  await hydrated(page);
+  await expect(page.getByRole("button", { name: "Reveal", exact: true })).toBeDisabled();
+  await expect(page.getByRole("slider")).toHaveValue("50");
+  expect(await visibleText()).not.toContain(answer);
+});
+
+test("lesson 7: Next reaches the end and Replay goes back to step 1", async ({ page }) => {
+  await open(page, lesson("investing-financing-cash-flow"));
+  await playThroughAndReplay(page);
+});
+
+test("dark mode stays on after a reload", async ({ page }) => {
+  await open(page, "/");
+  const html = page.locator("html");
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await expect(html).toHaveAttribute("data-theme", "light");
+  const light = await background();
+
+  await page.getByRole("button", { name: "Display" }).tap();
+  await page.getByRole("radio", { name: "Dark" }).tap();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.reload();
+  await hydrated(page);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  expect(await background()).not.toBe(light);
+});
+
+for (const source of ["the site's switch", "the device setting"]) {
+  test(`reduced motion from ${source}: home shows the finished chart and every step`, async ({ page }) => {
+    if (source === "the device setting") await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/");
+    if (source === "the site's switch") {
+      await page.getByRole("button", { name: "Display" }).tap();
+      await page.getByRole("switch", { name: "Reduce motion" }).tap();
+      await page.reload();
+      await hydrated(page);
+    }
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+    await expectStep(page, "done", 3);
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+    const steps = page.locator("ol[aria-live] > li").filter({ visible: true });
+    await expect(steps).toHaveCount(3);
+    for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1");
+  });
+}
+
+test("opening pages never writes learning progress", async ({ page }) => {
+  test.setTimeout(60_000);
+  for (const path of ["/", "/learn", "/explore", "/company/aapl", ...lessonCatalog.map(({ href }) => href)]) {
+    await open(page, path);
+    expect(await page.evaluate(() => localStorage.getItem("finpath.learning-progress")), path).toBeNull();
+  }
+});
