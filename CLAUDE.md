@@ -140,7 +140,8 @@ do not install pnpm globally or run `corepack enable`.
 | Task | Command |
 |---|---|
 | Install web deps | `corepack pnpm install` |
-| Install API deps | `.\.venv\Scripts\python.exe -m pip install -e ".\apps\api[dev]"` |
+| Install API deps | `.\.venv\Scripts\python.exe -m uv export -q --project apps/api --locked --extra dev --no-emit-project --output-file apps/api/var/locked.txt`, then `.\.venv\Scripts\python.exe -m uv pip install -r apps/api/var/locked.txt -e ./apps/api` |
+| Change API deps | edit `apps/api/pyproject.toml`, then `.\.venv\Scripts\python.exe -m uv lock --project apps/api`; commit both files |
 | Web typecheck | `corepack pnpm check:web` (`next typegen && tsc --noEmit`) |
 | Web tests | `corepack pnpm test:web` (`node --test tests/*.test.mjs`) |
 | Web build | `corepack pnpm build:web` |
@@ -151,6 +152,9 @@ do not install pnpm globally or run `corepack enable`.
 | API only | `.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port 8000 --reload` |
 | Web only | `corepack pnpm dev:web` (http://127.0.0.1:3000) |
 
+- `apps/api/uv.lock` is the one list of API package versions: CI, the audit and
+  Vercel all install from it. Do not run `uv sync` on `.venv`: after a Python
+  patch update it deletes and rebuilds the whole environment.
 - Browser tests need Chromium once: `corepack pnpm --dir apps/web exec playwright install --only-shell chromium`.
   They start their own servers on ports 3190 and 8190: the production build and
   the real API with SEC fixtures (`apps/api/tests/browser_server.py`), never SEC

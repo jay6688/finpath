@@ -1,4 +1,4 @@
-# Security fixes for npm and pip still open a pull request (that is switched on
+# Security fixes for npm and uv (the API) still open a pull request (that is switched on
 # in the repository settings); a limit of 0 only turns off routine version bumps.
 version: 2
 updates:
@@ -8,7 +8,7 @@ updates:
       interval: weekly
     open-pull-requests-limit: 0
 
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directory: /apps/api
     schedule:
       interval: weekly

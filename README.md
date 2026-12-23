@@ -82,7 +82,9 @@ From the repository root (`D:\gpt work\finpath`), install the two applications:
 ```text
 corepack pnpm install
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".\apps\api[dev]"
+.\.venv\Scripts\python.exe -m pip install uv==0.13.9
+.\.venv\Scripts\python.exe -m uv export -q --project apps/api --locked --extra dev --no-emit-project --output-file apps/api/var/locked.txt
+.\.venv\Scripts\python.exe -m uv pip install -r apps/api/var/locked.txt -e ./apps/api
 ```
 
 Copy `.env.example` to a new file named `.env`, then add a real project contact
