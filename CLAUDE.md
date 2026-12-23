@@ -144,12 +144,17 @@ do not install pnpm globally or run `corepack enable`.
 | Web typecheck | `corepack pnpm check:web` (`next typegen && tsc --noEmit`) |
 | Web tests | `corepack pnpm test:web` (`node --test tests/*.test.mjs`) |
 | Web build | `corepack pnpm build:web` |
+| Browser tests | `corepack pnpm test:browser` (Playwright; run the web build first) |
 | API tests | `.\.venv\Scripts\python.exe -m pytest apps/api/tests --basetemp apps/api/var/pytest` |
 | All checks | `powershell -File scripts\check.ps1` |
 | Start both servers | `scripts\start-finpath.cmd` (stop: `scripts\stop-finpath.cmd`) |
 | API only | `.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir apps/api --host 127.0.0.1 --port 8000 --reload` |
 | Web only | `corepack pnpm dev:web` (http://127.0.0.1:3000) |
 
+- Browser tests need Chromium once: `corepack pnpm --dir apps/web exec playwright install --only-shell chromium`.
+  They start their own servers on ports 3190 and 8190: the production build and
+  the real API with SEC fixtures (`apps/api/tests/browser_server.py`), never SEC
+  or the deployed API.
 - Keep pytest temp dirs under the ignored `apps/api/var/`.
 - Normal API tests use deterministic fixtures and never call SEC or
   Marketstack. Live tests (`-m live`) need `FINPATH_RUN_LIVE_SEC_TEST=1` or
@@ -223,9 +228,14 @@ companies, and that no page shows an unavailable state it didn't show before.
   (`feat(web): …`, `fix(web): …`, `docs: …`).
 - Never push, deploy, merge, rewrite history, or touch `main` without explicit
   approval for that action.
-- Merging into `main` (including a fast-forward push) is a production release.
-  Wait until the owner explicitly says "可以合并" for that specific change;
-  approval to push a branch is not approval to merge.
+- Merging into `main` is a production release and goes through a pull request:
+  push the branch → open the PR → the `web`, `api` and `browser` checks are all
+  green → the owner explicitly says "可以合并" for that specific change → merge.
+  Never push to `main` directly. Approval to push a branch or open a PR is not
+  approval to merge.
+- Never bypass or switch off a check, and never delete, skip or loosen a test to
+  make it green. If a test really has to change, say why in the PR. A browser
+  test that only passed on its retry is reported, not ignored.
 - Never overwrite or revert unrelated user changes.
 - Unmerged experimental work is preserved as annotated tags, not branches:
   `archive/visual-system-v2` (also contains Stage 1, Stage 2a and the Stage 3

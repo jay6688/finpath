@@ -1,0 +1,81 @@
+# The three checks every pull request into main must pass: web, api, browser.
+# No path filters: a required check that is skipped leaves a pull request waiting forever.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new commit on a pull request cancels its older run; every push to main runs to the end.
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  # Corepack runs the exact pnpm version in package.json ("packageManager").
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # the same major version as the Vercel projects
+          package-manager-cache: false
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm check:web
+      - run: corepack pnpm test:web
+      - run: corepack pnpm build:web
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e "./apps/api[dev]"
+      - run: mkdir -p apps/api/var
+      - run: python -m pytest apps/api/tests -m "not live" --basetemp apps/api/var/pytest
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # the same major version as the Vercel projects
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: corepack pnpm install --frozen-lockfile
+      - run: python -m pip install -e "./apps/api"
+      - run: corepack pnpm --dir apps/web exec playwright install --with-deps --only-shell chromium
+      - run: corepack pnpm build:web
+      - run: corepack pnpm test:browser
+      # Files exist only when a try failed, including one that passed on its retry.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failures
+          path: apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
