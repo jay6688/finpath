@@ -31,6 +31,21 @@ test("home: scrolling unrolls the year, and the words over it follow", async ({ 
   }
 });
 
+test("home: the roll is drawn on a phone without Arial or Times, as on Android", async ({ page }) => {
+  let replaced = 0;
+  await page.route(/\.css(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const css = (await response.text()).replace(/local\([^)]*\)/g, () => {
+      replaced += 1;
+      return 'local("A Font Nobody Has")';
+    });
+    await route.fulfill({ response, body: css });
+  });
+  await open(page, "/");
+  await expect(page.getByRole("region", { name: "Apple’s year on one roll of paper" })).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
+  expect(replaced).toBeGreaterThan(0);
+});
+
 test("home: “Try one now” is lesson 5's question, and playing it finishes nothing", async ({ page }) => {
   await open(page, "/");
   await expect(card(page)).toContainText("Try one now");

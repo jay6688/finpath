@@ -358,6 +358,6 @@
   .body { margin-top: 6px; }
   .foot { padding-top: 7px; }
   .choices { gap: 5px; margin-top: 8px; }
-  .choice { padding: 8px; font-size: 15px; }
+  .choice { padding: 8px 6px; font-size: 15px; }
   .companies { gap: 14px; }
 }

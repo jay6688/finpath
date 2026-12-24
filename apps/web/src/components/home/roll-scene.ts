@@ -50,13 +50,16 @@ const smooth = (from: number, to: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 
-/** The real family names next/font made for these variables, loaded before anything is drawn. */
+/** The real family names next/font made for these variables, loaded before anything is drawn.
+    Only the first of each: the fallbacks are fonts like Arial, which Android and Linux don't have, and asking
+    for one that is missing is an error. A font that fails to load is no reason to give up the drawing either. */
 async function loadFonts() {
   const style = getComputedStyle(document.documentElement);
   const family = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   const fonts = { display: family("--c-display", "serif"), body: family("--c-body", "sans-serif"), number: family("--c-num", "monospace") };
-  await Promise.all(
-    [`600 40px ${fonts.display}`, `400 40px ${fonts.body}`, `500 40px ${fonts.number}`, `700 40px ${fonts.number}`].map((font) => document.fonts.load(font)),
+  const own = (families: string) => families.split(",")[0];
+  await Promise.allSettled(
+    [`600 40px ${own(fonts.display)}`, `400 40px ${own(fonts.body)}`, `500 40px ${own(fonts.number)}`, `700 40px ${own(fonts.number)}`].map((font) => document.fonts.load(font)),
   );
   return fonts;
 }
