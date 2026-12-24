@@ -9,41 +9,48 @@ const lesson = (id) => `/learn/company-analysis/${id}`;
 const storage = (page) =>
   page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
 
-test("home: scrolling unrolls the year, and the words over it follow", async ({ page }) => {
-  const said = [];
-  page.on("console", (message) => said.push(message.text()));
-  await open(page, "/");
-  const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
-  // "flat" means the drawing failed; the page says why in the console.
-  await expect.poll(async () => ((await year.getAttribute("data-look")) === "flat" ? `flat: ${said.join(" | ")}` : await year.getAttribute("data-drawn")), { timeout: 20_000 }).toBe("true");
-  const words = year.locator("[data-words]");
-  const { series } = await api("/aapl/overview");
-  const shown = [
-    [0, "Learn to read a company’s money."],
-    [0.5, `$${(series.at(-1).value / 1e9).toFixed(1)}B`],
-    [1, "In lesson 4 you make these cuts yourself."],
-  ];
-  for (const [index, [progress, text]] of shown.entries()) {
-    await year.evaluate((node, share) => scrollTo({ top: (node.offsetHeight - innerHeight) * share, behavior: "instant" }), progress);
-    await expect(words.nth(index)).toHaveAttribute("data-on", "true");
-    await expect(words.nth(index)).toContainText(text);
-    await expect(words.nth(index)).toBeInViewport();
-  }
-});
+test.describe("Home's roll of paper", () => {
+  // CI has no graphics card, so the processor draws the 3D. Three times as many pixels would only make it slow:
+  // what is checked here is where the words are and that the roll is drawn.
+  test.use({ deviceScaleFactor: 1 });
+  test.setTimeout(90_000);
 
-test("home: the roll is drawn on a phone without Arial or Times, as on Android", async ({ page }) => {
-  let replaced = 0;
-  await page.route(/\.css(\?|$)/, async (route) => {
-    const response = await route.fetch();
-    const css = (await response.text()).replace(/local\([^)]*\)/g, () => {
-      replaced += 1;
-      return 'local("A Font Nobody Has")';
-    });
-    await route.fulfill({ response, body: css });
+  test("home: scrolling unrolls the year, and the words over it follow", async ({ page }) => {
+    const said = [];
+    page.on("console", (message) => said.push(message.text()));
+    await open(page, "/");
+    const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
+    // "flat" means the drawing failed; the page says why in the console.
+    await expect.poll(async () => ((await year.getAttribute("data-look")) === "flat" ? `flat: ${said.join(" | ")}` : await year.getAttribute("data-drawn")), { timeout: 20_000 }).toBe("true");
+    const words = year.locator("[data-words]");
+    const { series } = await api("/aapl/overview");
+    const shown = [
+      [0, "Learn to read a company’s money."],
+      [0.5, `$${(series.at(-1).value / 1e9).toFixed(1)}B`],
+      [1, "In lesson 4 you make these cuts yourself."],
+    ];
+    for (const [index, [progress, text]] of shown.entries()) {
+      await year.evaluate((node, share) => scrollTo({ top: (node.offsetHeight - innerHeight) * share, behavior: "instant" }), progress);
+      await expect(words.nth(index)).toHaveAttribute("data-on", "true");
+      await expect(words.nth(index)).toContainText(text);
+      await expect(words.nth(index)).toBeInViewport();
+    }
   });
-  await open(page, "/");
-  await expect(page.getByRole("region", { name: "Apple’s year on one roll of paper" })).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
-  expect(replaced).toBeGreaterThan(0);
+
+  test("home: the roll is drawn on a phone without Arial or Times, as on Android", async ({ page }) => {
+    let replaced = 0;
+    await page.route(/\.css(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text()).replace(/local\([^)]*\)/g, () => {
+        replaced += 1;
+        return 'local("A Font Nobody Has")';
+      });
+      await route.fulfill({ response, body: css });
+    });
+    await open(page, "/");
+    await expect(page.getByRole("region", { name: "Apple’s year on one roll of paper" })).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
+    expect(replaced).toBeGreaterThan(0);
+  });
 });
 
 test("home: “Try one now” is lesson 5's question, and playing it finishes nothing", async ({ page }) => {
