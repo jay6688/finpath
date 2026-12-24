@@ -21,7 +21,7 @@
   margin: 0;
   color: var(--fp-v2-ink-soft);
   font-family: var(--fp-v2-font-number);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -67,7 +67,7 @@
 .intermediate small,
 .childHeading small {
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -121,7 +121,7 @@
 .groupButton em {
   grid-column: 1 / -1;
   color: var(--fp-v2-cobalt);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   font-style: normal;
   font-weight: 850;
 }
@@ -179,7 +179,7 @@
   position: absolute;
   inset: 50% .15rem auto auto;
   color: white;
-  font-size: .65rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   line-height: 1;
   transform: translateY(-52%);
@@ -195,7 +195,7 @@
   display: block;
   color: var(--fp-v2-ink-soft);
   font-family: var(--fp-v2-font-number);
-  font-size: .62rem;
+  font-size: 0.8125rem;
   text-align: right;
 }
 
@@ -209,7 +209,7 @@
 }
 
 .intermediate span {
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 
@@ -225,7 +225,7 @@
   padding: .65rem .75rem;
   color: var(--fp-v2-ink-soft);
   background: var(--fp-v2-neutral);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -323,7 +323,7 @@
   display: block;
   color: var(--fp-v2-ink-soft);
   font-family: var(--fp-v2-font-number);
-  font-size: .6rem;
+  font-size: 0.8125rem;
   text-align: right;
 }
 
@@ -388,5 +388,5 @@
 .rounding {
   margin: var(--fp-v2-space-3) 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }

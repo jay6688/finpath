@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { V3CheckupLesson } from "@/components/v3/lesson-checkup";
+import { CheckupLesson } from "@/components/lessons/lesson-checkup";
 import { loadCheckup } from "@/lib/v3-data-c";
 
 export const metadata: Metadata = {
@@ -20,5 +20,5 @@ export default async function Page({
   const requested = (await searchParams).company;
   const company = (Array.isArray(requested) ? requested[0] : requested)?.toLowerCase();
   if (company && company !== "aapl") redirect("/learn/company-analysis/capstone");
-  return <V3CheckupLesson data={await loadCheckup()} />;
+  return <CheckupLesson data={await loadCheckup()} />;
 }

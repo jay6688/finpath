@@ -31,7 +31,7 @@
 .period {
   margin: var(--fp-v2-space-3) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -48,7 +48,7 @@
   padding-top: var(--fp-v2-space-3);
   color: var(--fp-v2-ink-soft);
   border-top: 1px solid var(--fp-v2-line);
-  font-size: .78rem;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
@@ -75,7 +75,7 @@
 
 .completionGate span {
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .completionGate button,
@@ -156,7 +156,7 @@
 .understanding fieldset > p {
   margin: var(--fp-v2-space-2) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }
 
 .choices {
@@ -246,19 +246,19 @@
 
 .recordMeta dt {
   color: var(--fp-v2-ink-soft);
-  font-size: .64rem;
+  font-size: 0.8125rem;
 }
 
 .recordMeta dd {
   overflow-wrap: anywhere;
-  font-size: .76rem;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 
 .recordMeta > p {
   margin: var(--fp-v2-space-3) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -272,7 +272,7 @@
 .recordTable td {
   padding: .65rem var(--fp-v2-space-4);
   border-top: 1px solid var(--fp-v2-line);
-  font-size: .74rem;
+  font-size: 0.8125rem;
 }
 
 .recordTable th {
@@ -305,12 +305,12 @@
 
 .mobileRecords span {
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
 }
 
 .mobileRecords strong {
   font-family: var(--fp-v2-font-number);
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -325,7 +325,7 @@
 .retrievedNote {
   margin: 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -383,5 +383,5 @@
   margin: 0;
   padding: var(--fp-v2-space-3) var(--fp-v2-space-4);
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }

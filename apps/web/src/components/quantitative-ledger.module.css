@@ -38,14 +38,14 @@
 
 .heading > span {
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .scaleNote {
   margin: 0;
   padding: var(--fp-v2-space-3) var(--fp-v2-space-4) 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }
 
 .figure {
@@ -75,7 +75,7 @@
 
 .reference small {
   color: var(--fp-v2-ink-soft);
-  font-size: .66rem;
+  font-size: 0.8125rem;
 }
 
 .referenceBar {
@@ -182,7 +182,7 @@
   border: 1px solid var(--fp-v2-violet);
   border-radius: 999px;
   content: "−";
-  font-size: .62rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   line-height: .55rem;
   text-align: center;
@@ -250,7 +250,7 @@
 
 .lineControl strong,
 .result strong {
-  font-size: .78rem;
+  font-size: 0.875rem;
 }
 
 .lineControl small,
@@ -258,14 +258,14 @@
 .lineControl em,
 .result em {
   color: var(--fp-v2-ink-soft);
-  font-size: .64rem;
+  font-size: 0.8125rem;
   font-style: normal;
 }
 
 .lineControl b,
 .result b {
   font-family: var(--fp-v2-font-number);
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -287,8 +287,8 @@
 
 .transformation {
   padding: var(--fp-v2-space-4);
-  color: var(--fp-v2-paper);
-  background: var(--fp-v2-ink);
+  color: var(--t-ink);
+  background: var(--t-shade);
 }
 
 .transformation header {
@@ -298,7 +298,7 @@
 }
 
 .transformation header p {
-  color: #d2dedb;
+  color: var(--t-ink-soft);
 }
 
 .transformation h3 {
@@ -315,7 +315,7 @@
   color: var(--fp-v2-ink);
   background: var(--fp-v2-ivory);
   border-radius: var(--fp-v2-radius-control);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   font-weight: 850;
 }
 
@@ -331,15 +331,15 @@
   padding: .65rem;
   display: grid;
   gap: .15rem;
-  background: color-mix(in srgb, var(--fp-v2-paper) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--fp-v2-paper) 20%, transparent);
+  background: var(--t-card);
+  border: 1px solid var(--t-rule);
   border-radius: var(--fp-v2-radius-control);
 }
 
 .equation small,
 .equation em {
-  color: #d2dedb;
-  font-size: .64rem;
+  color: var(--t-ink-soft);
+  font-size: 0.8125rem;
   font-style: normal;
 }
 
@@ -350,33 +350,33 @@
 }
 
 .equation > i {
-  color: #9db3ae;
+  color: var(--t-ink-soft);
   font-style: normal;
   text-align: center;
   transform: rotate(90deg);
 }
 
 .equation [data-role="signed-adjustment"] strong {
-  color: #ddd1ed;
+  color: var(--t-ink);
 }
 
 .transformation > p {
   max-width: 56rem;
   margin: var(--fp-v2-space-4) 0 0;
-  color: #edf3f1;
+  color: var(--t-ink);
   font-size: .84rem;
   line-height: 1.65;
 }
 
 .boundary {
   padding-top: var(--fp-v2-space-3);
-  border-top: 1px solid color-mix(in srgb, var(--fp-v2-paper) 20%, transparent);
+  border-top: 1px solid var(--t-rule);
 }
 
 .boundary strong {
   display: block;
-  color: #d2dedb;
-  font-size: .62rem;
+  color: var(--t-ink-soft);
+  font-size: 0.8125rem;
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -458,6 +458,6 @@
 
   .equation em,
   .equation small {
-    font-size: 0.66rem;
+    font-size: 0.8125rem;
   }
 }

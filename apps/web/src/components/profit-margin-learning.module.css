@@ -31,7 +31,7 @@
 .period {
   margin: var(--fp-v2-space-3) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -84,7 +84,7 @@
 .application fieldset > p {
   margin: var(--fp-v2-space-2) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }
 
 .choices {
@@ -164,7 +164,7 @@
 .retrievedNote {
   margin: 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 

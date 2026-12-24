@@ -47,7 +47,7 @@
   justify-content: space-between;
   gap: var(--fp-v2-space-2);
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .referenceHeader h3 {
@@ -60,7 +60,7 @@
 
 .provenance {
   color: var(--fp-v2-cobalt);
-  font-size: .65rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -76,7 +76,7 @@
 
 .topLine span {
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .topLine strong {
