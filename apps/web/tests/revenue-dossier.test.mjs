@@ -112,10 +112,10 @@ test("V3 Explore gives every reviewed company the same page, gated by its own ca
   const [companyPage, exploreData, explore] = await Promise.all([
     readSource("app/company/[ticker]/page.tsx"),
     readSource("lib/v3-explore.ts"),
-    readSource("components/v3/explore.tsx"),
+    readSource("components/company/company.tsx"),
   ]);
 
-  assert.match(companyPage, /<V3Explore data=\{data\} \/>/);
+  assert.match(companyPage, /<CompanyPage data=\{data\} \/>/);
   assert.doesNotMatch(companyPage, /isApple|LegacyCompanyResearch/);
   assert.match(exploreData, /getCompanyRevenueData\(company\)/);
   assert.match(exploreData, /can\.incomeStatement \? loadIncome/);

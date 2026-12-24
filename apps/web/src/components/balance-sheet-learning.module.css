@@ -30,7 +30,7 @@
 .period {
   margin: var(--fp-v2-space-3) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -71,7 +71,7 @@
 
 .timeFrame article span {
   color: var(--fp-v2-ink-soft);
-  font-size: .62rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   letter-spacing: .05em;
   text-transform: uppercase;
@@ -101,7 +101,7 @@
 .frame figcaption > p:last-child {
   margin: 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }
 
 .assetReference {
@@ -117,7 +117,7 @@
 
 .assetReference span:first-child {
   color: var(--fp-v2-cobalt);
-  font-size: .62rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   letter-spacing: .05em;
 }
@@ -139,7 +139,7 @@
 .equals {
   padding: .55rem 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .6rem;
+  font-size: 0.8125rem;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -184,7 +184,7 @@
 
 .claimRows > div > span:nth-child(2) {
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
 }
 
 .inspection {
@@ -285,7 +285,7 @@
 .application fieldset > p {
   margin: var(--fp-v2-space-2) 0 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }
 
 .choices {
@@ -360,7 +360,7 @@
 .retrievedNote {
   margin: 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -415,5 +415,5 @@
 .rounding {
   margin: var(--fp-v2-space-3) 0;
   color: var(--fp-v2-ink-soft);
-  font-size: .75rem;
+  font-size: 0.875rem;
 }

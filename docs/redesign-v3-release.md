@@ -1,5 +1,8 @@
 # FinPath Redesign V3
 
+> History. The lesson pages were rebuilt as the V6 paper desk; see
+> [`v6-paper-desk.md`](v6-paper-desk.md).
+
 Built on `redesign-v3-rollout` from the c2 prototype, in four phases (A–D),
 each reviewed by the owner. Not merged into `main` until the owner says
 "可以合并"; merging is the release.

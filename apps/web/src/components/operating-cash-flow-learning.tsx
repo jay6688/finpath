@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { roundedSumNote } from "@/components/v3/format";
-import { shortCompanyName } from "@/components/v3/ui";
+import { shortCompanyName } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { ProfitToCashTrace } from "@/components/profit-to-cash-trace";
 import { cashLessonContent, lineCopyFor } from "@/content/cash-flow-lessons";

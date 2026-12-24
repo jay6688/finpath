@@ -222,15 +222,15 @@ test("Lesson 10 is an Apple-only statement connection trace with truthful bounda
     readSource("components/three-statements-learning.tsx"),
     readSource("lib/lesson-catalog.ts"),
     readSource("lib/learning-progress.ts"),
-    readSource("components/v3/pager.tsx"),
+    readSource("components/paper/lesson-page.tsx"),
     readSource("lib/three-statements-data.ts"),
   ]);
 
   const [loaderV3, lessonV3] = await Promise.all([
     readSource("lib/v3-data-b.ts"),
-    readSource("components/v3/lesson-position.tsx"),
+    readSource("components/lessons/lesson-position.tsx"),
   ]);
-  assert.match(page, /<V3ThreeStatementsLesson/);
+  assert.match(page, /<ThreeStatementsLesson data=/);
   assert.match(lessonV3, /checked this connection for \$\{apple10K\(connection\?\.filing\.fiscalYear\)\} only/i);
   assert.match(loaderV3, /company\.ticker === "AAPL" && company\.capabilities\.threeStatements/);
   assert.doesNotMatch(page, /CompanyExampleSelector|searchParams/);

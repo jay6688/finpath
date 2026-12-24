@@ -144,12 +144,12 @@ test("lesson copy preserves weighted-average, reported-vs-verification, and mark
     readSource("app/learn/company-analysis/eps-and-share-count/page.tsx"),
     readSource("components/eps-share-count-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/v3/ui.tsx"),
+    readSource("components/paper/company-choice.tsx"),
   ]);
 
   assert.match(page, /searchParams/);
-  const v3Lesson = await readSource("components/v3/lesson-per-share.tsx");
-  assert.match(v3Lesson, /<CompanySwitcher[^]*\?company=\$\{slug\}/);
+  const v3Lesson = await readSource("components/lessons/lesson-per-share.tsx");
+  assert.match(v3Lesson, /<CompanySwitch companies=\{data\.companies\} selected=\{data\.selected\} href=\{getLesson\(id\)\.href\}/);
   assert.match(lesson, /weighted-average basic shares/i);
   assert.match(lesson, /not (?:the same as )?(?:a )?share price/i);
   assert.match(lesson, /not automatically the share count[^]*Market Cap/i);
@@ -160,7 +160,7 @@ test("lesson copy preserves weighted-average, reported-vs-verification, and mark
   assert.match(evidence, /FinPath verification/);
   assert.match(evidence, /eps\.unit/);
   // Company switching is a plain link that keeps the lesson and changes ?company=.
-  assert.match(selector, /export function CompanySwitcher[^]*<Link[^]*href=\{hrefFor\(company\.slug\)\}/);
+  assert.match(selector, /export function CompanySwitch\([^]*<Link[^]*href=\{`\$\{href\}\?company=\$\{company\.slug\}`\}/);
 });
 
 test("Explore adds an EPS snapshot and preserves the selected company in its deep link", async () => {
@@ -169,8 +169,8 @@ test("Explore adds an EPS snapshot and preserves the selected company in its dee
     readSource("lib/api.ts"),
   ]);
 
-  assert.match(companyPage, /<V3Explore/);
-  const [explore, exploreData] = await Promise.all([readSource("components/v3/explore.tsx"), readSource("lib/v3-explore.ts")]);
+  assert.match(companyPage, /<CompanyPage data=\{data\} \/>/);
+  const [explore, exploreData] = await Promise.all([readSource("components/company/company.tsx"), readSource("lib/v3-explore.ts")]);
   assert.match(exploreData, /can\.earningsPerShare/);
   assert.match(explore, /Diluted EPS/);
   assert.match(explore, /eps-and-share-count\$\{q\}/);
@@ -183,8 +183,8 @@ test("React source contains no hard-coded company EPS or share-count fallback va
   const sources = await Promise.all([
     readSource("components/eps-share-count-learning.tsx"),
     readSource("components/eps-evidence-inspector.tsx"),
-    readSource("components/v3/explore.tsx"),
-    readSource("components/v3/lesson-per-share.tsx"),
+    readSource("components/company/company.tsx"),
+    readSource("components/lessons/lesson-per-share.tsx"),
     readSource("app/learn/company-analysis/eps-and-share-count/page.tsx"),
   ]);
   const combined = sources.join("\n");

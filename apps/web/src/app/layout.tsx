@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AppNavigation } from "@/components/app-navigation";
-import { DisplayMenu } from "@/components/display-menu";
-import { DisplayPreferencesSync } from "@/components/display-preferences";
 import shellStyles from "@/components/app-shell.module.css";
+import { DisplayPreferencesSync } from "@/components/display-preferences";
 import { LearningProgressProvider } from "@/components/learning-progress-provider";
-import { interTight, manrope, syne } from "@/components/v3/fonts";
+import { fontVariables } from "@/components/paper/fonts";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { displayPreferencesScript } from "@/lib/display-preferences";
 
 import "@/styles/visual-system-v2.css";
@@ -15,21 +15,17 @@ import "./globals.css";
 import "@/styles/theme.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://finpath-web.vercel.app"),
   title: {
     default: "FinPath",
     template: "%s · FinPath",
   },
-  description: "Understand money and investing through real companies and clear explanations.",
+  description: "Learn to read a company’s money in 15 short lessons, with real numbers from Apple, Microsoft and Walmart.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${syne.variable} ${manrope.variable} ${interTight.variable}`}
-      data-theme="light"
-      suppressHydrationWarning
-    >
+    <html lang="en" className={fontVariables} data-theme="light" suppressHydrationWarning>
       <head>
         {/* Sets the theme and motion preference before first paint (no flash of the wrong theme). */}
         <script dangerouslySetInnerHTML={{ __html: displayPreferencesScript }} />
@@ -40,16 +36,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           Skip to content
         </a>
         <LearningProgressProvider>
-          <header className={shellStyles.header}>
-            <div className={shellStyles.headerInner}>
-              <Link className={shellStyles.brand} href="/" aria-label="FinPath home">
-                <span>FINPATH</span>
-              </Link>
-              <AppNavigation variant="desktop" />
-              <DisplayMenu />
-            </div>
-          </header>
+          <SiteHeader />
           <main className={shellStyles.main} id="main-content" tabIndex={-1}>{children}</main>
+          <SiteFooter />
           <AppNavigation variant="mobile" />
         </LearningProgressProvider>
       </body>

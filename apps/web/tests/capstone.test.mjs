@@ -312,11 +312,11 @@ test("Lesson 15 extends version-1 progress without erasing prior lessons", () =>
 test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and completion explicit", async () => {
   const [page, lesson, component, data, loader, home] = await Promise.all([
     readSource("app/learn/company-analysis/capstone/page.tsx"),
-    readSource("components/v3/lesson-checkup.tsx"),
-    readSource("components/v3/checkup.tsx"),
+    readSource("components/lessons/lesson-checkup.tsx"),
+    readSource("components/lessons/checkup-desk.tsx"),
     readSource("lib/capstone-data.ts"),
     readSource("lib/v3-data-c.ts"),
-    readSource("components/v3/progress.tsx"),
+    readSource("components/home/progress.tsx"),
   ]);
   const production = `${page}\n${lesson}\n${component}\n${data}`;
 
@@ -330,39 +330,46 @@ test("Capstone source keeps evidence explicit, Apple-only, locally drafted, and 
   assert.doesNotMatch(`${data}${loader}`, /getMarketPrice|Marketstack|MARKETSTACK_ACCESS_KEY/);
   // Apple only: any other company falls back to Apple's checkup.
   assert.match(page, /redirect\("\/learn\/company-analysis\/capstone"\)/);
-  assert.doesNotMatch(`${page}${lesson}`, /CompanySwitcher|CompanyExampleSelector/);
-  assert.match(component, /Your view: \{view\.question\}/);
-  assert.match(component, /Finish my checkup/);
+  assert.doesNotMatch(`${page}${lesson}`, /CompanySwitch|CompanyExampleSelector/);
+  assert.match(component, /Line \{step\}, your view/);
+  assert.match(component, /\{view\.question\}/);
+  assert.match(component, /Tear it off/);
   assert.equal((component.match(/markExplored\(\["capstone"\]\)/g) ?? []).length, 1);
-  assert.match(production, /Not assessed from verified market evidence/);
+  assert.match(component, /Left out on purpose\. You chose not to set a price\./);
   assert.match(component, /A price per share you choose/);
   assert.match(component, /Leave the price out/);
   assert.match(lesson, /The price on line 5 is one you chose/);
   assert.match(component, /clearCapstoneDraft/);
   assert.match(component, /Saved only in this browser, for this filing/);
-  assert.doesNotMatch(component, /type="range"/);
+  // The slider only sets a price: it starts at a neutral place and never fills in line 5 by itself.
+  assert.equal((component.match(/type="range"/g) ?? []).length, 1);
+  assert.match(component, /onChange=\{\(event\) => setPrice\(event\.currentTarget\.value\)\}/);
+  assert.match(component, /createEmptyCapstoneDraft\(\{ company, accession \}\)/);
   assert.match(home, /Course complete: review your checkup/);
-  assert.match(home, /Filled/);
+  assert.match(home, /of 5 lines printed so far/);
   assert.doesNotMatch(production, /current P\/E[^]*\$|current Market Cap[^]*\$/i);
   assert.doesNotMatch(production, /\bLLM\b|generateText|chatCompletion/i);
 });
 
 test("Capstone completion is learner-owned and has no score, forced weakness, or verdict", async () => {
-  const [component, lesson, styles] = await Promise.all([
-    readSource("components/v3/checkup.tsx"),
-    readSource("components/v3/lesson-checkup.tsx"),
-    readSource("components/v3/v3.module.css"),
+  const [component, lesson, styles, views] = await Promise.all([
+    readSource("components/lessons/checkup-desk.tsx"),
+    readSource("components/lessons/lesson-checkup.tsx"),
+    readSource("components/paper/lesson.module.css"),
+    readSource("components/lessons/checkup-views.ts"),
   ]);
 
   assert.match(component, /validateCapstoneCompletion\(draft\)/);
-  assert.match(component, /disabled=\{!completion\.complete \|\| finished\}/);
+  // The last button says what is still missing instead of finishing.
+  assert.match(component, /if \(!completion\.complete\) return;\s*markExplored\(\["capstone"\]\);/);
+  assert.match(component, /aria-disabled=\{\(step === FINISH && !completion\.complete\) \|\| undefined\}/);
   assert.match(lesson, /FinPath doesn’t grade them/);
   assert.match(component, /records that you worked through the course, not whether your views are right/);
   // Stances stay the Capstone model's; only the wording per question changes.
   assert.match(component, /stanceOrder: JudgmentStance\[\] = \["strong", "weak", "uncertain"\]/);
-  assert.match(component, /uncertain: "Not sure"/);
+  assert.match(views, /uncertain: "Not sure"/);
   assert.doesNotMatch(component, /onChange=\{[^}]*markExplored/);
   assert.doesNotMatch(component, /\b(?:points|XP|badge|confetti|company rating)\b/i);
   assert.doesNotMatch(component, />\s*(?:Buy|Sell|Hold|Strong company|Weak company|Good investment|Bad investment)\s*</i);
-  assert.match(styles, /\.doneStep button:disabled\s*\{[^}]*color:[^;]+;[^}]*background:[^;]+;/s);
+  assert.match(styles, /\.action\[aria-disabled[^{]*\{[^}]*(?:color|background|opacity):/s);
 });

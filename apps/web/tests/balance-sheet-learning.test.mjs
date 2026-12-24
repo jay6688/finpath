@@ -501,17 +501,17 @@ test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", a
     readFile(new URL("../src/app/company/[ticker]/page.tsx", import.meta.url), "utf8"),
   ]);
 
-  // V3 page: the loader validates and builds; the V3 lesson places the V2 body.
+  // The loader validates and builds; the lesson page places the practice under the desk.
   const [loaderV3, lessonV3] = await Promise.all([
     readFile(new URL("../src/lib/v3-data-b.ts", import.meta.url), "utf8"),
-    readFile(new URL("../src/components/v3/lesson-position.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/lessons/lesson-position.tsx", import.meta.url), "utf8"),
   ]);
-  assert.match(page, /<V3BalanceSheetLesson/);
+  assert.match(page, /<BalanceSheetLesson data=/);
   assert.match(page, /searchParams/);
-  assert.match(lessonV3, /<CompanySwitcher/);
+  assert.match(lessonV3, /<CompanySwitch companies=\{data\.companies\} selected=\{data\.selected\} href=\{getLesson\("balance-sheet"\)\.href\}/);
   assert.match(loaderV3, /validateBalanceSheetForLesson/);
   assert.match(loaderV3, /buildBalanceSheetPresentation/);
-  assert.match(lessonV3, /<BalanceSheetLearning[^>]*presentation=\{current\.position\}/);
+  assert.match(lessonV3, /<BalanceSheetLearning[^>]*presentation=\{entry\.position\}/);
   assert.match(component, /owned and owed at one\s+reporting\s+date/i);
   assert.match(component, /resources recognized on the Balance Sheet/i);
   assert.match(component, /obligations recognized on the Balance Sheet/i);
@@ -531,8 +531,8 @@ test("Lesson 08 teaches snapshot, exact equation, cash and equity boundaries", a
   assert.match(catalog, /number: 8/);
   assert.match(progress, /balance-sheet/);
   // V3 Explore shows the position as a sourced table and links to the lesson.
-  assert.match(companyPage, /<V3Explore/);
-  const explore = await readFile(new URL("../src/components/v3/explore.tsx", import.meta.url), "utf8");
+  assert.match(companyPage, /<CompanyPage data=\{data\} \/>/);
+  const explore = await readFile(new URL("../src/components/company/company.tsx", import.meta.url), "utf8");
   assert.match(explore, /What it owns and owes/);
   assert.match(explore, /\/learn\/company-analysis\/balance-sheet\$\{q\}/);
   assert.doesNotMatch(`${page}${component}${companyPage}${explore}`, /359241000000|758376000000|284668000000/);

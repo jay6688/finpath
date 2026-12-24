@@ -8,14 +8,14 @@
 .fraction, .instantContrast, .boundaries, .completion { padding: var(--fp-v2-space-4); background: var(--fp-v2-paper); border: 1px solid var(--fp-v2-line); border-radius: var(--fp-v2-radius-object); }
 .fraction { display: grid; gap: var(--fp-v2-space-5); }
 .fractionHeading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--fp-v2-space-3); }
-.fractionHeading span { color: var(--fp-v2-ink-soft); font-size: .68rem; }
+.fractionHeading span { color: var(--fp-v2-ink-soft); font-size: 0.8125rem; }
 .fractionHeading h3 { margin: .25rem 0 0; font-family: var(--fp-v2-font-concept); font-size: 1.5rem; font-weight: 500; }
 .fractionHeading > strong { font-family: var(--fp-v2-font-number); font-size: clamp(2rem, 8vw, 4rem); font-variant-numeric: tabular-nums; }
-.fractionHeading > strong small { display: block; color: var(--fp-v2-ink-soft); font-size: .65rem; text-align: right; }
+.fractionHeading > strong small { display: block; color: var(--fp-v2-ink-soft); font-size: 0.8125rem; text-align: right; }
 .equation { display: grid; grid-template-rows: auto auto auto; gap: var(--fp-v2-space-3); align-items: stretch; }
 .equation > div { padding: var(--fp-v2-space-4); display: grid; gap: .35rem; background: var(--fp-v2-neutral); border-top: 4px solid var(--fp-v2-cobalt); }
 .equation > b { align-self: center; justify-self: center; font-family: var(--fp-v2-font-number); font-size: 1.5rem; }
-.equation span, .equation small { color: var(--fp-v2-ink-soft); font-size: .66rem; overflow-wrap: anywhere; }
+.equation span, .equation small { color: var(--fp-v2-ink-soft); font-size: 0.8125rem; overflow-wrap: anywhere; }
 .equation > div { min-width: 0; }
 .equation strong { font-family: var(--fp-v2-font-number); font-size: clamp(1.1rem, 4vw, 1.6rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .equation .denominator { border-top-color: var(--fp-v2-coral); }
@@ -32,7 +32,7 @@
 .completion { display: grid; gap: var(--fp-v2-space-4); border-left: 4px solid var(--fp-v2-jade); }
 .completion fieldset { margin: 0; padding: 0; display: grid; gap: var(--fp-v2-space-2); border: 0; }
 .completion legend { font-family: var(--fp-v2-font-concept); font-size: 1.25rem; font-weight: 500; }
-.completion fieldset > p { margin: .25rem 0 var(--fp-v2-space-2); color: var(--fp-v2-ink-soft); font-size: .72rem; }
+.completion fieldset > p { margin: .25rem 0 var(--fp-v2-space-2); color: var(--fp-v2-ink-soft); font-size: 0.8125rem; }
 .completion label { position: relative; }
 .completion input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .completion label span { min-block-size: var(--fp-v2-touch); padding: .75rem; display: flex; align-items: center; border: 1px solid var(--fp-v2-line); border-radius: var(--fp-v2-radius-control); cursor: pointer; }

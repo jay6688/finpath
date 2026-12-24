@@ -41,7 +41,7 @@
 .heading > span,
 .derivation header span {
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .meaning {
@@ -59,7 +59,7 @@
 
 .meaning small {
   color: var(--fp-v2-ink-soft);
-  font-size: .68rem;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
@@ -89,7 +89,7 @@
   justify-content: space-between;
   gap: var(--fp-v2-space-3);
   color: var(--fp-v2-ink-soft);
-  font-size: .72rem;
+  font-size: 0.8125rem;
 }
 
 .figure figcaption strong {
@@ -151,7 +151,7 @@
   margin-top: .45rem;
   color: var(--fp-v2-ink-soft);
   font-family: var(--fp-v2-font-number);
-  font-size: .72rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -179,7 +179,7 @@
   display: grid;
   gap: var(--fp-v2-space-2);
   color: var(--fp-v2-ink-soft);
-  font-size: .7rem;
+  font-size: 0.8125rem;
 }
 
 .scaleKey span {
@@ -252,13 +252,13 @@
 }
 
 .anchorGrid span {
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-weight: 850;
 }
 
 .anchorGrid em {
   color: var(--fp-v2-ink-soft);
-  font-size: .66rem;
+  font-size: 0.8125rem;
   font-style: normal;
 }
 
@@ -321,7 +321,7 @@
 .derivation small,
 .derivation em {
   color: var(--fp-v2-ink-soft);
-  font-size: .64rem;
+  font-size: 0.8125rem;
   font-style: normal;
 }
 
@@ -399,6 +399,6 @@
     align-items: start;
     gap: 0.2rem;
     padding: 0.55rem;
-    font-size: 0.78rem;
+    font-size: 0.875rem;
   }
 }

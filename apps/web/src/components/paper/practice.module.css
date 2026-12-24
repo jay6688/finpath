@@ -1,0 +1,157 @@
+/* The older lesson exercises under "Practice more" and "More detail", printed
+   as quiet forms. Colour carries evidence only, so their own accents become
+   neutrals; the sign and the words still say which way an amount goes. */
+
+.bridge {
+  --fp-v2-jade: var(--t-ink);
+  --fp-v2-jade-soft: var(--t-shade);
+  --fp-v2-neutral: var(--t-bone);
+  --fp-v2-cobalt: var(--t-ink-soft);
+  --fp-v2-cobalt-soft: var(--t-bone);
+  --fp-v2-coral: var(--t-ink);
+  --fp-v2-coral-ink: var(--t-ink);
+  --fp-v2-coral-soft: var(--t-shade);
+  --fp-v2-amber: var(--t-ink-soft);
+  --fp-v2-amber-ink: var(--t-ink);
+  --fp-v2-amber-soft: var(--t-shade);
+  --fp-v2-violet: var(--t-ink-soft);
+  --fp-v2-violet-soft: var(--t-shade);
+  --fp-v2-research: var(--t-ink-soft);
+  --fp-v2-shadow-attached: none;
+  --fp-v2-type-display: clamp(1.5rem, 2.4vw, 2rem);
+  --fp-v2-type-object: clamp(1.35rem, 2.2vw, 1.8rem);
+  --fp-v2-type-section: clamp(1.2rem, 2vw, 1.45rem);
+  --fp-v2-type-number: clamp(1.6rem, 3vw, 2.3rem);
+  --trust: var(--t-ink);
+  --trust-dark: var(--t-ink);
+  --soft-jade: var(--t-shade);
+  --soft-peach: var(--t-card);
+  --line: var(--t-rule);
+  --accent: var(--t-ink);
+  --accent-strong: var(--t-ink);
+  --surface-strong: var(--t-shade);
+  --trace: var(--t-ink-soft);
+  --trace-dark: var(--t-ink);
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail {
+  --fp-v2-type-display: 1.3rem;
+  --fp-v2-type-object: 1.2rem;
+  --fp-v2-type-section: 1.1rem;
+  --fp-v2-type-number: 1.5rem;
+}
+
+/* Nothing under 13px, no all-caps labels, no wide tracking. */
+.bridge :not(th):not(thead *) { text-transform: none !important; }
+.bridge :is(p, span, small, strong, dt, dd, b, h3, h4, legend, label, summary):not(th) { letter-spacing: normal !important; }
+
+.bridge :global(:is(.three-statements-lesson, .evidence-inspector, .cash-feedback, .history-context__body, .eps-evidence__body)) :is(h2, h3, h4, legend, p, dd, dt, b, strong, small, span, label, li, button) {
+  font-family: var(--c-body), sans-serif;
+}
+
+.bridge.bridge :global(:is(.statement-trace-equation, .statement-balance-bridge, .statement-trace-start, .evidence-reported-value, .evidence-equation)) :is(strong, dd, b),
+.bridge.bridge :global(.eps-evidence__formula) span {
+  font-family: var(--c-num), monospace;
+}
+
+.bridge.bridge :global(.cash-section__number) {
+  margin: 0 0 0.5rem;
+  color: var(--t-ink-soft);
+  font: 700 15px var(--c-body), sans-serif;
+}
+
+.bridge.bridge :global(.three-statements-stage) legend { font: 600 1.15rem/1.3 var(--c-display), serif; }
+.bridge.bridge :global(.three-statements-lesson) { padding: 0; border: 0; gap: 1.25rem; }
+.bridge.bridge :global(.three-statements-stage) { padding-top: 0; border-top: 0; }
+
+/* Inside a fold a heading is a label, not a page title. */
+.bridge.bridge h2 { max-width: 34ch; font-size: 1.45rem; line-height: 1.25; letter-spacing: -0.01em; }
+.bridge.bridge h3 { font-size: 1.2rem; line-height: 1.3; letter-spacing: -0.005em; }
+
+/* The fold is the frame; an exercise's own outer block needs no second one. */
+.practice > * > :is(section, figure, aside, form, div, article, header, details) {
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ---------- the exercises made for the paper lessons ---------- */
+
+.form { display: grid; gap: 18px; max-width: 760px; }
+.form p { margin: 0; }
+.form .quiet { color: var(--t-ink-soft); font-size: 16px; }
+
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.price span { font-weight: 600; }
+
+.price input,
+.field input {
+  width: 9em;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--t-ink);
+  background: var(--t-card);
+  border: 2px solid var(--t-rule-strong);
+  border-radius: 3px;
+  font: 600 18px var(--c-num), monospace;
+}
+
+.price input::placeholder { color: var(--t-ink-soft); font: 400 16px var(--c-body), sans-serif; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 17px; }
+.table caption { padding-bottom: 6px; text-align: left; font-weight: 600; }
+.table :is(th, td) { padding: 6px 0; border-top: 1px solid var(--t-rule); text-align: left; font-weight: 400; }
+.table thead th { border: 0; color: var(--t-ink-soft); font-size: 15px; }
+.table :is(td, thead th):not(:first-child) { padding-left: 14px; text-align: right; }
+.table td:not(:first-child) { font: 600 16.5px var(--c-num), monospace; letter-spacing: -0.03em; }
+.table tr[data-active] { background: var(--t-shade); }
+
+.pick,
+.done {
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--t-ink);
+  background: var(--t-card);
+  border: 2px solid var(--t-rule-strong);
+  border-radius: 3px;
+  font: 600 16px var(--c-body), sans-serif;
+  cursor: pointer;
+}
+
+.pick[aria-pressed="true"] { background: color-mix(in srgb, var(--t-note), var(--t-card) 78%); border-color: var(--t-note); }
+.done { justify-self: start; min-height: 50px; color: var(--t-card); background: var(--t-ink); border-color: var(--t-ink); }
+.done:disabled { color: var(--t-ink-soft); background: var(--t-rule); border-color: var(--t-rule); cursor: not-allowed; }
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: 600 17px/1.35 var(--c-body), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.switch i { position: relative; flex: none; width: 46px; height: 26px; background: var(--t-rule-strong); border-radius: 99px; transition: background-color 0.15s; }
+.switch i::after { position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background: var(--t-card); border-radius: 50%; transition: translate 0.15s; content: ""; }
+.switch[aria-checked="true"] i { background: var(--t-ink); }
+.switch[aria-checked="true"] i::after { translate: 20px 0; }
+
+.bars { display: grid; gap: 14px; margin: 0; }
+.bars dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.bars dt b { font-family: var(--c-num), monospace; letter-spacing: -0.03em; }
+.bars dd { height: 22px; margin: 6px 0 0; background: var(--t-shade); }
+.bars dd i { display: block; height: 100%; background: var(--t-sky-edge); }
+
+@media (max-width: 899px) {
+  .table { font-size: 16px; }
+  .table td:not(:first-child) { font-size: 15.5px; }
+}

@@ -24,7 +24,7 @@ test("company query selection is durable and invalid values fall back safely", (
 test("Explore and company research are one reusable registry-backed architecture", async () => {
   const [explore, directory, companyPage, api, navigation] = await Promise.all([
     readSource("app/explore/page.tsx"),
-    readSource("components/v3/explore.tsx"),
+    readSource("components/company/company.tsx"),
     readSource("app/company/[ticker]/page.tsx"),
     readSource("lib/api.ts"),
     readSource("components/app-navigation.tsx"),
@@ -33,7 +33,7 @@ test("Explore and company research are one reusable registry-backed architecture
   assert.match(explore, /getSupportedCompanies/);
   assert.match(directory, /Pick a company and read its records\./);
   assert.match(directory, /companies\.map/);
-  const [exploreData, exploreView] = await Promise.all([readSource("lib/v3-explore.ts"), readSource("components/v3/explore.tsx")]);
+  const [exploreData, exploreView] = await Promise.all([readSource("lib/v3-explore.ts"), readSource("components/company/company.tsx")]);
   assert.match(companyPage, /loadExplore\(ticker\)/);
   assert.match(exploreData, /getCompanyRevenueData\(company\)/);
   assert.match(exploreView, /What FinPath has checked, by company/);
@@ -52,7 +52,8 @@ test("company research fails closed when the company registry is unreachable", a
 
   assert.match(exploreData, /try\s*{[\s\S]*getSupportedCompanies[\s\S]*registry-unavailable/);
   assert.match(companyPage, /data\.state === "registry-unavailable"/);
-  assert.match(companyPage, /Company research is temporarily unavailable/);
+  assert.match(companyPage, /<ResearchUnavailable>/);
+  assert.match(await readSource("components/company/company.tsx"), /export function ResearchUnavailable[^]*Company research is temporarily unavailable/);
   assert.match(companyPage, /No financial values\s+are shown/);
 });
 
@@ -62,7 +63,7 @@ test("multi-company lessons use URL-backed company selection without forking pro
     readSource("app/learn/company-analysis/revenue-growth/page.tsx"),
     readSource("app/learn/company-analysis/balance-sheet/page.tsx"),
     readSource("app/learn/company-analysis/cash-and-debt/page.tsx"),
-    readSource("components/v3/ui.tsx"),
+    readSource("components/paper/company-choice.tsx"),
     readSource("lib/learning-progress.ts"),
   ]);
 
@@ -71,13 +72,13 @@ test("multi-company lessons use URL-backed company selection without forking pro
     assert.match(page, /company/);
     assert.doesNotMatch(page, /getAppleRevenueData/);
   }
-  // V3 pages switch company by URL link.
+  // Pages switch company by URL link.
   for (const file of ["lesson-revenue", "lesson-position"]) {
-    const v3Lesson = await readSource(`components/v3/${file}.tsx`);
-    assert.match(v3Lesson, /<CompanySwitcher[^]*\?company=\$\{slug\}/);
+    const v3Lesson = await readSource(`components/lessons/${file}.tsx`);
+    assert.match(v3Lesson, /<CompanySwitch companies=/);
   }
   // Switching company is a link to the same lesson with a new ?company=.
-  assert.match(selector, /export function CompanySwitcher[^]*<Link[^]*href=\{hrefFor\(company\.slug\)\}/);
+  assert.match(selector, /export function CompanySwitch\([^]*<Link[^]*href=\{`\$\{href\}\?company=\$\{company\.slug\}`\}/);
   assert.doesNotMatch(progress, /selectedCompany|companyTicker|AAPL|MSFT|WMT/);
 });
 
@@ -85,7 +86,7 @@ test("company-specific financial values are not hard-coded in React source", asy
   const sources = await Promise.all([
     readSource("app/explore/page.tsx"),
     readSource("app/company/[ticker]/page.tsx"),
-    readSource("components/v3/ui.tsx"),
+    readSource("components/paper/below.tsx"),
     readSource("lib/company-revenue-data.ts"),
   ]);
 

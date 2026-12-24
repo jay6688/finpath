@@ -16,15 +16,15 @@ test("Lesson 09 uses a reviewed common-scale balance comparison", async () => {
 
   const [loaderV3, lessonV3] = await Promise.all([
     readSource("lib/v3-data-b.ts"),
-    readSource("components/v3/lesson-position.tsx"),
+    readSource("components/lessons/lesson-position.tsx"),
   ]);
-  assert.match(page, /<V3CashDebtLesson/);
+  assert.match(page, /<CashDebtLesson data=/);
   assert.match(page, /"cashDebt"/);
   assert.match(loaderV3, /company\.capabilities\[capability\]/);
   assert.match(page, /searchParams/);
-  assert.match(lessonV3, /<CompanySwitcher/);
+  assert.match(lessonV3, /<CompanySwitch companies=\{data\.companies\} selected=\{data\.selected\} href=\{getLesson\("cash-and-debt"\)\.href\}/);
   assert.match(loaderV3, /buildCashDebtPresentation/);
-  assert.match(lessonV3, /<CashDebtLearning[^>]*presentation=\{current\.cashDebt\}/);
+  assert.match(lessonV3, /<CashDebtLearning[^>]*presentation=\{entry\.cashDebt\}/);
   assert.match(component, /How can a company have cash and debt at the same time/);
   assert.match(component, /Cash and cash equivalents/);
   assert.match(component, /Borrowings are not Total Liabilities/);
@@ -107,7 +107,7 @@ test("Cash & Debt inspection cannot write progress and completion stays submissi
 });
 
 test("Explore adds a restrained company-preserving Cash & Debt path", async () => {
-  const explore = await readSource("components/v3/explore.tsx");
+  const explore = await readSource("components/company/company.tsx");
 
   assert.match(explore, /label="Cash and cash equivalents"/);
   assert.match(explore, /label="Borrowings"/);
@@ -115,7 +115,7 @@ test("Explore adds a restrained company-preserving Cash & Debt path", async () =
 });
 
 test("Explore position reuses the Cash & Debt presentation for securities", async () => {
-  const explore = await readSource("components/v3/explore.tsx");
+  const explore = await readSource("components/company/company.tsx");
   const loader = await readSource("lib/v3-explore.ts");
 
   // One source of arithmetic: the shared presentation (loaded by loadPosition), not sums here.

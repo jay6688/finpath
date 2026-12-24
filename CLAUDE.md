@@ -13,9 +13,8 @@ take precedence. More specific directory instructions (for example
 
 **Real repository + Git > docs > migration summaries > old chats.**
 
-- The root `README.md` still says "V1 Capstone implemented"; it is stale as a
-  description of the frontend. `docs/production-v2-release.md` and Git history
-  record the later Production V2 release.
+- `docs/v6-paper-desk.md` describes the current frontend. The V2 and V3 release
+  notes in `docs/` are history.
 - Branch names, file presence and commit history do not prove stakeholder
   approval. Treat approval as externally managed unless the owner states it.
 
@@ -57,8 +56,11 @@ files outside `D:\gpt work\finpath` unless asked.
   by ID (not by position), so reordering lessons needs no migration. Before hydration progress is
   `{ isHydrated: false, progress: null }`; an unhydrated visitor must not be
   shown as a fresh learner.
-- Each lesson has its own completion trigger. Inspect it and adjacent-lesson
-  navigation before changing a lesson.
+- Completion: reaching the last step finishes lessons 1–14 (owner's decision,
+  2026-12-24). The older triggers in practice and More detail still work.
+  Lesson 15 keeps its own rule: five views, one next question and the evidence
+  boundary. Home's "Try one now" finishes nothing. Inspect a lesson's triggers
+  before changing it.
 - Reviewed companies: `apps/api/app/domain/company_registry.py` (AAPL FY2026,
   MSFT FY2026, WMT FY2026, with different capabilities). Do not duplicate this
   registry elsewhere, and never infer a capability because a ticker is
@@ -73,45 +75,56 @@ files outside `D:\gpt work\finpath` unless asked.
 A visual redesign must not change lesson IDs or order, the progress key or
 format, hydration, completion semantics or previous/next routing.
 
-## Lesson structure (Redesign V3)
+## Lesson structure (V6 paper desk)
 
-- Every lesson page renders a V3 lesson from `apps/web/src/components/v3/`
-  (`lesson-*.tsx`, `price-labs.tsx`, `checkup.tsx`) with data from
-  `lib/v3-data.ts`, `v3-data-b.ts`, `v3-data-c.ts` (Explore: `v3-explore.ts`).
-  Loaders reuse the existing validators and return `unavailable`, never 0.
-- Skeleton per lesson: question H1 → one real number → receipt (collapsed) →
-  compare → **Work it through** (practice only) → checkup line → "look at" →
-  three notes + **More detail** → pager → number key.
-- The V2 lesson bodies take `part="practice" | "detail"`. Practice holds only
-  what the skeleton has not already shown and keeps the lesson's completion
-  trigger; everything else goes to More detail. Never delete teaching content;
-  place it.
-- Checkup lines: each Part's last lesson writes its line with the shared
-  components in `components/v3/checkup-lines.tsx`, and lesson 15 repeats them
-  word for word. One fact per completed line, about 30 words at most. The
-  checkup is Apple's only: on a lesson that can switch company, another
-  company's sentence is labelled as its own version (`SayLine company`).
-  Lessons 6-8 instead keep Apple's sentence whichever company is chosen, with a
-  short note saying so (`SayLine note`).
+- A lesson is a list of steps on one desk. Its words, scenes and checks are plain
+  data: `lib/lesson-scenes/part1.ts` … `part5.ts` turn validated records into a
+  `LessonPlan` (`types.ts`); `build.ts` loads each lesson's data. Loaders reuse the
+  existing validators (`lib/v3-data*.ts`) and return `unavailable`, never 0.
+- `lib/paper-scene.ts` is the only place that turns amounts into lengths. Strips on
+  one scale are always to scale; labels wrap or move, a strip never stretches to
+  fit its words. No component does its own layout maths.
+- Components live in `components/paper/` (`paper-stage.tsx` draws and moves the
+  paper, `paper-lesson.tsx` runs the steps, `below.tsx` is everything under the
+  desk) and `components/lessons/` (one file per lesson type). Home is
+  `components/home/`, company pages `components/company/`.
+- Skeleton: company choice → desk + card → **All steps as text** → Keep in mind →
+  How we got the number → sources → **Practice more** → **More detail** → next
+  lesson. Practice and More detail hold the V2 lesson bodies
+  (`part="practice" | "detail"`). Never delete teaching content; place it.
+- Sentences that depend on a size or a direction ("about half", "a little
+  longer") come from the amounts (`lesson-scenes/words.ts`), so next year's
+  filing cannot make them wrong.
+- Lesson 5's answer must not exist in the page before the cut: not in the text,
+  the hidden list, the sources, or its small desk on a list. The guess is never
+  stored.
+- Checkup lines: each Part's last lesson prints its line, and lesson 15 repeats
+  them word for word (`lesson-scenes/lines.ts`). The sheet is Apple's only, and
+  shows only the lines of finished Parts. With another company chosen, the
+  printed line stays Apple's and the card says so.
 - Numbers in the body use one decimal (`formatBillions`); exact values belong
   in receipts and More detail. A gap is worked out from the exact amounts and
-  then rounded, with `unroundedGapNote` beside it. Figures that
-  add up to a shown total get `roundedSumNote`; both carry `data-rounding-note`,
-  and `tests/browser/rounding.spec.mjs` fails when one is missing. EPS and P/E keep two decimals.
-- Colour carries evidence meaning: ■ navy reported, ▲ sky calculated (always
-  with an outline), ● orange "you chose it". Orange is only for ● and the
-  learner's own numbers; buttons are solid navy and never turn orange on hover
-  or press (V3.1). V2 accent colours are mapped to neutrals inside `.workBridge`.
-  Reported amounts that leave a total (costs, expenses, outflows) are a navy
-  outline around the light neutral `--t-out-fill`, never grey: grey is ○ only.
+  then rounded. Figures that don't add up on screen get `roundedSumNote`,
+  `roundedGapNote` or `unroundedGapNote` (`components/v3/format.ts`) with
+  `data-rounding-note`; `tests/browser/rounding.spec.mjs` fails when one is
+  missing. EPS and P/E keep two decimals.
+- Every "we don't have this" message carries `data-unavailable`.
+- Paper carries evidence meaning: white paper ■ reported, blue paper ▲ worked out
+  by FinPath, orange ● "you chose it", dashed outline ○ not available. Orange is
+  only for ● and the learner's own numbers.
 - Colours are theme tokens (`styles/theme.css`, light and dark). Display
   preferences live in `finpath.display-preferences` (`{theme, reduceMotion}`),
-  never in learning progress. Motion follows `components/v3/motion.tsx`.
+  never in learning progress. With reduced motion, paper is simply where it
+  belongs.
+- three.js is only for Home's roll, loaded in its own chunk once the page is
+  quiet. No other page may request it (`tests/browser/phone.spec.mjs` checks).
+  Without WebGL or with reduced motion, Home shows the flat desk instead.
 - Non-current securities are described by maturity only where the company's
   own filing says so (`nonCurrentSecuritiesBasis`); never as a liquidity claim.
 - `lib/balance-sheet-learning.ts` compares the API's borrowing definition text
   exactly; it is validation, not display copy. Change it only together with
   `apps/api/app/domain/balance_sheet.py`.
+- New reviewed year: follow `docs/yearly-data-update.md`.
 
 ## Financial truth rules
 

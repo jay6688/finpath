@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import { shortCompanyName } from "@/components/v3/ui";
+import { shortCompanyName } from "@/components/v3/format";
 import { cashLessonContent } from "@/content/cash-flow-lessons";
 import { cashFlowProfile } from "@/lib/cash-flow-profiles";
 import type { CompanyCashFlowStatement } from "@/lib/api";

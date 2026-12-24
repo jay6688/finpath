@@ -305,8 +305,8 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
     readSource("content/cash-flow-lessons/aapl-investing-financing-fy2026.json").then(JSON.parse),
   ]);
 
-  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
-  assert.match(page, /<V3ActivityLesson/);
+  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/lessons/lesson-cash.tsx")]);
+  assert.match(page, /<ActivityLesson data=/);
   assert.match(loaderV3, /buildCashActivityPresentation/);
   assert.match(lessonV3, /<InvestingFinancingCashFlowLearning[^>]*presentation=\{data\.lesson\.presentation\}/);
   assert.match(lesson, /CashActivityTrace/);
@@ -389,8 +389,8 @@ test("Free Cash Flow uses a complete signed derivation bridge with exact geometr
     readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
-  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
-  assert.match(page, /<V3FreeCashLesson/);
+  const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/lessons/lesson-cash.tsx")]);
+  assert.match(page, /<FreeCashLesson data=/);
   assert.match(loaderV3, /buildFreeCashFlowPresentation/);
   assert.match(lessonV3, /<FreeCashFlowLearning[^>]*presentation=\{data\.lesson\.presentation\}/);
   assert.match(lesson, /propertyPlantEquipment\.statementCashEffect/);

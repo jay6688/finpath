@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
-import { V3GrowthLesson } from "@/components/v3/lesson-revenue";
+import { GrowthLesson } from "@/components/lessons/lesson-revenue";
 import { loadRevenueLesson } from "@/lib/v3-data";
 
 export const metadata: Metadata = {
   title: "Is it getting bigger or smaller?",
-  description: "Answer the question with a real company's annual SEC filing.",
+  description: "Lay last year’s sales next to this year’s, cut the extra and turn it into a percentage.",
 };
 
 export const dynamic = "force-dynamic";
@@ -15,5 +15,5 @@ export default async function Page({
 }: {
   searchParams: Promise<{ company?: string | string[] }>;
 }) {
-  return <V3GrowthLesson data={await loadRevenueLesson((await searchParams).company)} />;
+  return <GrowthLesson data={await loadRevenueLesson((await searchParams).company)} />;
 }

@@ -8,12 +8,12 @@ const readSource = (relativePath) =>
 test("the Profit route keeps its identity and uses the production Ledger body", async () => {
   const [page, v3Lesson, journey] = await Promise.all([
     readSource("app/learn/company-analysis/profit/page.tsx"),
-    readSource("components/v3/lesson-income.tsx"),
+    readSource("components/lessons/lesson-income.tsx"),
     readSource("components/profit-learning-journey.tsx"),
   ]);
 
-  assert.match(page, /<V3ProfitLesson/);
-  assert.match(v3Lesson, /<WorkItThrough[^]*<ProfitLearningJourney incomeStatement=\{apple\.statement\}/);
+  assert.match(page, /<ProfitLesson data=/);
+  assert.match(v3Lesson, /<Practice [^]*<ProfitLearningJourney incomeStatement=\{apple\.statement\}/);
   assert.match(v3Lesson, /won’t show a guessed number/);
   assert.match(journey, /buildProfitLedgerPresentation/);
   assert.match(journey, /<QuantitativeLedger/);
