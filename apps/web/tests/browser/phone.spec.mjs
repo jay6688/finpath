@@ -166,8 +166,8 @@ test("the printed line stays Apple's when another company is chosen", async ({ p
 
 test("the sheet prints only finished parts: none, some and all", async ({ page }) => {
   test.setTimeout(60_000);
-  // Only what a reader can see: while a page streams in, React keeps the server's copy of the sheet in a hidden box.
-  const states = () => page.locator("[data-line]").evaluateAll((lines) => lines.filter((line) => line.checkVisibility()).map((line) => line.dataset.state));
+  // While a page streams in, React keeps a second copy of the sheet in a hidden box: not part of the page.
+  const states = () => page.locator("[data-line]").evaluateAll((lines) => lines.filter((line) => !line.closest("[hidden]")).map((line) => line.dataset.state));
   const withProgress = async (exploredConceptIds, path) => {
     await open(page, path);
     await page.evaluate((ids) => localStorage.setItem("finpath.learning-progress", JSON.stringify({ version: 1, exploredConceptIds: ids })), exploredConceptIds);

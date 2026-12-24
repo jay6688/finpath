@@ -62,33 +62,40 @@ export function LessonCard({ id, goal = false, children }: { id: ConceptId; goal
   );
 }
 
-function PrintedSheet({ sheet, printed }: { sheet: Promise<CheckupSheet>; printed: (part: number) => boolean }) {
-  return (
-    <CheckupPaper
-      sheet={use(sheet)}
-      printed={printed}
-      lineFive={<>This line needs a price from you. Choose one in <a href={getLesson("capstone").href}>lesson 15</a>.</>}
-    />
-  );
-}
-
 const nothingYet: CheckupSheet = { fiscalYear: null, eps: null, lines: [null, null, null, null, null], sources: {} };
 
-/** The learner's checkup so far: a finished part has its line printed, the others show their question. */
-export function CheckupProgress({ sheet }: { sheet: Promise<CheckupSheet> }) {
-  const { hydrated, lineFilled } = useProgressView();
-  const filled = hydrated ? lessonParts.filter((part) => lineFilled(part.number)).length : null;
+function SheetSoFar({ filled, children }: { filled: number | null; children: ReactNode }) {
   return (
     <div className={styles.sheet}>
       <div className={paper.printout}>
         <div className={paper.paper} />
-        <Suspense fallback={<CheckupPaper sheet={nothingYet} printed={() => false} />}>
-          <PrintedSheet sheet={sheet} printed={lineFilled} />
-        </Suspense>
+        {children}
       </div>
       <p className={styles.filled} role="status">
         {filled === null ? "Reading your progress…" : `${filled} of 5 lines printed so far.`}
       </p>
     </div>
+  );
+}
+
+function PrintedSheet({ sheet }: { sheet: Promise<CheckupSheet> }) {
+  const { hydrated, lineFilled } = useProgressView();
+  return (
+    <SheetSoFar filled={hydrated ? lessonParts.filter((part) => lineFilled(part.number)).length : null}>
+      <CheckupPaper
+        sheet={use(sheet)}
+        printed={lineFilled}
+        lineFive={<>This line needs a price from you. Choose one in <a href={getLesson("capstone").href}>lesson 15</a>.</>}
+      />
+    </SheetSoFar>
+  );
+}
+
+/** The learner's checkup so far: a finished part has its line printed, the others show their question. The count waits for the lines, so the two always agree. */
+export function CheckupProgress({ sheet }: { sheet: Promise<CheckupSheet> }) {
+  return (
+    <Suspense fallback={<SheetSoFar filled={null}><CheckupPaper sheet={nothingYet} printed={() => false} /></SheetSoFar>}>
+      <PrintedSheet sheet={sheet} />
+    </Suspense>
   );
 }
