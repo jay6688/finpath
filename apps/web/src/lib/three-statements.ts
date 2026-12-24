@@ -424,13 +424,14 @@ function uniqueCashFlowLine(
   return matches[0];
 }
 
-function durationEvidence(
+export function durationEvidence(
   response: CompanyIncomeStatement | CompanyCashFlowStatement,
   lineId:
     | "net-income"
     | "cash-generated-by-operating-activities"
     | "cash-generated-by-investing-activities"
     | "cash-used-in-financing-activities"
+    | "effect-of-exchange-rates"
     | "net-change-in-cash",
   label: string,
 ): ReportedEvidence {
@@ -439,6 +440,7 @@ function durationEvidence(
     "cash-generated-by-operating-activities": "operating-cash-flow",
     "cash-generated-by-investing-activities": "investing-cash-flow",
     "cash-used-in-financing-activities": "financing-cash-flow",
+    "effect-of-exchange-rates": "exchange-rate-effect",
     "net-change-in-cash": "net-change-in-cash",
   } as const;
   return buildReportedEvidence({
@@ -450,7 +452,7 @@ function durationEvidence(
   });
 }
 
-function cashBalanceEvidence(
+export function cashBalanceEvidence(
   response: CompanyCashFlowStatement,
   fact: CompanyCashFlowStatement["statement"]["cashMovement"]["endingCash"],
   metricId: "beginning-cash" | "ending-cash",

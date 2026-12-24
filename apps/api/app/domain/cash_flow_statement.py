@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 import math
-from typing import Any
+from typing import Any, Literal
 
 from app.schemas.company import (
     CashBalanceFact,
@@ -31,6 +31,8 @@ class LineSpec:
     taxonomy_tag: str
     role: CashFlowStatementLineRole
     cash_effect_multiplier: int = 1
+    # Not "us-gaap" when the company defined the tag itself.
+    taxonomy: Literal["us-gaap", "msft"] = "us-gaap"
 
 
 @dataclass(frozen=True)
@@ -40,10 +42,21 @@ class SectionSpec:
 
 
 @dataclass(frozen=True)
+class FilingDataFile:
+    """The reviewed filing's own XBRL file, for tags Company Facts leaves out."""
+
+    accession: str
+    file_name: str
+    namespace: str
+
+
+@dataclass(frozen=True)
 class CashFlowStatementSpec:
     sections: tuple[SectionSpec, ...]
     net_change: LineSpec
     cash_balance_tag: str
+    exchange_rate_effect: LineSpec | None = None
+    filing_data: FilingDataFile | None = None
 
 
 # Company Facts sometimes exposes a positive payment magnitude even when the
@@ -195,6 +208,195 @@ APPLE_SECTION_SPECS = (
     ),
 )
 
+# Microsoft's own lines, in its own order within each section. Microsoft prints
+# Financing before Investing; FinPath always returns operating, investing,
+# financing.
+MICROSOFT_SECTION_SPECS = (
+    SectionSpec(
+        "operating",
+        (
+            LineSpec(
+                "net-income",
+                "NetIncomeLoss",
+                "starting-line",
+            ),
+            LineSpec(
+                "depreciation-amortization-and-other",
+                "DepreciationAmortizationAndOther",
+                "net-income-adjustment",
+                1,
+                "msft",
+            ),
+            LineSpec(
+                "share-based-compensation-expense",
+                "ShareBasedCompensation",
+                "net-income-adjustment",
+            ),
+            LineSpec(
+                "net-recognized-losses-gains-on-investments-and-derivatives",
+                "GainLossOnInvestmentsAndDerivativeInstruments",
+                "net-income-adjustment",
+                -1,
+                "msft",
+            ),
+            LineSpec(
+                "deferred-income-taxes",
+                "DeferredIncomeTaxesAndTaxCredits",
+                "net-income-adjustment",
+            ),
+            LineSpec(
+                "accounts-receivable-net",
+                "IncreaseDecreaseInAccountsReceivable",
+                "operating-timing-adjustment",
+                -1,
+            ),
+            LineSpec(
+                "inventories",
+                "IncreaseDecreaseInInventories",
+                "operating-timing-adjustment",
+                -1,
+            ),
+            LineSpec(
+                "other-current-assets",
+                "IncreaseDecreaseInOtherCurrentAssets",
+                "operating-timing-adjustment",
+                -1,
+            ),
+            LineSpec(
+                "other-long-term-assets",
+                "IncreaseDecreaseInOtherNoncurrentAssets",
+                "operating-timing-adjustment",
+                -1,
+            ),
+            LineSpec(
+                "accounts-payable",
+                "IncreaseDecreaseInAccountsPayable",
+                "operating-timing-adjustment",
+            ),
+            LineSpec(
+                "unearned-revenue",
+                "IncreaseDecreaseInContractWithCustomerLiability",
+                "operating-timing-adjustment",
+            ),
+            LineSpec(
+                "income-taxes",
+                "IncreaseDecreaseInAccruedIncomeTaxesPayable",
+                "operating-timing-adjustment",
+            ),
+            LineSpec(
+                "other-current-liabilities",
+                "IncreaseDecreaseInOtherCurrentLiabilities",
+                "operating-timing-adjustment",
+            ),
+            LineSpec(
+                "other-long-term-liabilities",
+                "IncreaseDecreaseInOtherNoncurrentLiabilities",
+                "operating-timing-adjustment",
+            ),
+            LineSpec(
+                "cash-generated-by-operating-activities",
+                "NetCashProvidedByUsedInOperatingActivities",
+                "final-total",
+            ),
+        ),
+    ),
+    SectionSpec(
+        "investing",
+        (
+            LineSpec(
+                "payments-for-property-plant-and-equipment",
+                "PaymentsToAcquirePropertyPlantAndEquipment",
+                "cash-outflow",
+                -1,
+            ),
+            LineSpec(
+                "acquisitions-and-intangible-assets",
+                "AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets",
+                "cash-outflow",
+                -1,
+                "msft",
+            ),
+            LineSpec(
+                "purchases-of-investments",
+                "PaymentsToAcquireInvestments",
+                "cash-outflow",
+                -1,
+            ),
+            LineSpec(
+                "maturities-of-investments",
+                "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities",
+                "cash-inflow",
+            ),
+            LineSpec(
+                "sales-of-investments",
+                "ProceedsFromInvestments",
+                "cash-inflow",
+                1,
+                "msft",
+            ),
+            LineSpec(
+                "other-investing-activities",
+                "PaymentsForProceedsFromOtherInvestingActivities",
+                "signed-cash-flow",
+                -1,
+            ),
+            LineSpec(
+                "cash-generated-by-investing-activities",
+                "NetCashProvidedByUsedInInvestingActivities",
+                "section-total",
+            ),
+        ),
+    ),
+    SectionSpec(
+        "financing",
+        (
+            LineSpec(
+                "short-term-debt-net",
+                "ProceedsFromRepaymentsOfShortTermDebtMaturingInThreeMonthsOrLess",
+                "signed-cash-flow",
+            ),
+            LineSpec(
+                "debt-issuance",
+                "ProceedsFromDebtMaturingInMoreThanThreeMonths",
+                "cash-inflow",
+            ),
+            LineSpec(
+                "debt-repayment",
+                "RepaymentsOfDebtMaturingInMoreThanThreeMonths",
+                "cash-outflow",
+                -1,
+            ),
+            LineSpec(
+                "common-stock-issued",
+                "ProceedsFromIssuanceOfCommonStock",
+                "cash-inflow",
+            ),
+            LineSpec(
+                "common-stock-repurchases",
+                "PaymentsForRepurchaseOfCommonStock",
+                "cash-outflow",
+                -1,
+            ),
+            LineSpec(
+                "common-stock-dividends-paid",
+                "PaymentsOfDividendsCommonStock",
+                "cash-outflow",
+                -1,
+            ),
+            LineSpec(
+                "other-financing-activities",
+                "ProceedsFromPaymentsForOtherFinancingActivities",
+                "signed-cash-flow",
+            ),
+            LineSpec(
+                "cash-used-in-financing-activities",
+                "NetCashProvidedByUsedInFinancingActivities",
+                "section-total",
+            ),
+        ),
+    ),
+)
+
 NET_CHANGE_SPEC = LineSpec(
     "net-change-in-cash",
     "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
@@ -226,6 +428,25 @@ STATEMENT_SPECS = {
         net_change=NET_CHANGE_SPEC,
         cash_balance_tag=CASH_BALANCE_TAG,
     ),
+    # Microsoft's FY2026 10-K. Four lines use tags Microsoft defined itself, which
+    # Company Facts leaves out, so they are read from the same filing's data file.
+    # The three activities do not add up to the change in cash on their own: the
+    # exchange-rate line is part of the filed reconciliation.
+    ("0000789019", 2026): CashFlowStatementSpec(
+        sections=MICROSOFT_SECTION_SPECS,
+        exchange_rate_effect=LineSpec(
+            "effect-of-exchange-rates",
+            "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+            "exchange-rate-effect",
+        ),
+        net_change=NET_CHANGE_SPEC,
+        cash_balance_tag=CASH_BALANCE_TAG,
+        filing_data=FilingDataFile(
+            accession="0001193125-26-323660",
+            file_name="msft-20260630_htm.xml",
+            namespace="http://www.microsoft.com/20260630",
+        ),
+    ),
 }
 
 
@@ -245,19 +466,49 @@ class NormalizedFact:
     value: int
 
 
+def filing_data_for(*, cik: str, fiscal_year: int) -> FilingDataFile | None:
+    """The filing data file this statement also needs, if any."""
+    return _statement_spec_for(cik=cik, fiscal_year=fiscal_year).filing_data
+
+
 def extract_cash_flow_statement(
-    company_facts: dict[str, Any], *, cik: str, fiscal_year: int
+    company_facts: dict[str, Any],
+    *,
+    cik: str,
+    fiscal_year: int,
+    filing_facts: dict[str, Any] | None = None,
 ) -> CashFlowStatement:
     statement_spec = _statement_spec_for(cik=cik, fiscal_year=fiscal_year)
     operating_total_spec = statement_spec.sections[0].lines[-1]
     anchor_facts, _ = _facts_for_tag(company_facts, operating_total_spec.taxonomy_tag)
     anchor = _select_anchor(anchor_facts, fiscal_year=fiscal_year)
 
+    if statement_spec.filing_data is not None:
+        _validate_filing_facts(
+            filing_facts,
+            expected=statement_spec.filing_data,
+            context=anchor.context,
+            cik=cik,
+        )
+
+    def extract_line(spec: LineSpec) -> CashFlowStatementLine:
+        if spec.taxonomy == "us-gaap":
+            return _extract_line(company_facts, spec, anchor.context)
+        return _extract_filing_line(filing_facts, spec, anchor.context)
+
     sections = [
-        _extract_section(company_facts, section_spec, anchor.context)
+        CashFlowSection(
+            id=section_spec.id,
+            lines=[extract_line(spec) for spec in section_spec.lines],
+        )
         for section_spec in statement_spec.sections
     ]
-    net_change = _extract_line(company_facts, statement_spec.net_change, anchor.context)
+    exchange_rate_effect = (
+        extract_line(statement_spec.exchange_rate_effect)
+        if statement_spec.exchange_rate_effect
+        else None
+    )
+    net_change = extract_line(statement_spec.net_change)
     balance_facts, balance_label = _facts_for_tag(
         company_facts,
         statement_spec.cash_balance_tag,
@@ -289,6 +540,7 @@ def extract_cash_flow_statement(
     )
     cash_movement = CashMovement(
         beginningCash=beginning_cash,
+        exchangeRateEffect=exchange_rate_effect,
         netChange=net_change,
         endingCash=ending_cash,
     )
@@ -319,14 +571,51 @@ def _statement_spec_for(*, cik: str, fiscal_year: int) -> CashFlowStatementSpec:
         ) from None
 
 
-def _extract_section(
-    company_facts: dict[str, Any],
-    section_spec: SectionSpec,
+def _validate_filing_facts(
+    filing_facts: dict[str, Any] | None,
+    *,
+    expected: FilingDataFile,
     context: FactContext,
-) -> CashFlowSection:
-    return CashFlowSection(
-        id=section_spec.id,
-        lines=[_extract_line(company_facts, spec, context) for spec in section_spec.lines],
+    cik: str,
+) -> None:
+    """The data file must be the same filing the Company Facts lines came from."""
+    if (
+        filing_facts is None
+        or context.accession != expected.accession
+        or filing_facts.get("cik") != cik.zfill(10)
+        or filing_facts.get("form") != context.form
+        or filing_facts.get("fiscalYear") != context.fiscal_year
+        or filing_facts.get("fiscalPeriod") != "FY"
+        or filing_facts.get("periodEnd") != context.end_date.isoformat()
+    ):
+        raise CashFlowStatementUnavailableError(
+            "The filing's own data file does not match the selected cash flow filing."
+        )
+
+
+def _extract_filing_line(
+    filing_facts: dict[str, Any] | None,
+    spec: LineSpec,
+    context: FactContext,
+) -> CashFlowStatementLine:
+    raw_facts = ((filing_facts or {}).get("facts") or {}).get(spec.taxonomy_tag, [])
+    values = {
+        raw["val"]
+        for raw in raw_facts
+        if raw["start"] == context.start_date.isoformat()
+        and raw["end"] == context.end_date.isoformat()
+    }
+    if len(values) != 1:
+        raise CashFlowStatementUnavailableError(
+            f"{spec.taxonomy_tag} needs exactly one value for the selected cash flow period."
+        )
+    return CashFlowStatementLine(
+        id=spec.id,
+        taxonomy=spec.taxonomy,
+        taxonomyTag=spec.taxonomy_tag,
+        taxonomyLabel=spec.taxonomy_tag,
+        value=next(iter(values)) * spec.cash_effect_multiplier,
+        role=spec.role,
     )
 
 
@@ -500,7 +789,12 @@ def _validate_statement(
                 f"{section.id.title()} section lines must reconcile exactly to the reported total."
             )
 
-    if sum(section.lines[-1].value for section in sections) != cash_movement.net_change.value:
+    exchange_rates = cash_movement.exchange_rate_effect
+    if (
+        sum(section.lines[-1].value for section in sections)
+        + (exchange_rates.value if exchange_rates else 0)
+        != cash_movement.net_change.value
+    ):
         raise CashFlowStatementUnavailableError(
             "Cash flow activity totals must reconcile exactly to the reported net change in cash."
         )

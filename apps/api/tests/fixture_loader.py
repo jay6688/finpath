@@ -5,6 +5,7 @@ from typing import Any
 
 from app.schemas.company import DataState
 from app.services.sec.client import SecPayload
+from app.services.sec.filing_xbrl import parse_filing_facts
 
 
 FIXTURE_ROOT = Path(__file__).parent / "fixtures" / "sec"
@@ -33,6 +34,21 @@ class FixtureSecDataSource:
         assert cik in fixtures
         return SecPayload(
             payload=load_sec_fixture(fixtures[cik]),
+            state=DataState.CACHED,
+            retrieved_at=FIXED_RETRIEVED_AT,
+        )
+
+    async def get_filing_facts(
+        self, cik: str, accession: str, file_name: str, xbrl_namespace: str
+    ) -> SecPayload:
+        fixtures = {
+            ("0000789019", "0001193125-26-323660", "msft-20260630_htm.xml"): (
+                "msft_fy2026_filing_xbrl.xml"
+            ),
+        }
+        xml = (FIXTURE_ROOT / fixtures[(cik, accession, file_name)]).read_bytes()
+        return SecPayload(
+            payload=parse_filing_facts(xml, namespace=xbrl_namespace),
             state=DataState.CACHED,
             retrieved_at=FIXED_RETRIEVED_AT,
         )

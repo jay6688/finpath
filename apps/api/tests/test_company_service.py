@@ -60,6 +60,7 @@ def test_fixture_pipeline_produces_serializable_aapl_cash_flow_statement() -> No
     assert operating_lines[0]["value"] == 112_010_000_000
     assert operating_lines[-1] == {
         "id": "cash-generated-by-operating-activities",
+        "taxonomy": "us-gaap",
         "taxonomyTag": "NetCashProvidedByUsedInOperatingActivities",
         "taxonomyLabel": "Net Cash Provided by (Used in) Operating Activities",
         "value": 111_482_000_000,

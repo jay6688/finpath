@@ -67,6 +67,10 @@
   transform: translateY(calc(-100% - 0.3rem));
 }
 
+.labelInner[data-side="below"] {
+  transform: translateY(0.3rem);
+}
+
 .labelInner b {
   padding: 0.05rem 0.35rem;
   color: var(--t-ink);

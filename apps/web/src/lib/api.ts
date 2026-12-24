@@ -127,21 +127,45 @@ export type CashFlowStatementLineId =
   | "commercial-paper-net"
   | "other-financing-activities"
   | "cash-used-in-financing-activities"
-  | "net-change-in-cash";
+  | "net-change-in-cash"
+  // Lines only Microsoft's statement has.
+  | "depreciation-amortization-and-other"
+  | "net-recognized-losses-gains-on-investments-and-derivatives"
+  | "deferred-income-taxes"
+  | "other-current-assets"
+  | "other-long-term-assets"
+  | "unearned-revenue"
+  | "income-taxes"
+  | "other-current-liabilities"
+  | "other-long-term-liabilities"
+  | "acquisitions-and-intangible-assets"
+  | "purchases-of-investments"
+  | "maturities-of-investments"
+  | "sales-of-investments"
+  | "short-term-debt-net"
+  | "debt-issuance"
+  | "debt-repayment"
+  | "common-stock-issued"
+  | "common-stock-dividends-paid"
+  | "effect-of-exchange-rates";
 
 export type CashFlowStatementLineRole =
   | "starting-line"
   | "non-cash-adjustment"
+  | "net-income-adjustment"
   | "operating-timing-adjustment"
   | "cash-inflow"
   | "cash-outflow"
   | "signed-cash-flow"
   | "section-total"
+  | "exchange-rate-effect"
   | "cash-change"
   | "final-total";
 
 export type CashFlowStatementLine = {
   id: CashFlowStatementLineId;
+  /** "msft" marks a tag Microsoft defined itself, read from the filing's own data file. */
+  taxonomy?: "us-gaap" | "msft";
   taxonomyTag: string;
   taxonomyLabel: string;
   value: number;
@@ -177,6 +201,8 @@ export type CompanyCashFlowStatement = {
     sections: CashFlowSection[];
     cashMovement: {
       beginningCash: CashBalanceFact;
+      /** null: the filed statement has no such line. That is not the same as zero. */
+      exchangeRateEffect?: CashFlowStatementLine | null;
       netChange: CashFlowStatementLine;
       endingCash: CashBalanceFact;
     };

@@ -85,15 +85,22 @@ export async function companySums(company) {
       sums.push(sum(`All ${section.id} lines`, lines.slice(0, -1), lines.at(-1)));
       return lines.at(-1);
     });
-    const { beginningCash, netChange, endingCash } = statement.cashMovement;
-    sums.push(sum("Three activities", totals, netChange.value));
+    const { beginningCash, exchangeRateEffect, netChange, endingCash } = statement.cashMovement;
+    if (exchangeRateEffect) {
+      const activities = totals.reduce((all, value) => all + value, 0);
+      sums.push(sum("Three activities", totals, activities));
+      sums.push(sum("Three activities and exchange rates", [...totals, exchangeRateEffect.value], netChange.value));
+      sums.push(sum("Activities' net plus exchange rates", [activities, exchangeRateEffect.value], netChange.value));
+    } else {
+      sums.push(sum("Three activities", totals, netChange.value));
+    }
     sums.push(sum("Cash balance", [beginningCash.value, netChange.value], endingCash.value));
 
     const operating = statement.sections.find((section) => section.id === "operating").lines;
     const group = (role) => operating.filter((line) => line.role === role).map((line) => line.value);
     const add = (values) => values.reduce((total, value) => total + value, 0);
     const [netIncome, cash] = [operating[0].value, operating.at(-1).value];
-    const [nonCash, timing] = [group("non-cash-adjustment"), group("operating-timing-adjustment")];
+    const [nonCash, timing] = [[...group("non-cash-adjustment"), ...group("net-income-adjustment")], group("operating-timing-adjustment")];
     const reference = Math.max(Math.abs(add(nonCash)), Math.abs(add(timing)));
     sums.push(sum("Non-cash effects", nonCash, add(nonCash)));
     sums.push(sum("Operating-timing effects", timing, add(timing)));

@@ -110,7 +110,7 @@ function learnLinks(company: SupportedCompany): Array<[string, string]> {
     ["Revenue", `/learn/company-analysis/revenue${q}`, can.revenue],
     ["Revenue growth", `/learn/company-analysis/revenue-growth${q}`, can.revenueGrowth],
     ["Net income and margin", "/learn/company-analysis/profit", apple && can.incomeStatement],
-    ["Cash flow", "/learn/company-analysis/operating-cash-flow", apple && can.cashFlow],
+    ["Cash flow", `/learn/company-analysis/operating-cash-flow${q}`, can.cashFlow],
     ["What it owns and owes", `/learn/company-analysis/balance-sheet${q}`, can.balanceSheet],
     ["Cash and borrowings", `/learn/company-analysis/cash-and-debt${q}`, can.cashDebt],
     ["How the statements connect", "/learn/company-analysis/three-statements-connect", apple && can.threeStatements],
@@ -292,6 +292,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
                   {reportedRow("Operating activities", chain.cash.activityEvidence.operating)}
                   {reportedRow("Investing activities", chain.cash.activityEvidence.investing)}
                   {reportedRow("Financing activities", chain.cash.activityEvidence.financing)}
+                  {chain.exchangeRateEffect ? reportedRow("Effect of exchange rates", chain.exchangeRateEffect) : null}
                   {reportedRow("Change in cash", chain.cash.activityEvidence.reportedChange, true)}
                   {reportedRow("Cash at the end of the year", chain.cash.activityEvidence.endingBalance, true)}
                   {derivedRow("Free cash flow", chain.cash.freeCashFlow)}

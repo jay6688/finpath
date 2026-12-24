@@ -160,7 +160,9 @@ test("lesson 7 waterfall uses the reviewed activity totals and the shared in/out
   // The total is named as the net of the three, and it is FinPath's calculation.
   assert.match(cash, /The net of the\s+three activities is <InlineNum kind="calculated">/);
   const fall = await readSource("components/v3/hero-waterfall.tsx");
-  assert.match(fall, /net: "Net of the three"/);
+  assert.match(fall, /exchangeRates \? "Net of all four" : "Net of the three"/);
+  // The exchange-rate bar exists only when the filing has that line.
+  assert.match(fall, /values\.exchangeRates === null \? \[\] : \[\{ key: "exchangeRates"/);
 });
 
 test("lesson 2 names each company's fiscal year so different years aren't read as one period", async () => {

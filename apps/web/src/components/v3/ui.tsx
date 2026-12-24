@@ -173,12 +173,15 @@ export function SayLine({
   sentence,
   lookAt,
   company,
+  note,
 }: {
   conceptId: ConceptId;
   sentence: ReactNode;
   lookAt: string[];
   /** The company the sentence is about, on lessons that can switch company. */
   company?: { ticker: string; name: string } | null;
+  /** Why the sentence is about Apple while the page shows another company (lessons 6-8). */
+  note?: string | null;
 }) {
   const lesson = getLesson(conceptId);
   if (lesson.part === null) throw new Error(`${conceptId} has no checkup line`);
@@ -197,6 +200,7 @@ export function SayLine({
             : `Checkup line ${lesson.part}, ${complete ? "complete" : `draft ${step} of ${partLessons.length}`}`}
         </span>
         <p className={styles.saySentence}>{sentence}</p>
+        {note ? <p className={styles.sayNext}>{note}</p> : null}
         {other ? (
           <p className={styles.sayNext}>
             Your checkup uses {checkupCompany.shortName}.{" "}

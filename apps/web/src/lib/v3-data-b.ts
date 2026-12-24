@@ -1,9 +1,7 @@
 // Server-side data for Redesign V3 lessons 6-11. Each loader reuses the V2
 // lesson's own content binding and validators, then adds what the V3 skeleton
 // needs. Missing or mismatched evidence comes back as unavailable, never as 0.
-import ifContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
-import fcfContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json";
-import ocfContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json";
+import { cashLessonContent, type CashLessonContent } from "@/content/cash-flow-lessons";
 import {
   FinPathApiError,
   getCompanyBalanceSheet,
@@ -19,6 +17,7 @@ import {
   type BalanceSheetPresentation,
   type CashDebtPresentation,
 } from "@/lib/balance-sheet-learning";
+import { buildCashChain, cashChainFromCapstone, type CashChain } from "@/lib/cash-chain";
 import { getCapstoneData, type CapstoneData } from "@/lib/capstone-data";
 import {
   buildCashActivityPresentation,
@@ -34,7 +33,7 @@ import {
 } from "@/lib/operating-cash-flow";
 import { getThreeStatementConnectionData } from "@/lib/three-statements-data";
 import type { ThreeStatementConnectionData } from "@/lib/three-statements";
-import { loadRegistry, type CompanyIdentity, type Unavailable } from "@/lib/v3-data";
+import { loadIncome, loadRegistry, type CompanyIdentity, type Unavailable } from "@/lib/v3-data";
 
 function describe(error: unknown, fallback: string): string {
   return error instanceof FinPathApiError ? error.message : error instanceof Error ? error.message : fallback;
@@ -55,73 +54,115 @@ async function loadAppleChain(): Promise<{ state: "available"; data: CapstoneDat
   }
 }
 
-/* ---------------- Lessons 6-8 · Cash flow (Apple) ---------------- */
+/* ---------------- Lessons 6-8 · Cash flow (companies reviewed for it) ---------------- */
+
+export type CashChainResult = { state: "available"; data: CashChain } | Unavailable;
 
 export type CashLessonData<P> = {
-  chain: Awaited<ReturnType<typeof loadAppleChain>>;
+  /** Companies with a reviewed cash flow statement; the others are only named. */
+  companies: CompanyIdentity[];
+  notReviewed: CompanyIdentity[];
+  selected: CompanyIdentity | null;
+  chain: CashChainResult;
+  /** Apple's full chain, for the checkup line (which is always about Apple). */
+  appleChain: Awaited<ReturnType<typeof loadAppleChain>>;
   /** The V2 lesson's own statement and presentation for Work it through. */
   lesson: { state: "available"; statement: CompanyCashFlowStatement; presentation: P } | Unavailable;
 };
 
-async function loadAppleCashFlow(fiscalYear: number): Promise<CompanyCashFlowStatement> {
-  return getCompanyCashFlowStatement("AAPL", fiscalYear);
+type AppleChain = Awaited<ReturnType<typeof loadAppleChain>>;
+
+/**
+ * One company's net income, cash flow totals and free cash flow. Apple's come
+ * from the checkup package; any other company needs its own reviewed content
+ * and both statements from one filing.
+ */
+export async function loadCashChain(company: SupportedCompany, appleChain?: AppleChain): Promise<CashChainResult> {
+  if (!company.capabilities.cashFlow) {
+    return { state: "unavailable", message: `FinPath hasn’t checked ${company.name}’s cash flow statement yet.` };
+  }
+  if (company.ticker === "AAPL") {
+    const chain = appleChain ?? (await loadAppleChain());
+    return chain.state === "available" ? { state: "available", data: cashChainFromCapstone(chain.data) } : chain;
+  }
+  try {
+    const { fiscalYear, accession } = cashLessonContent(company.ticker).operating;
+    const [income, cashFlow] = await Promise.all([
+      loadIncome(company, fiscalYear),
+      getCompanyCashFlowStatement(company.ticker, fiscalYear),
+    ]);
+    if (income.state !== "available") return { state: "unavailable", message: income.message };
+    const data = buildCashChain(income.statement, cashFlow, {
+      ticker: company.ticker,
+      cik: company.cik,
+      fiscalYear,
+      accession,
+    });
+    return { state: "available", data };
+  } catch (error) {
+    return { state: "unavailable", message: describe(error, "The cash flow statement is unavailable right now.") };
+  }
 }
 
-export async function loadOperatingCashLesson(): Promise<CashLessonData<OperatingCashFlowPresentation>> {
-  const [chain, lesson] = await Promise.all([
-    loadAppleChain(),
-    (async (): Promise<CashLessonData<OperatingCashFlowPresentation>["lesson"]> => {
+async function loadCashLesson<P>(
+  query: string | string[] | undefined,
+  part: keyof CashLessonContent,
+  fallback: string,
+  present: (
+    statement: CompanyCashFlowStatement["statement"],
+    expected: { fiscalYear: number; accession: string; ticker: string },
+  ) => P,
+): Promise<CashLessonData<P>> {
+  const registry = await loadRegistry();
+  const reviewed = registry.filter((company) => company.capabilities.cashFlow);
+  const notReviewed = registry.filter((company) => !company.capabilities.cashFlow).map(identity);
+  if (reviewed.length === 0) {
+    const none: Unavailable = { state: "unavailable", message: "The company list is unavailable right now." };
+    return { companies: [], notReviewed, selected: null, chain: none, appleChain: none, lesson: none };
+  }
+  const company = resolveCompanyQuery(query, reviewed);
+  const appleChainLoading = loadAppleChain();
+  const [appleChain, chain, lesson] = await Promise.all([
+    appleChainLoading,
+    company.ticker === "AAPL"
+      ? appleChainLoading.then((loaded) => loadCashChain(company, loaded))
+      : loadCashChain(company),
+    (async (): Promise<CashLessonData<P>["lesson"]> => {
       try {
-        const statement = await loadAppleCashFlow(ocfContent.fiscalYear);
-        validateCashFlowStatementForLesson(statement.statement, {
-          fiscalYear: ocfContent.fiscalYear,
-          accession: ocfContent.accession,
-        });
-        return { state: "available", statement, presentation: buildOperatingCashFlowPresentation(statement.statement) };
-      } catch (error) {
-        return { state: "unavailable", message: describe(error, "Operating cash flow is unavailable right now.") };
-      }
-    })(),
-  ]);
-  return { chain, lesson };
-}
-
-export async function loadActivityLesson(): Promise<CashLessonData<CashActivityPresentation>> {
-  const [chain, lesson] = await Promise.all([
-    loadAppleChain(),
-    (async (): Promise<CashLessonData<CashActivityPresentation>["lesson"]> => {
-      try {
-        const statement = await loadAppleCashFlow(ifContent.fiscalYear);
-        const presentation = buildCashActivityPresentation(statement.statement, {
-          fiscalYear: ifContent.fiscalYear,
-          accession: ifContent.accession,
+        const content = cashLessonContent(company.ticker)[part];
+        const statement = await getCompanyCashFlowStatement(company.ticker, content.fiscalYear);
+        if (statement.company.ticker !== company.ticker || statement.company.cik !== company.cik) {
+          throw new FinPathApiError("The cash flow statement does not match the selected company.");
+        }
+        const presentation = present(statement.statement, {
+          fiscalYear: content.fiscalYear,
+          accession: content.accession,
+          ticker: company.ticker,
         });
         return { state: "available", statement, presentation };
       } catch (error) {
-        return { state: "unavailable", message: describe(error, "The cash flow statement is unavailable right now.") };
+        return { state: "unavailable", message: describe(error, fallback) };
       }
     })(),
   ]);
-  return { chain, lesson };
+  return { companies: reviewed.map(identity), notReviewed, selected: identity(company), chain, appleChain, lesson };
 }
 
-export async function loadFreeCashLesson(): Promise<CashLessonData<FreeCashFlowPresentation>> {
-  const [chain, lesson] = await Promise.all([
-    loadAppleChain(),
-    (async (): Promise<CashLessonData<FreeCashFlowPresentation>["lesson"]> => {
-      try {
-        const statement = await loadAppleCashFlow(fcfContent.fiscalYear);
-        const presentation = buildFreeCashFlowPresentation(statement.statement, {
-          fiscalYear: fcfContent.fiscalYear,
-          accession: fcfContent.accession,
-        });
-        return { state: "available", statement, presentation };
-      } catch (error) {
-        return { state: "unavailable", message: describe(error, "Free cash flow inputs are unavailable right now.") };
-      }
-    })(),
-  ]);
-  return { chain, lesson };
+type CompanyQuery = string | string[] | undefined;
+
+export function loadOperatingCashLesson(query?: CompanyQuery): Promise<CashLessonData<OperatingCashFlowPresentation>> {
+  return loadCashLesson(query, "operating", "Operating cash flow is unavailable right now.", (statement, expected) => {
+    validateCashFlowStatementForLesson(statement, expected);
+    return buildOperatingCashFlowPresentation(statement, expected.ticker);
+  });
+}
+
+export function loadActivityLesson(query?: CompanyQuery): Promise<CashLessonData<CashActivityPresentation>> {
+  return loadCashLesson(query, "activity", "The cash flow statement is unavailable right now.", buildCashActivityPresentation);
+}
+
+export function loadFreeCashLesson(query?: CompanyQuery): Promise<CashLessonData<FreeCashFlowPresentation>> {
+  return loadCashLesson(query, "free", "Free cash flow inputs are unavailable right now.", buildFreeCashFlowPresentation);
 }
 
 /* ---------------- Lessons 9-10 · Financial position (three companies) ---------------- */

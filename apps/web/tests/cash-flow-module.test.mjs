@@ -9,6 +9,7 @@ import {
   deriveSimpleFreeCashFlow,
   validateCompleteCashFlowStatement,
 } from "../src/lib/cash-flow-learning.ts";
+import { cashFlowProfile } from "../src/lib/cash-flow-profiles.ts";
 import { buildFreeCashFlowEvidence } from "../src/lib/evidence.ts";
 import { makeCashFlowStatement, makeCompanyCashFlowStatement } from "./cash-flow-fixture.mjs";
 
@@ -276,7 +277,7 @@ test("classifies OCF and PP&E as reported inputs and FCF as FinPath-derived", ()
     ],
   );
   assert.match(evidence.calculation.definitionNote, /one simple definition: operating cash flow minus spending on property, plant and equipment/i);
-  assert.match(evidence.limitation, /not.*Apple-reported GAAP metric/i);
+  assert.match(evidence.limitation, /not a GAAP metric that Apple Inc\. reports/i);
 });
 
 test("Lesson 08 and 09 content preserves reported, derived, and limitation boundaries", async () => {
@@ -311,10 +312,13 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
   assert.match(lesson, /CashActivityTrace/);
   assert.doesNotMatch(lesson, /visibleSection|firstQuestion|cash-continue/);
   assert.match(lesson, /<details[^>]*className=\{styles\.fullLines\}/);
-  assert.match(trace, /payments-for-property-plant-and-equipment/);
-  assert.match(trace, /maturities-of-marketable-securities/);
-  assert.match(trace, /common-stock-repurchases/);
-  assert.match(trace, /term-debt-issuance-net/);
+  assert.match(trace, /cashFlowProfile\(content\.ticker\)\?\.representativeLines/);
+  assert.deepEqual(cashFlowProfile("AAPL").representativeLines, [
+    "payments-for-property-plant-and-equipment",
+    "maturities-of-marketable-securities",
+    "common-stock-repurchases",
+    "term-debt-issuance-net",
+  ]);
   assert.match(trace, /type="button"/);
   assert.match(trace, /--activity-magnitude/);
   assert.match(traceStyles, /width:\s*calc\(var\(--activity-magnitude\) \* \.5%\)/);
@@ -346,11 +350,15 @@ test("Cash Activity completion remains submission-only and keeps evidence attach
 });
 
 test("Cash Activity preserves the reviewed cash-balance accounting scope", async () => {
-  const trace = await readSource("components/cash-activity-trace.tsx");
+  const [trace, apple] = await Promise.all([
+    readSource("components/cash-activity-trace.tsx"),
+    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2026.json").then(JSON.parse),
+  ]);
 
   assert.match(trace, /Beginning balance/);
   assert.match(trace, /Ending balance/);
-  assert.match(trace, /Cash, cash equivalents & restricted cash/);
+  assert.match(trace, /const \{ activityDescriptions, cashBalanceScope \} = content;/);
+  assert.equal(apple.cashBalanceScope, "Cash, cash equivalents & restricted cash");
   assert.doesNotMatch(trace, /Beginning cash/);
   assert.doesNotMatch(trace, /Ending cash/);
 });

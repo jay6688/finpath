@@ -352,7 +352,7 @@ test("phase B practice drops what the skeleton already shows; the detail keeps i
   const [trace, activity] = await Promise.all([read("cash-activity-trace"), read("investing-financing-cash-flow-learning")]);
   assert.match(trace, /view\?: "full" \| "lines" \| "totals"/);
   assert.match(activity, /view=\{part === undefined \? "full" : "lines"\}/);
-  assert.match(activity, /part === "detail" \? \(\s*<CashActivityTrace\s+view="totals"/);
+  assert.match(activity, /part === "detail" \? \(\s*<CashActivityTrace\s+content=\{lessonContent\}\s+view="totals"/);
   // Lessons 9-11: panels that repeat a note or the hero sit in detail.
   assert.match(await read("balance-sheet-learning"), /\{showDetail \? \(\s*<>\s*<section className=\{styles\.timeFrame\}/);
   assert.match(await read("cash-debt-learning"), /\{showDetail \? \(\s*<>\s*<figure className=\{styles\.comparison\}/);
@@ -477,10 +477,11 @@ test("each completed checkup line is one short fact; drafts state only their own
   const marginLine = lines.slice(lines.indexOf("export function MarginLine"), lines.indexOf("/** Line 3"));
   assert.doesNotMatch(marginLine, /net-income/);
   assert.match(marginLine, /perHundred\(income\)[^]*perHundred\(prior\)/);
-  // Line 3 and line 4: one clause each, not the drafts stacked together.
-  assert.match(sentenceOf(cash, "free-cash-flow"), /^sentence=\{<OperatingClause data=\{chain\} \/>\}/);
-  assert.match(sentenceOf(cash, "operating-cash-flow"), /^sentence=\{<OperatingDraft data=\{chain\} \/>\}/);
-  assert.match(sentenceOf(cash, "investing-financing-cash-flow"), /^sentence=\{<ActivityClause data=\{chain\} \/>\}/);
+  // Line 3 and line 4: one clause each, not the drafts stacked together. Lessons 6-8
+  // always write Apple's line, whichever company the page shows.
+  assert.match(sentenceOf(cash, "free-cash-flow"), /^sentence=\{<OperatingClause data=\{apple\} \/>\}/);
+  assert.match(sentenceOf(cash, "operating-cash-flow"), /^sentence=\{<OperatingDraft data=\{apple\} \/>\}/);
+  assert.match(sentenceOf(cash, "investing-financing-cash-flow"), /^sentence=\{<ActivityClause data=\{apple\} \/>\}/);
   assert.match(sentenceOf(position, "cash-and-debt"), /^sentence=\{<CashBorrowDraft entry=\{current\} \/>\}/);
   assert.match(sentenceOf(position, "three-statements-connect"), /^sentence=\{<PositionLine entry=\{position\} \/>\}/);
 });

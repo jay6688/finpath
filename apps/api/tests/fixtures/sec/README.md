@@ -43,6 +43,15 @@ accession `0001193125-26-323660`.
 It also keeps the five reviewed FY2026 EPS facts used by Lesson 11.
 The reviewed `dei` cover-page instant is retained separately from those
 duration denominators.
+Its FY2026 Cash Flow Statement facts (with the FY2025 comparatives from the same
+filing) were cut by script from the real Company Facts response.
+
+`msft_fy2026_filing_xbrl.xml` is a trimmed copy of the XBRL data file inside that
+same filing (`msft-20260630_htm.xml`). Company Facts leaves out tags a company
+defines itself, and four rows of Microsoft's Cash Flow Statement use such tags.
+Every element is copied unchanged from the SEC file: the filing's identity, those
+four rows for all three years, their contexts and unit, and one segment context
+the parser must ignore. Nothing in it is written by hand.
 
 `wmt_companyfacts.json` preserves Walmart's reviewed five-year Total revenues
 history and a competing FY2026 Net sales fact. It proves that FinPath selects

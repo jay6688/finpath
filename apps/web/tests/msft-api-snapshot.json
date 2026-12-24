@@ -1,0 +1,685 @@
+{
+  "overview": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "metric": {
+      "id": "revenue",
+      "label": "Revenue",
+      "currency": "USD",
+      "taxonomyTag": "RevenueFromContractWithCustomerExcludingAssessedTax"
+    },
+    "series": [
+      {
+        "fiscalYear": 2022,
+        "startDate": "2021-07-01",
+        "endDate": "2022-06-30",
+        "value": 198270000000,
+        "form": "10-K",
+        "filedAt": "2024-07-30",
+        "accession": "0000950170-24-087843",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/0000950170-24-087843-index.htm"
+      },
+      {
+        "fiscalYear": 2023,
+        "startDate": "2022-07-01",
+        "endDate": "2023-06-30",
+        "value": 211915000000,
+        "form": "10-K",
+        "filedAt": "2025-07-30",
+        "accession": "0000950170-25-100235",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/0000950170-25-100235-index.htm"
+      },
+      {
+        "fiscalYear": 2024,
+        "startDate": "2023-07-01",
+        "endDate": "2024-06-30",
+        "value": 245122000000,
+        "form": "10-K",
+        "filedAt": "2026-07-29",
+        "accession": "0001193125-26-323660",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm"
+      },
+      {
+        "fiscalYear": 2025,
+        "startDate": "2024-07-01",
+        "endDate": "2025-06-30",
+        "value": 281724000000,
+        "form": "10-K",
+        "filedAt": "2026-07-29",
+        "accession": "0001193125-26-323660",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm"
+      },
+      {
+        "fiscalYear": 2026,
+        "startDate": "2025-07-01",
+        "endDate": "2026-06-30",
+        "value": 331839000000,
+        "form": "10-K",
+        "filedAt": "2026-07-29",
+        "accession": "0001193125-26-323660",
+        "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm"
+      }
+    ],
+    "newerAnnualFiling": null,
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "incomeStatement": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-07-01",
+      "endDate": "2026-06-30",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "lines": [
+        {
+          "id": "total-net-sales",
+          "taxonomyTag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "taxonomyLabel": "Revenue from Contract with Customer, Excluding Assessed Tax",
+          "value": 331839000000,
+          "role": "starting-line"
+        },
+        {
+          "id": "total-cost-of-sales",
+          "taxonomyTag": "CostOfGoodsAndServicesSold",
+          "taxonomyLabel": "Cost of Goods and Services Sold",
+          "value": 106374000000,
+          "role": "deduction"
+        },
+        {
+          "id": "gross-margin",
+          "taxonomyTag": "GrossProfit",
+          "taxonomyLabel": "Gross Profit",
+          "value": 225465000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "total-operating-expenses",
+          "taxonomyTag": "OperatingExpenses",
+          "taxonomyLabel": "Operating Expenses",
+          "value": 70228000000,
+          "role": "deduction"
+        },
+        {
+          "id": "operating-income",
+          "taxonomyTag": "OperatingIncomeLoss",
+          "taxonomyLabel": "Operating Income (Loss)",
+          "value": 155237000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "other-income-expense-net",
+          "taxonomyTag": "NonoperatingIncomeExpense",
+          "taxonomyLabel": "Nonoperating Income (Expense)",
+          "value": 10697000000,
+          "role": "signed-adjustment"
+        },
+        {
+          "id": "income-before-income-taxes",
+          "taxonomyTag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "taxonomyLabel": "Income (Loss) from Continuing Operations before Income Taxes, Noncontrolling Interest",
+          "value": 165934000000,
+          "role": "subtotal"
+        },
+        {
+          "id": "income-tax-provision",
+          "taxonomyTag": "IncomeTaxExpenseBenefit",
+          "taxonomyLabel": "Income Tax Expense (Benefit)",
+          "value": 32185000000,
+          "role": "deduction"
+        },
+        {
+          "id": "net-income",
+          "taxonomyTag": "NetIncomeLoss",
+          "taxonomyLabel": "Net Income (Loss) Attributable to Parent",
+          "value": 133749000000,
+          "role": "final-total"
+        }
+      ]
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "cashFlowStatement": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-07-01",
+      "endDate": "2026-06-30",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "sections": [
+        {
+          "id": "operating",
+          "lines": [
+            {
+              "id": "net-income",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "NetIncomeLoss",
+              "taxonomyLabel": "Net Income (Loss) Attributable to Parent",
+              "value": 133749000000,
+              "role": "starting-line"
+            },
+            {
+              "id": "depreciation-amortization-and-other",
+              "taxonomy": "msft",
+              "taxonomyTag": "DepreciationAmortizationAndOther",
+              "taxonomyLabel": "DepreciationAmortizationAndOther",
+              "value": 38534000000,
+              "role": "net-income-adjustment"
+            },
+            {
+              "id": "share-based-compensation-expense",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ShareBasedCompensation",
+              "taxonomyLabel": "Share-based Payment Arrangement, Noncash Expense",
+              "value": 12405000000,
+              "role": "net-income-adjustment"
+            },
+            {
+              "id": "net-recognized-losses-gains-on-investments-and-derivatives",
+              "taxonomy": "msft",
+              "taxonomyTag": "GainLossOnInvestmentsAndDerivativeInstruments",
+              "taxonomyLabel": "GainLossOnInvestmentsAndDerivativeInstruments",
+              "value": -11047000000,
+              "role": "net-income-adjustment"
+            },
+            {
+              "id": "deferred-income-taxes",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "DeferredIncomeTaxesAndTaxCredits",
+              "taxonomyLabel": "Deferred Income Taxes and Tax Credits",
+              "value": 14189000000,
+              "role": "net-income-adjustment"
+            },
+            {
+              "id": "accounts-receivable-net",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInAccountsReceivable",
+              "taxonomyLabel": "Increase (Decrease) in Accounts Receivable",
+              "value": -12737000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "inventories",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInInventories",
+              "taxonomyLabel": "Increase (Decrease) in Inventories",
+              "value": -461000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-current-assets",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInOtherCurrentAssets",
+              "taxonomyLabel": "Increase (Decrease) in Other Current Assets",
+              "value": -2627000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-long-term-assets",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInOtherNoncurrentAssets",
+              "taxonomyLabel": "Increase (Decrease) in Other Noncurrent Assets",
+              "value": -3964000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "accounts-payable",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInAccountsPayable",
+              "taxonomyLabel": "Increase (Decrease) in Accounts Payable",
+              "value": 5268000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "unearned-revenue",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInContractWithCustomerLiability",
+              "taxonomyLabel": "Increase (Decrease) in Contract with Customer, Liability",
+              "value": 9361000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "income-taxes",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInAccruedIncomeTaxesPayable",
+              "taxonomyLabel": "Increase (Decrease) in Income Taxes Payable",
+              "value": -1875000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-current-liabilities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInOtherCurrentLiabilities",
+              "taxonomyLabel": "Increase (Decrease) in Other Current Liabilities",
+              "value": 6847000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "other-long-term-liabilities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "IncreaseDecreaseInOtherNoncurrentLiabilities",
+              "taxonomyLabel": "Increase (Decrease) in Other Noncurrent Liabilities",
+              "value": -4707000000,
+              "role": "operating-timing-adjustment"
+            },
+            {
+              "id": "cash-generated-by-operating-activities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "NetCashProvidedByUsedInOperatingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Operating Activities",
+              "value": 182935000000,
+              "role": "final-total"
+            }
+          ]
+        },
+        {
+          "id": "investing",
+          "lines": [
+            {
+              "id": "payments-for-property-plant-and-equipment",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "PaymentsToAcquirePropertyPlantAndEquipment",
+              "taxonomyLabel": "Payments to Acquire Property, Plant, and Equipment",
+              "value": -115948000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "acquisitions-and-intangible-assets",
+              "taxonomy": "msft",
+              "taxonomyTag": "AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets",
+              "taxonomyLabel": "AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets",
+              "value": -1743000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "purchases-of-investments",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "PaymentsToAcquireInvestments",
+              "taxonomyLabel": "Payments to Acquire Investments",
+              "value": -58351000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "maturities-of-investments",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities",
+              "taxonomyLabel": "Proceeds from Maturities, Prepayments and Calls of Debt Securities, Available-for-sale",
+              "value": 34605000000,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "sales-of-investments",
+              "taxonomy": "msft",
+              "taxonomyTag": "ProceedsFromInvestments",
+              "taxonomyLabel": "ProceedsFromInvestments",
+              "value": 21798000000,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "other-investing-activities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "PaymentsForProceedsFromOtherInvestingActivities",
+              "taxonomyLabel": "Payments for (Proceeds from) Other Investing Activities",
+              "value": -19861000000,
+              "role": "signed-cash-flow"
+            },
+            {
+              "id": "cash-generated-by-investing-activities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "NetCashProvidedByUsedInInvestingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Investing Activities",
+              "value": -139500000000,
+              "role": "section-total"
+            }
+          ]
+        },
+        {
+          "id": "financing",
+          "lines": [
+            {
+              "id": "short-term-debt-net",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ProceedsFromRepaymentsOfShortTermDebtMaturingInThreeMonthsOrLess",
+              "taxonomyLabel": "Proceeds from (Repayments of) Short-term Debt, Maturing in Three Months or Less",
+              "value": 0,
+              "role": "signed-cash-flow"
+            },
+            {
+              "id": "debt-issuance",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ProceedsFromDebtMaturingInMoreThanThreeMonths",
+              "taxonomyLabel": "Proceeds from Debt, Maturing in More than Three Months",
+              "value": 0,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "debt-repayment",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "RepaymentsOfDebtMaturingInMoreThanThreeMonths",
+              "taxonomyLabel": "Repayments of Debt, Maturing in More than Three Months",
+              "value": -3000000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "common-stock-issued",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ProceedsFromIssuanceOfCommonStock",
+              "taxonomyLabel": "Proceeds from Issuance of Common Stock",
+              "value": 2009000000,
+              "role": "cash-inflow"
+            },
+            {
+              "id": "common-stock-repurchases",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "PaymentsForRepurchaseOfCommonStock",
+              "taxonomyLabel": "Payments for Repurchase of Common Stock",
+              "value": -22271000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "common-stock-dividends-paid",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "PaymentsOfDividendsCommonStock",
+              "taxonomyLabel": "Payments of Ordinary Dividends, Common Stock",
+              "value": -26445000000,
+              "role": "cash-outflow"
+            },
+            {
+              "id": "other-financing-activities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "ProceedsFromPaymentsForOtherFinancingActivities",
+              "taxonomyLabel": "Proceeds from (Payments for) Other Financing Activities",
+              "value": -2839000000,
+              "role": "signed-cash-flow"
+            },
+            {
+              "id": "cash-used-in-financing-activities",
+              "taxonomy": "us-gaap",
+              "taxonomyTag": "NetCashProvidedByUsedInFinancingActivities",
+              "taxonomyLabel": "Net Cash Provided by (Used in) Financing Activities",
+              "value": -52546000000,
+              "role": "section-total"
+            }
+          ]
+        }
+      ],
+      "cashMovement": {
+        "beginningCash": {
+          "id": "beginning-cash",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents",
+          "value": 30242000000,
+          "asOfDate": "2025-06-30"
+        },
+        "exchangeRateEffect": {
+          "id": "effect-of-exchange-rates",
+          "taxonomy": "us-gaap",
+          "taxonomyTag": "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations",
+          "taxonomyLabel": "Effect of Exchange Rate on Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Including Disposal Group and Discontinued Operations",
+          "value": -196000000,
+          "role": "exchange-rate-effect"
+        },
+        "netChange": {
+          "id": "net-change-in-cash",
+          "taxonomy": "us-gaap",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Period Increase (Decrease), Including Exchange Rate Effect",
+          "value": -9307000000,
+          "role": "cash-change"
+        },
+        "endingCash": {
+          "id": "ending-cash",
+          "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+          "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents",
+          "value": 20935000000,
+          "asOfDate": "2026-06-30"
+        }
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "balanceSheet": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "asOfDate": "2026-06-30",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "statementName": "Balance Sheets",
+      "assets": {
+        "evidenceKind": "reported",
+        "id": "total-assets",
+        "taxonomyTag": "Assets",
+        "taxonomyLabel": "Assets",
+        "reportedLabel": "Total assets",
+        "value": 758376000000,
+        "role": "assets"
+      },
+      "liabilities": {
+        "evidenceKind": "reported",
+        "id": "total-liabilities",
+        "taxonomyTag": "Liabilities",
+        "taxonomyLabel": "Liabilities",
+        "reportedLabel": "Total liabilities",
+        "value": 315989000000,
+        "role": "liabilities"
+      },
+      "otherClaims": [],
+      "equity": {
+        "evidenceKind": "reported",
+        "id": "shareholders-equity",
+        "taxonomyTag": "StockholdersEquity",
+        "taxonomyLabel": "Stockholders' Equity Attributable to Parent",
+        "reportedLabel": "Total stockholders’ equity",
+        "value": 442387000000,
+        "role": "equity"
+      },
+      "cashAndCashEquivalents": {
+        "evidenceKind": "reported",
+        "id": "cash-and-cash-equivalents",
+        "taxonomyTag": "CashAndCashEquivalentsAtCarryingValue",
+        "taxonomyLabel": "Cash and Cash Equivalents, at Carrying Value",
+        "reportedLabel": "Cash and cash equivalents",
+        "value": 20935000000,
+        "role": "supporting-fact"
+      },
+      "supplementalFinancialAssets": [
+        {
+          "evidenceKind": "reported",
+          "id": "short-term-investments",
+          "taxonomyTag": "ShortTermInvestments",
+          "taxonomyLabel": "Short-term Investments",
+          "reportedLabel": "Short-term investments",
+          "value": 55908000000,
+          "role": "supplemental-financial-asset"
+        }
+      ],
+      "simpleBorrowings": {
+        "evidenceKind": "derived",
+        "id": "simple-borrowings",
+        "label": "FinPath simple borrowings",
+        "value": 40294000000,
+        "formula": "Current portion of long-term debt + Long-term debt",
+        "definition": "The sum of the reviewed borrowing lines used in this lesson.",
+        "inputs": [
+          {
+            "evidenceKind": "reported",
+            "id": "current-portion-long-term-debt",
+            "taxonomyTag": "LongTermDebtCurrent",
+            "taxonomyLabel": "Long-term Debt, Current Maturities",
+            "reportedLabel": "Current portion of long-term debt",
+            "value": 9227000000,
+            "role": "borrowing-component"
+          },
+          {
+            "evidenceKind": "reported",
+            "id": "long-term-debt",
+            "taxonomyTag": "LongTermDebtNoncurrent",
+            "taxonomyLabel": "Long-term Debt, Excluding Current Maturities",
+            "reportedLabel": "Long-term debt",
+            "value": 31067000000,
+            "role": "borrowing-component"
+          }
+        ]
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "earningsPerShare": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "statement": {
+      "fiscalYear": 2026,
+      "startDate": "2025-07-01",
+      "endDate": "2026-06-30",
+      "currency": "USD",
+      "form": "10-K",
+      "filedAt": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "statementName": "Earnings Per Share",
+      "earningsNumerator": {
+        "evidenceKind": "reported",
+        "id": "earnings-numerator",
+        "taxonomyTag": "NetIncomeLoss",
+        "taxonomyLabel": "Net Income (Loss) Attributable to Parent",
+        "reportedLabel": "Net income available for common shareholders",
+        "value": 133749000000,
+        "unit": "USD"
+      },
+      "basicWeightedAverageShares": {
+        "evidenceKind": "reported",
+        "id": "basic-weighted-average-shares",
+        "taxonomyTag": "WeightedAverageNumberOfSharesOutstandingBasic",
+        "taxonomyLabel": "Weighted Average Number of Shares Outstanding, Basic",
+        "reportedLabel": "Weighted-average basic shares",
+        "value": 7429000000,
+        "unit": "shares"
+      },
+      "dilutedWeightedAverageShares": {
+        "evidenceKind": "reported",
+        "id": "diluted-weighted-average-shares",
+        "taxonomyTag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "taxonomyLabel": "Weighted Average Number of Shares Outstanding, Diluted",
+        "reportedLabel": "Weighted-average diluted shares",
+        "value": 7453000000,
+        "unit": "shares"
+      },
+      "basicEps": {
+        "evidenceKind": "reported",
+        "id": "basic-eps",
+        "taxonomyTag": "EarningsPerShareBasic",
+        "taxonomyLabel": "Earnings Per Share, Basic",
+        "reportedLabel": "Basic earnings per share",
+        "value": "18.00",
+        "unit": "USD/share"
+      },
+      "dilutedEps": {
+        "evidenceKind": "reported",
+        "id": "diluted-eps",
+        "taxonomyTag": "EarningsPerShareDiluted",
+        "taxonomyLabel": "Earnings Per Share, Diluted",
+        "reportedLabel": "Diluted earnings per share",
+        "value": "17.95",
+        "unit": "USD/share"
+      },
+      "basicVerification": {
+        "evidenceKind": "verification",
+        "basis": "basic",
+        "formula": "Earnings numerator ÷ weighted-average shares",
+        "numerator": 133749000000,
+        "denominator": 7429000000,
+        "unroundedResult": "18.00363440570736303674787993000403822856",
+        "roundedResult": "18.00",
+        "reportedResult": "18.00",
+        "decimalPlaces": 2,
+        "roundingMode": "ROUND_HALF_UP",
+        "matchesReported": true
+      },
+      "dilutedVerification": {
+        "evidenceKind": "verification",
+        "basis": "diluted",
+        "formula": "Earnings numerator ÷ weighted-average shares",
+        "numerator": 133749000000,
+        "denominator": 7453000000,
+        "unroundedResult": "17.94565946598685093251039849724942975983",
+        "roundedResult": "17.95",
+        "reportedResult": "17.95",
+        "decimalPlaces": 2,
+        "roundingMode": "ROUND_HALF_UP",
+        "matchesReported": true
+      }
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  },
+  "sharesOutstanding": {
+    "company": {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "cik": "0000789019"
+    },
+    "fact": {
+      "evidenceKind": "reported",
+      "id": "common-shares-outstanding",
+      "fiscalYear": 2026,
+      "asOfDate": "2026-07-23",
+      "form": "10-K",
+      "filedAt": "2026-07-29",
+      "accession": "0001193125-26-323660",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "taxonomyNamespace": "dei",
+      "taxonomyTag": "EntityCommonStockSharesOutstanding",
+      "taxonomyLabel": "Entity Common Stock, Shares Outstanding",
+      "reportedLabel": "Shares of common stock outstanding",
+      "value": 7425545491,
+      "unit": "shares"
+    },
+    "dataStatus": {
+      "state": "cached",
+      "retrievedAt": "2026-08-19T00:00:00Z"
+    }
+  }
+}

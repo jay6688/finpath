@@ -23,6 +23,258 @@
       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": {"label":"Income (Loss) from Continuing Operations before Income Taxes, Noncontrolling Interest","units":{"USD":[{"start":"2025-07-01","end":"2026-06-30","val":165934000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},
       "IncomeTaxExpenseBenefit": {"label":"Income Tax Expense (Benefit)","units":{"USD":[{"start":"2025-07-01","end":"2026-06-30","val":32185000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},
       "NetIncomeLoss": {"label":"Net Income (Loss) Attributable to Parent","units":{"USD":[{"start":"2025-07-01","end":"2026-06-30","val":133749000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},
+      "ShareBasedCompensation": {
+        "label": "Share-based Payment Arrangement, Noncash Expense",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":11974000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":12405000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "DeferredIncomeTaxesAndTaxCredits": {
+        "label": "Deferred Income Taxes and Tax Credits",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-7056000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":14189000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInAccountsReceivable": {
+        "label": "Increase (Decrease) in Accounts Receivable",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":10581000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":12737000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInInventories": {
+        "label": "Increase (Decrease) in Inventories",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-309000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":461000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInOtherCurrentAssets": {
+        "label": "Increase (Decrease) in Other Current Assets",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":3044000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":2627000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInOtherNoncurrentAssets": {
+        "label": "Increase (Decrease) in Other Noncurrent Assets",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":2950000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":3964000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInAccountsPayable": {
+        "label": "Increase (Decrease) in Accounts Payable",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":569000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":5268000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInContractWithCustomerLiability": {
+        "label": "Increase (Decrease) in Contract with Customer, Liability",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":5438000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":9361000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInAccruedIncomeTaxesPayable": {
+        "label": "Increase (Decrease) in Income Taxes Payable",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-38000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-1875000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInOtherCurrentLiabilities": {
+        "label": "Increase (Decrease) in Other Current Liabilities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":5922000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":6847000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "IncreaseDecreaseInOtherNoncurrentLiabilities": {
+        "label": "Increase (Decrease) in Other Noncurrent Liabilities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-975000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-4707000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "NetCashProvidedByUsedInOperatingActivities": {
+        "label": "Net Cash Provided by (Used in) Operating Activities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":136162000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":182935000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "PaymentsToAcquirePropertyPlantAndEquipment": {
+        "label": "Payments to Acquire Property, Plant, and Equipment",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":64551000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":115948000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "PaymentsToAcquireInvestments": {
+        "label": "Payments to Acquire Investments",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":29775000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":58351000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities": {
+        "label": "Proceeds from Maturities, Prepayments and Calls of Debt Securities, Available-for-sale",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":16079000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":34605000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "PaymentsForProceedsFromOtherInvestingActivities": {
+        "label": "Payments for (Proceeds from) Other Investing Activities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-2317000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":19861000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "NetCashProvidedByUsedInInvestingActivities": {
+        "label": "Net Cash Provided by (Used in) Investing Activities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-72599000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-139500000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "ProceedsFromRepaymentsOfShortTermDebtMaturingInThreeMonthsOrLess": {
+        "label": "Proceeds from (Repayments of) Short-term Debt, Maturing in Three Months or Less",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-5746000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":0,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "ProceedsFromDebtMaturingInMoreThanThreeMonths": {
+        "label": "Proceeds from Debt, Maturing in More than Three Months",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":0,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":0,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "RepaymentsOfDebtMaturingInMoreThanThreeMonths": {
+        "label": "Repayments of Debt, Maturing in More than Three Months",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":3216000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":3000000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "ProceedsFromIssuanceOfCommonStock": {
+        "label": "Proceeds from Issuance of Common Stock",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":2056000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":2009000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "PaymentsForRepurchaseOfCommonStock": {
+        "label": "Payments for Repurchase of Common Stock",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":18420000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":22271000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "PaymentsOfDividendsCommonStock": {
+        "label": "Payments of Ordinary Dividends, Common Stock",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":24082000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":26445000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "ProceedsFromPaymentsForOtherFinancingActivities": {
+        "label": "Proceeds from (Payments for) Other Financing Activities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-2291000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-2839000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "NetCashProvidedByUsedInFinancingActivities": {
+        "label": "Net Cash Provided by (Used in) Financing Activities",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":-51699000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-52546000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations": {
+        "label": "Effect of Exchange Rate on Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Including Disposal Group and Discontinued Operations",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":63000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-196000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect": {
+        "label": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Period Increase (Decrease), Including Exchange Rate Effect",
+        "units": {
+          "USD": [
+            {"start":"2024-07-01","end":"2025-06-30","val":11927000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"start":"2025-07-01","end":"2026-06-30","val":-9307000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
+      "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": {
+        "label": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents",
+        "units": {
+          "USD": [
+            {"end":"2025-06-30","val":30242000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"},
+            {"end":"2026-06-30","val":20935000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}
+          ]
+        }
+      },
       "WeightedAverageNumberOfSharesOutstandingBasic": {"label":"Weighted Average Number of Shares Outstanding, Basic","units":{"shares":[{"start":"2025-07-01","end":"2026-06-30","val":7429000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},
       "WeightedAverageNumberOfDilutedSharesOutstanding": {"label":"Weighted Average Number of Shares Outstanding, Diluted","units":{"shares":[{"start":"2025-07-01","end":"2026-06-30","val":7453000000,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},
       "EarningsPerShareBasic": {"label":"Earnings Per Share, Basic","units":{"USD/shares":[{"start":"2025-07-01","end":"2026-06-30","val":18.00,"accn":"0001193125-26-323660","fy":2026,"fp":"FY","form":"10-K","filed":"2026-07-29"}]}},

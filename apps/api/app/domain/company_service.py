@@ -8,6 +8,7 @@ from app.domain.balance_sheet import (
 from app.domain.cash_flow_statement import (
     CashFlowStatementUnavailableError,
     extract_cash_flow_statement,
+    filing_data_for,
 )
 from app.domain.company_registry import SupportedCompany, require_supported_company
 from app.domain.earnings_per_share import (
@@ -31,6 +32,7 @@ from app.schemas.company import (
     CompanyOverviewResponse,
     CompanyEarningsPerShareResponse,
     CompanySharesOutstandingResponse,
+    DataState,
     DataStatus,
     MetricMetadata,
     NewerAnnualFiling,
@@ -47,6 +49,10 @@ class SecDataSource(Protocol):
     async def get_ticker_map(self) -> SecPayload: ...
 
     async def get_company_facts(self, cik: str) -> SecPayload: ...
+
+    async def get_filing_facts(
+        self, cik: str, accession: str, file_name: str, xbrl_namespace: str
+    ) -> SecPayload: ...
 
 
 @dataclass(frozen=True)
@@ -139,10 +145,26 @@ class CompanyOverviewService:
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
             )
         facts_payload = await self.sec.get_company_facts(company.cik)
+        state = facts_payload.state
+        filing_facts = None
+        data_file = filing_data_for(cik=company.cik, fiscal_year=fiscal_year)
+        if data_file is not None:
+            filing_payload = await self.sec.get_filing_facts(
+                company.cik,
+                data_file.accession,
+                data_file.file_name,
+                data_file.namespace,
+            )
+            filing_facts = filing_payload.payload
+            # The totals come from Company Facts, so its state is shown, unless
+            # the filing data could only be served stale.
+            if filing_payload.state == DataState.STALE:
+                state = DataState.STALE
         statement = extract_cash_flow_statement(
             facts_payload.payload,
             cik=company.cik,
             fiscal_year=fiscal_year,
+            filing_facts=filing_facts,
         )
 
         return CompanyCashFlowStatementResponse(
@@ -153,7 +175,7 @@ class CompanyOverviewService:
             ),
             statement=statement,
             dataStatus=DataStatus(
-                state=facts_payload.state,
+                state=state,
                 retrievedAt=facts_payload.retrieved_at,
             ),
         )

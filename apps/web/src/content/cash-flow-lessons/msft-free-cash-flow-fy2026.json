@@ -1,0 +1,61 @@
+{
+  "ticker": "MSFT",
+  "fiscalYear": 2026,
+  "startDate": "2025-07-01",
+  "endDate": "2026-06-30",
+  "form": "10-K",
+  "filedAt": "2026-07-29",
+  "accession": "0001193125-26-323660",
+  "title": "How does FinPath derive Free Cash Flow?",
+  "introduction": "Start with reported Operating Cash Flow, then deduct the magnitude of reported additions to property and equipment.",
+  "definition": "Free cash flow is a number FinPath calculates, not one Microsoft publishes in this filing. Analysts define it in different ways.",
+  "freeNameBoundary": "“Free” is just the name of this calculated number. It does not mean unrestricted cash, ending cash, or cash automatically available to distribute.",
+  "definitionBoundary": "FinPath deducts one line only: “Additions to property and equipment.” Microsoft also gets property and equipment through finance leases. Those assets are not in that line, so they are not deducted here; what it repays on them sits in Financing. Other analysts may treat this differently.",
+  "lines": {
+    "cash-generated-by-operating-activities": {
+      "reportedLabel": "Net cash from operations",
+      "helper": "Microsoft's reported Operating activities total."
+    },
+    "payments-for-property-plant-and-equipment": {
+      "reportedLabel": "Additions to property and equipment",
+      "helper": "Microsoft reports this cash outflow in Investing activities."
+    }
+  },
+  "question": {
+    "prompt": "What does the number FinPath calculated here represent?",
+    "hint": "Choose one.",
+    "supportedChoiceId": "finpath-derived",
+    "choices": [
+      {
+        "id": "finpath-derived",
+        "label": "Free cash flow, as FinPath calculates it in this lesson"
+      },
+      {
+        "id": "ending-balance",
+        "label": "Microsoft's reported ending cash balance"
+      },
+      {
+        "id": "cash-change",
+        "label": "Microsoft's reported change in cash"
+      },
+      {
+        "id": "financing-total",
+        "label": "Microsoft's reported Financing Cash Flow subtotal"
+      }
+    ],
+    "supportedFeedback": "Yes. Microsoft reported the inputs; FinPath calculated this free cash flow with the formula shown.",
+    "unsupportedFeedback": "This value is not an ending balance, reported change in cash, or Microsoft-reported subtotal. FinPath calculated it from two numbers Microsoft reported."
+  },
+  "limitation": "This Free Cash Flow is not Microsoft's ending cash balance, change in cash, Financing Cash Flow, Net Income, company valuation, or cash guaranteed to shareholders. A positive result is not automatically an investment judgement.",
+  "verification": {
+    "statementName": "Cash Flows Statements",
+    "location": "Part II, Item 8, page 53",
+    "unitNote": "Microsoft reports the inputs in USD millions. FinPath derives the exact result, then displays it in USD billions."
+  },
+  "sources": [
+    {
+      "title": "Microsoft FY2026 Form 10-K — Cash Flows Statements",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+    }
+  ]
+}

@@ -83,6 +83,38 @@ test("lesson 7: Next reaches the end and Replay goes back to step 1", async ({ p
   await playThroughAndReplay(page);
 });
 
+test("lesson 7: Microsoft's exchange-rate line gets its own step and bar, and the four reach the reported change", async ({ page }) => {
+  const { companies } = await api("");
+  const { slug, reviewedFiscalYear } = companies.find((company) => company.ticker === "MSFT");
+  const { statement } = await api(`/${slug}/cash-flow-statements/${reviewedFiscalYear}`);
+  const billions = (value) => `${value < 0 ? "−" : "+"}$${(Math.abs(value) / 1e9).toFixed(1)}B`;
+  const { exchangeRateEffect, netChange } = statement.cashMovement;
+
+  await open(page, `${lesson("investing-financing-cash-flow")}?company=${slug}`);
+  await playThroughAndReplay(page, 4);
+  await expect(chart(page).locator("svg rect")).toHaveCount(5);
+  const story = page.locator("main");
+  await expect(story).toContainText(
+    `Exchange rates changed the dollar value of cash held in other currencies by ${billions(exchangeRateEffect.value)}`,
+  );
+  await expect(story).toContainText(`the same as the change in cash Microsoft`);
+  await expect(story).toContainText(billions(netChange.value));
+});
+
+test("lessons 6-8: the checkup line stays Apple's when Microsoft is chosen", async ({ page }) => {
+  for (const slug of ["operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"]) {
+    const sayLine = page.locator("section", { has: page.getByText("Your checkup is about Apple") }).last();
+    await open(page, `${lesson(slug)}?company=msft`);
+    await expect(sayLine).toContainText(/Apple’s/);
+    await expect(sayLine).not.toContainText("Microsoft");
+    // The same sentence, word for word, as on Apple's page.
+    const sentence = page.locator('[class*="saySentence"]');
+    const withMicrosoft = await sentence.innerText();
+    await open(page, lesson(slug));
+    expect(await sentence.innerText()).toBe(withMicrosoft);
+  }
+});
+
 test("lesson 7: the words and the bar agree on which way investing cash moved", async ({ page }) => {
   const { companies } = await api("");
   const { reviewedFiscalYear } = companies.find((company) => company.ticker === "AAPL");

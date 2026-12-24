@@ -4,7 +4,9 @@ import { useState, type CSSProperties, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import lessonContent from "@/content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json";
+import { shortCompanyName } from "@/components/v3/ui";
+import { cashLessonContent } from "@/content/cash-flow-lessons";
+import { cashFlowProfile } from "@/lib/cash-flow-profiles";
 import type { CompanyCashFlowStatement } from "@/lib/api";
 import type { FreeCashFlowPresentation } from "@/lib/cash-flow-learning";
 import {
@@ -19,10 +21,6 @@ type Props = {
   cashFlowStatement: CompanyCashFlowStatement;
   presentation: FreeCashFlowPresentation;
 };
-
-const reviewedLabels = Object.fromEntries(
-  Object.entries(lessonContent.lines).map(([id, copy]) => [id, copy.reportedLabel]),
-) as Partial<Record<FinancialStatementLineId, string>>;
 
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -53,6 +51,11 @@ export function FreeCashFlowLearning({ cashFlowStatement,
   const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
+  const lessonContent = cashLessonContent(cashFlowStatement.company.ticker).free;
+  const companyName = shortCompanyName(cashFlowStatement.company.name);
+  const reviewedLabels = Object.fromEntries(
+    Object.entries(lessonContent.lines).map(([id, copy]) => [id, copy.reportedLabel]),
+  ) as Partial<Record<FinancialStatementLineId, string>>;
   const [choice, setChoice] = useState<string | null>(null);
   const [reviewedChoice, setReviewedChoice] = useState<string | null>(null);
   const presentationContent = {
@@ -65,6 +68,8 @@ export function FreeCashFlowLearning({ cashFlowStatement,
     statementName: lessonContent.verification.statementName,
     labels: reviewedLabels,
   };
+  const equipment = cashFlowProfile(cashFlowStatement.company.ticker)?.equipment;
+  if (!equipment) throw new Error(`No reviewed cash flow layout for ${cashFlowStatement.company.ticker}.`);
   const evidence = buildFreeCashFlowEvidence({
     cashFlowStatement,
     derivation: presentation.derivation,
@@ -91,7 +96,7 @@ export function FreeCashFlowLearning({ cashFlowStatement,
 
   const textEquivalent = [
     `Reported Operating Cash Flow ${formatSignedBillions(presentation.operatingCashFlow.amount)}`,
-    `reported PP&E statement cash effect ${formatSignedBillions(presentation.propertyPlantEquipment.statementCashEffect)}`,
+    `reported ${equipment.short} statement cash effect ${formatSignedBillions(presentation.propertyPlantEquipment.statementCashEffect)}`,
     `amount taken away ${formatMagnitudeBillions(presentation.propertyPlantEquipment.deductionMagnitude)}`,
     `FinPath-derived Free Cash Flow ${formatSignedBillions(presentation.freeCashFlow.amount)}`,
   ].join("; ");
@@ -136,7 +141,7 @@ export function FreeCashFlowLearning({ cashFlowStatement,
 
         <div className={styles.term} data-kind={presentation.operatingCashFlow.kind}>
           <div className={styles.termIdentity}>
-            <span>START WITH · Apple reported</span>
+            <span>START WITH · {companyName} reported</span>
             <strong>Operating Cash Flow</strong>
           </div>
           <div className={styles.quantitativeArea} aria-hidden="true">
@@ -156,8 +161,8 @@ export function FreeCashFlowLearning({ cashFlowStatement,
 
         <div className={styles.term} data-kind={presentation.propertyPlantEquipment.kind}>
           <div className={styles.termIdentity}>
-            <span>Apple reported · Investing activity</span>
-            <strong>PP&amp;E payment magnitude</strong>
+            <span>{companyName} reported · Investing activity</span>
+            <strong>{equipment.short.charAt(0).toUpperCase() + equipment.short.slice(1)} payment magnitude</strong>
             <small>
               Statement cash effect{" "}
               {formatSignedBillions(presentation.propertyPlantEquipment.statementCashEffect)}

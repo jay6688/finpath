@@ -15,7 +15,8 @@ import styles from "./hero-guess.module.css";
 
 /* All visible copy, in one place for a later translation. */
 const copy = {
-  question: (company: string) => `Out of every $100 in sales, how much do you think ${company} kept?`,
+  question: (company: string, year: number) =>
+    `Out of every $100 in sales in FY${year}, how much do you think ${company} kept?`,
   sliderLabel: "Your guess, in dollars out of $100",
   check: "Reveal",
   showMe: "Show me",
@@ -60,7 +61,7 @@ export function GuessReveal({
     return (
       <div className={styles.ask}>
         <label htmlFor={sliderId} className={styles.question}>
-          {copy.question(shortName)}
+          {copy.question(shortName, fiscalYear)}
         </label>
         <div className={styles.sliderRow}>
           <input

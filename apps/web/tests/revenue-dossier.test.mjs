@@ -120,9 +120,11 @@ test("V3 Explore gives every reviewed company the same page, gated by its own ca
   assert.match(exploreData, /getCompanyRevenueData\(company\)/);
   assert.match(exploreData, /can\.incomeStatement \? loadIncome/);
   assert.match(exploreData, /can\.balanceSheet \? loadPosition/);
-  assert.match(exploreData, /if \(!company\.capabilities\.cashFlow\) return missing/);
-  // The cash flow view is bound to Apple's reviewed filing; anyone else fails closed.
-  assert.match(exploreData, /company\.ticker !== "AAPL"[\s\S]*state: "unavailable"/);
+  assert.match(exploreData, /can\.cashFlow \? loadCashChain\(company\) : Promise\.resolve\(missing\("cash flow statement"\)\)/);
+  // Any company other than Apple needs its own reviewed text and both statements from one filing.
+  const cashData = await readSource("lib/v3-data-b.ts");
+  assert.match(cashData, /if \(!company\.capabilities\.cashFlow\) \{\s*return \{ state: "unavailable"/);
+  assert.match(cashData, /buildCashChain\(income\.statement, cashFlow, \{\s*ticker: company\.ticker/);
   // Per-share records must belong to the company on the page.
   assert.match(exploreData, /perShare\?\.selected\?\.ticker === company\.ticker/);
   assert.match(explore, /○ \{state\.message\}/);

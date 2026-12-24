@@ -334,13 +334,13 @@ test("lesson shows the signed trace immediately and preserves deliberate complet
   assert.match(trace, /aria-pressed=\{selected\}/);
   assert.match(trace, /type="button"/);
   assert.match(trace, /<details/);
-  assert.match(component, /See the complete Apple reconciliation/);
+  assert.match(component, /See the complete \{companyName\} reconciliation/);
   assert.match(component, /formatReconciliationAmount\(line\.value, line\.role\)/);
   assert.match(component, /role === "starting-line" \|\| role === "final-total"/);
   const loaderV3 = await readSource("lib/v3-data-b.ts");
   assert.match(page, /<V3OperatingCashLesson/);
   assert.match(loaderV3, /validateCashFlowStatementForLesson/);
-  assert.match(loaderV3, /buildOperatingCashFlowPresentation\(statement\.statement\)/);
+  assert.match(loaderV3, /buildOperatingCashFlowPresentation\(statement, expected\.ticker\)/);
   assert.equal(content.finalQuestion.hint, "Choose one.");
   assert.match(component, /markExplored\(\["operating-cash-flow"\]\)/);
   assert.equal(

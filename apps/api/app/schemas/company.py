@@ -170,16 +170,38 @@ CashFlowStatementLineId = Literal[
     "other-financing-activities",
     "cash-used-in-financing-activities",
     "net-change-in-cash",
+    # Lines only Microsoft's statement has.
+    "depreciation-amortization-and-other",
+    "net-recognized-losses-gains-on-investments-and-derivatives",
+    "deferred-income-taxes",
+    "other-current-assets",
+    "other-long-term-assets",
+    "unearned-revenue",
+    "income-taxes",
+    "other-current-liabilities",
+    "other-long-term-liabilities",
+    "acquisitions-and-intangible-assets",
+    "purchases-of-investments",
+    "maturities-of-investments",
+    "sales-of-investments",
+    "short-term-debt-net",
+    "debt-issuance",
+    "debt-repayment",
+    "common-stock-issued",
+    "common-stock-dividends-paid",
+    "effect-of-exchange-rates",
 ]
 
 CashFlowStatementLineRole = Literal[
     "starting-line",
     "non-cash-adjustment",
+    "net-income-adjustment",
     "operating-timing-adjustment",
     "cash-inflow",
     "cash-outflow",
     "signed-cash-flow",
     "section-total",
+    "exchange-rate-effect",
     "cash-change",
     "final-total",
 ]
@@ -189,6 +211,8 @@ CashFlowSectionId = Literal["operating", "investing", "financing"]
 
 class CashFlowStatementLine(ApiModel):
     id: CashFlowStatementLineId
+    # "us-gaap", or the company's own prefix for a tag it defined itself.
+    taxonomy: Literal["us-gaap", "msft"] = "us-gaap"
     taxonomy_tag: str = Field(alias="taxonomyTag")
     taxonomy_label: str = Field(alias="taxonomyLabel")
     value: int
@@ -210,6 +234,10 @@ class CashBalanceFact(ApiModel):
 
 class CashMovement(ApiModel):
     beginning_cash: CashBalanceFact = Field(alias="beginningCash")
+    # None when the filed statement has no such line; that is not zero.
+    exchange_rate_effect: CashFlowStatementLine | None = Field(
+        default=None, alias="exchangeRateEffect"
+    )
     net_change: CashFlowStatementLine = Field(alias="netChange")
     ending_cash: CashBalanceFact = Field(alias="endingCash")
 

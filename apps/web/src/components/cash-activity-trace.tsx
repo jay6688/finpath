@@ -1,15 +1,18 @@
 import type { CSSProperties } from "react";
 
-import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
+import { lineCopyFor, type CashActivityContent } from "@/content/cash-flow-lessons";
 import type { CashFlowSectionId, CashFlowStatementLineId } from "@/lib/api";
 import type {
   CashActivityPresentation,
   CashActivityPresentationLine,
 } from "@/lib/cash-flow-learning";
+import { cashFlowProfile } from "@/lib/cash-flow-profiles";
 
 import styles from "./cash-activity-trace.module.css";
 
 type Props = {
+  /** The company's reviewed text and line labels. */
+  content: CashActivityContent;
   onSelect: (lineId: CashFlowStatementLineId) => void;
   presentation: CashActivityPresentation;
   selectedLineId: CashFlowStatementLineId | null;
@@ -21,26 +24,11 @@ type Props = {
   view?: "full" | "lines" | "totals";
 };
 
-type LineCopy = { reportedLabel: string; helper: string };
-
-const lineCopy = lessonContent.lines as Record<CashFlowStatementLineId, LineCopy>;
-const representativeLineIds: CashFlowStatementLineId[] = [
-  "payments-for-property-plant-and-equipment",
-  "maturities-of-marketable-securities",
-  "common-stock-repurchases",
-  "term-debt-issuance-net",
-];
 const activityLabels: Record<CashFlowSectionId, string> = {
   operating: "Operating",
   investing: "Investing",
   financing: "Financing",
 };
-const activityDescriptions = lessonContent.activityDescriptions as Record<
-  CashFlowSectionId,
-  string
->;
-const cashBalanceScope = "Cash, cash equivalents & restricted cash";
-
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -68,18 +56,21 @@ function quantitativeStyle(magnitudePercent: number): CSSProperties {
 }
 
 export function CashActivityTrace({
+  content,
   onSelect,
   presentation,
   selectedLineId,
   view = "full",
 }: Props) {
+  const { activityDescriptions, cashBalanceScope } = content;
+  const { exchangeRates } = presentation;
   const showTotals = view !== "lines";
   const showLines = view !== "totals";
   const headingId = view === "totals" ? "cash-activity-totals-heading" : "cash-activity-heading";
   const selectableLines = presentation.activities.flatMap((activity) =>
     activity.lines.map((line) => ({ ...line, activityId: activity.id })),
   );
-  const representativeLines = representativeLineIds.map((lineId) => {
+  const representativeLines = (cashFlowProfile(content.ticker)?.representativeLines ?? []).map((lineId) => {
     const line = selectableLines.find((candidate) => candidate.id === lineId);
     if (!line) throw new Error(`Missing Cash Activity line: ${lineId}`);
     return line;
@@ -107,7 +98,7 @@ export function CashActivityTrace({
       {showTotals ? (
       <>
       <div
-        aria-label={`${activityEquivalent}. Reported net change in cash ${formatSignedBillions(presentation.change.amount)}. Beginning balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.beginning)}, plus change ${formatSignedBillions(presentation.balance.change)}, equals ending balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.ending)}.`}
+        aria-label={`${activityEquivalent}.${exchangeRates ? ` Effect of exchange rates ${formatSignedBillions(exchangeRates.amount)}.` : ""} Reported net change in cash ${formatSignedBillions(presentation.change.amount)}. Beginning balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.beginning)}, plus change ${formatSignedBillions(presentation.balance.change)}, equals ending balance of ${cashBalanceScope.toLowerCase()} ${formatBillions(presentation.balance.ending)}.`}
         className={styles.activityFigure}
         role="img"
       >
@@ -142,10 +133,30 @@ export function CashActivityTrace({
               </div>
             </div>
           ))}
+          {exchangeRates ? (
+            <div className={styles.activityRow} data-activity="exchange-rates">
+              <div className={styles.activityIdentity}>
+                <strong>Exchange rates</strong>
+                <span>Not an activity: the same cash, worth a different amount in dollars.</span>
+              </div>
+              <div className={styles.quantitativeArea} aria-hidden="true">
+                <span className={styles.zeroAxis} />
+                <span
+                  className={styles.activityBar}
+                  data-direction={exchangeRates.direction}
+                  style={quantitativeStyle(exchangeRates.magnitudePercent)}
+                />
+              </div>
+              <div className={styles.activityAmount}>
+                <strong>{formatSignedBillions(exchangeRates.amount)}</strong>
+                <span>change in value</span>
+              </div>
+            </div>
+          ) : null}
           <div className={`${styles.activityRow} ${styles.changeRow}`}>
             <div className={styles.activityIdentity}>
               <strong>Reported change</strong>
-              <span>All three activity totals together</span>
+              <span>{exchangeRates ? "Three activity totals and exchange rates together" : "All three activity totals together"}</span>
             </div>
             <div className={styles.quantitativeArea} aria-hidden="true">
               <span className={styles.zeroAxis} />
@@ -195,7 +206,7 @@ export function CashActivityTrace({
                 type="button"
               >
                 <span>{activityLabels[line.activityId]}</span>
-                <strong>{lineCopy[line.id].reportedLabel}</strong>
+                <strong>{lineCopyFor(content, line.id).reportedLabel}</strong>
                 <small>{formatSignedBillions(line.amount)}</small>
               </button>
             ))}
@@ -206,14 +217,14 @@ export function CashActivityTrace({
           {selectedLine ? (
             <>
               <p className="eyebrow">{activityLabels[selectedLine.activityId]} activity</p>
-              <h4>{lineCopy[selectedLine.id].reportedLabel}</h4>
+              <h4>{lineCopyFor(content, selectedLine.id).reportedLabel}</h4>
               <strong>{formatSignedBillions(selectedLine.amount)}</strong>
-              <p>{lineCopy[selectedLine.id].helper}</p>
+              <p>{lineCopyFor(content, selectedLine.id).helper}</p>
               <dl>
                 <div><dt>Classification</dt><dd>{activityLabels[selectedLine.activityId]}</dd></div>
                 <div><dt>Direction</dt><dd>{directionLabel(selectedLine.direction)}</dd></div>
               </dl>
-              <p className={styles.qualityBoundary}>{lessonContent.signBoundary}</p>
+              <p className={styles.qualityBoundary}>{content.signBoundary}</p>
             </>
           ) : (
             <>

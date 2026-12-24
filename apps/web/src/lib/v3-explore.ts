@@ -3,19 +3,18 @@
 // lessons use; a block the company isn't reviewed for comes back as "missing",
 // never as 0 and never borrowed from another company.
 import {
-  FinPathApiError,
   getSupportedCompanies,
   type AnnualFinancialFact,
   type CompanyEarningsPerShare,
   type CompanySharesOutstanding,
   type SupportedCompany,
 } from "@/lib/api";
-import { getCapstoneData, type CapstoneData } from "@/lib/capstone-data";
+import type { CashChain } from "@/lib/cash-chain";
 import { findSupportedCompany } from "@/lib/company-selection";
 import { getCompanyRevenueData } from "@/lib/company-revenue-data";
 import { buildRevenueGrowthRows, type RevenueGrowthRow } from "@/lib/history-insight";
 import { loadIncome, type IncomeResult, type Unavailable } from "@/lib/v3-data";
-import { loadPosition, type PositionEntry } from "@/lib/v3-data-b";
+import { loadCashChain, loadPosition, type PositionEntry } from "@/lib/v3-data-b";
 import { loadPerShareLesson } from "@/lib/v3-data-c";
 
 export type Missing = { state: "missing"; message: string };
@@ -34,7 +33,7 @@ export type ExploreData = {
     | Unavailable;
   income: IncomeResult | Missing;
   /** Reviewed cash flow, with its activity totals and free cash flow. */
-  cash: { state: "available"; data: CapstoneData } | Unavailable | Missing;
+  cash: { state: "available"; data: CashChain } | Unavailable | Missing;
   position: PositionEntry | Missing;
   eps: { state: "available"; response: CompanyEarningsPerShare } | Unavailable | Missing;
   shares: { state: "available"; response: CompanySharesOutstanding } | Unavailable | Missing;
@@ -58,7 +57,7 @@ export async function loadExplore(
   const [revenueData, income, cash, position, perShare] = await Promise.all([
     getCompanyRevenueData(company),
     can.incomeStatement ? loadIncome(company, company.reviewedFiscalYear) : Promise.resolve(missing("income statement")),
-    loadCash(company),
+    can.cashFlow ? loadCashChain(company) : Promise.resolve(missing("cash flow statement")),
     can.balanceSheet ? loadPosition(company) : Promise.resolve(missing("balance sheet")),
     can.earningsPerShare || can.sharesOutstanding
       ? loadPerShareLesson(company.slug, can.earningsPerShare ? "eps" : "market-cap")
@@ -97,24 +96,4 @@ export async function loadExplore(
     eps: pick(can.earningsPerShare, "EPS", ownPerShare?.eps),
     shares: pick(can.sharesOutstanding, "shares outstanding", ownPerShare?.shares),
   };
-}
-
-/**
- * The reviewed cash flow view (activity totals, beginning and ending cash, free
- * cash flow) is bound to Apple's reviewed filing today. Another company with the
- * capability would need its own reviewed binding first, so it fails closed.
- */
-async function loadCash(company: SupportedCompany): Promise<ExploreData["cash"]> {
-  if (!company.capabilities.cashFlow) return missing("cash flow statement");
-  if (company.ticker !== "AAPL") {
-    return { state: "unavailable", message: "This company’s cash flow statement isn’t bound to a reviewed view yet." };
-  }
-  try {
-    return { state: "available", data: await getCapstoneData() };
-  } catch (error) {
-    return {
-      state: "unavailable",
-      message: error instanceof FinPathApiError || error instanceof Error ? error.message : "The cash flow statement is unavailable right now.",
-    };
-  }
 }
