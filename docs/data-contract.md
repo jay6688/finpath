@@ -159,13 +159,16 @@ GET /v1/companies/{ticker}/cash-flow-statements/{fiscal_year}
 
 The Cash Flow lessons use a separate statement contract rather than presenting
 cash-flow facts as income-statement lines. The endpoint returns three ordered
-sections—Operating, Investing, and Financing—plus the reported net change and
-beginning/ending cash balances in one coherent annual filing context.
+sections—Operating, Investing, and Financing—plus the reported net change,
+beginning/ending cash balances and, when the filed statement has one, its
+exchange-rate line, in one coherent annual filing context.
+`cashMovement.exchangeRateEffect` is `null` when the statement has no such line;
+that is not the same as zero.
 
 The response model is reusable, while taxonomy-row and sign rules are selected
 from an explicitly reviewed company/fiscal-year statement profile. Reviewed
 profiles: Apple FY2026, FY2025 and FY2024 (each from its own 10-K, never from a later
-filing's comparative column). An unreviewed company or year fails as
+filing's comparative column) and Microsoft FY2026. An unreviewed company or year fails as
 unsupported instead of silently inheriting Apple's row requirements.
 
 The SEC Company Facts taxonomy expresses some asset and liability changes as
@@ -184,14 +187,23 @@ Selection and trust boundaries match the income-statement contract:
 4. Collapse only identical duplicates and reject missing, conflicting, or
    cross-filing facts.
 5. Validate the Operating, Investing, and Financing section totals, then
-   require those totals to reconcile to the reported net change and require
+   require those totals, plus the exchange-rate line where the profile has one,
+   to reconcile exactly to the reported net change and require
    beginning cash plus that change to equal ending cash.
 6. Return signed statement-display values, stable FinPath ids, SEC taxonomy
    tags and labels, roles, filing-index provenance, and retrieval status.
 7. Keep Apple's exact presentation labels in accession-bound reviewed teaching
    content; Company Facts taxonomy labels do not substitute for filed labels.
 
-Free Cash Flow is not returned as an Apple-reported statement line. The web
+Company Facts leaves out tags a company defined itself. Microsoft's statement has
+four such lines, so for a profile that declares them the API also reads the XBRL
+data file inside that same 10-K. Those facts must match the filing's CIK,
+accession, form, fiscal year and dates, have no dimensions and be in USD, and the
+statement must still add up exactly; otherwise it is unavailable. Each line's
+`taxonomy` field (`us-gaap` or `msft`) says which kind of tag it has. A missing
+line is never worked out from the others.
+
+Free Cash Flow is not returned as a company-reported statement line. The web
 lesson derives its selected simple convention as Operating Cash Flow minus the
 absolute value of purchases of property, plant and equipment, after validating
 both inputs against this statement contract. The evidence layer identifies the

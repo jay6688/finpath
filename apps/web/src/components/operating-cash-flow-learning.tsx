@@ -4,11 +4,11 @@ import { useState, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { roundedSumNote } from "@/components/v3/format";
+import { shortCompanyName } from "@/components/v3/ui";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { ProfitToCashTrace } from "@/components/profit-to-cash-trace";
-import cashFlowContent from "@/content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json";
+import { cashLessonContent, lineCopyFor } from "@/content/cash-flow-lessons";
 import type {
-  CashFlowStatementLineId,
   CashFlowStatementLineRole,
   CompanyCashFlowStatement,
 } from "@/lib/api";
@@ -29,21 +29,6 @@ type OperatingCashFlowLearningProps = {
   cashFlowStatement: CompanyCashFlowStatement;
   presentation: OperatingCashFlowPresentation;
 };
-
-type LineCopy = { reportedLabel: string; helper: string };
-type GroupCopy = { label: string; explanation: string };
-
-const lineCopy = cashFlowContent.lines as Record<
-  CashFlowStatementLineId,
-  LineCopy
->;
-const groupCopy = cashFlowContent.groups as Record<
-  CashReconciliationGroupId,
-  GroupCopy
->;
-const reviewedLabels = Object.fromEntries(
-  Object.entries(lineCopy).map(([id, copy]) => [id, copy.reportedLabel]),
-) as Partial<Record<FinancialStatementLineId, string>>;
 
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -79,6 +64,11 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
   const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
+  const cashFlowContent = cashLessonContent(cashFlowStatement.company.ticker).operating;
+  const companyName = shortCompanyName(cashFlowStatement.company.name);
+  const reviewedLabels = Object.fromEntries(
+    Object.entries(cashFlowContent.lines).map(([id, copy]) => [id, copy.reportedLabel]),
+  ) as Partial<Record<FinancialStatementLineId, string>>;
   const operatingLines = statement.sections.find(
     (section) => section.id === "operating",
   )?.lines ?? [];
@@ -161,8 +151,8 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
       {showPractice ? (
       <>
       <ProfitToCashTrace
-        groupCopy={groupCopy}
-        lineCopy={lineCopy}
+        companyName={companyName}
+        content={cashFlowContent}
         onSelect={setSelectedGroupId}
         presentation={presentation}
         selectedGroupId={selectedGroupId}
@@ -183,20 +173,20 @@ export function OperatingCashFlowLearning({ cashFlowStatement,
       {showDetail ? (
       <>
       <details className={styles.reconciliation}>
-        <summary>See the complete Apple reconciliation</summary>
+        <summary>See the complete {companyName} reconciliation</summary>
         <div>
           <p>
-            Apple-reported lines · FY{statement.fiscalYear} · USD billions.
+            {companyName}-reported lines · FY{statement.fiscalYear} · USD billions.
             The plus and minus amounts take net income to operating cash. FinPath’s two
-            group totals are derived from these lines; Apple did not report the
+            group totals are derived from these lines; {companyName} did not report the
             grouped totals as separate statement lines.
           </p>
           <dl>
             {operatingLines.map((line) => (
               <div data-role={line.role} key={line.id}>
                 <dt>
-                  <strong>{lineCopy[line.id].reportedLabel}</strong>
-                  <small>{lineCopy[line.id].helper}</small>
+                  <strong>{lineCopyFor(cashFlowContent, line.id).reportedLabel}</strong>
+                  <small>{lineCopyFor(cashFlowContent, line.id).helper}</small>
                 </dt>
                 <dd>{formatReconciliationAmount(line.value, line.role)}</dd>
               </div>

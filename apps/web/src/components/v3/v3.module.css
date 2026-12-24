@@ -460,6 +460,13 @@
   border-radius: 999px;
 }
 
+/* Room below for the chart labels that start above their figure. */
+.switcherNote {
+  margin: 0.6rem 0 1.5rem;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
 .switcher a {
   padding: 0.35rem 0.9rem;
   border-radius: 999px;

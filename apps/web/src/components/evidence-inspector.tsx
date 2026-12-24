@@ -26,6 +26,11 @@ function formatBillions(value: number): string {
   return `${exactBillions.format(value)}B`;
 }
 
+/** The minus goes before the dollar sign, as everywhere else. */
+function signedMillions(millions: number): string {
+  return `${millions < 0 ? "−" : ""}$${reportedMillions.format(Math.abs(millions))}`;
+}
+
 function formatReportedMillions(value: number): string {
   const formatted = `$${reportedMillions.format(Math.abs(value) / 1_000_000)} million`;
   return value < 0 ? `(${formatted})` : formatted;
@@ -137,7 +142,7 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
             <strong>{presentation?.reportedLabel ?? evidence.metric.label}</strong>
             <b>
               {presentation
-                ? `$${reportedMillions.format(evidence.reportedFact.value / 1_000_000)} million`
+                ? `${signedMillions(evidence.reportedFact.value / 1_000_000)} million`
                 : `${exactDollars.format(evidence.reportedFact.value)} USD`}
             </b>
 
@@ -174,7 +179,7 @@ function ReportedInspector({ evidence, id }: { evidence: ReportedEvidence; id: s
             <p className="eyebrow" id={`${id}-transform`}>Why billions?</p>
             <p className="evidence-unit-rule">1 billion = 1,000 million</p>
             <p className="evidence-equation evidence-equation--stacked">
-              <span>${reportedMillions.format(inputValue)} million ÷ {reportedMillions.format(evidence.transformation.divisor)}</span>
+              <span>{signedMillions(inputValue)} million ÷ {reportedMillions.format(evidence.transformation.divisor)}</span>
               <strong>= {formatBillions(evidence.transformation.outputValue).replace("B", " billion")}</strong>
             </p>
             <p className="evidence-same-number">

@@ -63,6 +63,12 @@ files outside `D:\gpt work\finpath` unless asked.
   MSFT FY2026, WMT FY2026, with different capabilities). Do not duplicate this
   registry elsewhere, and never infer a capability because a ticker is
   supported for another lesson.
+- Cash flow (lessons 6-8) is reviewed for AAPL and MSFT, not WMT. Each company
+  has its own ordered rows in `lib/cash-flow-profiles.ts` and its own text in
+  `content/cash-flow-lessons/`; never read one company with another's. Only
+  Microsoft's statement has an exchange-rate line: three activities + that line
+  = change in cash, exactly. Its few own-taxonomy lines come from the 10-K's own
+  XBRL data file, because Company Facts leaves them out.
 
 A visual redesign must not change lesson IDs or order, the progress key or
 format, hydration, completion semantics or previous/next routing.
@@ -85,6 +91,8 @@ format, hydration, completion semantics or previous/next routing.
   word for word. One fact per completed line, about 30 words at most. The
   checkup is Apple's only: on a lesson that can switch company, another
   company's sentence is labelled as its own version (`SayLine company`).
+  Lessons 6-8 instead keep Apple's sentence whichever company is chosen, with a
+  short note saying so (`SayLine note`).
 - Numbers in the body use one decimal (`formatBillions`); exact values belong
   in receipts and More detail. A gap is worked out from the exact amounts and
   then rounded, with `unroundedGapNote` beside it. Figures that

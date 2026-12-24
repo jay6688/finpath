@@ -22,9 +22,9 @@ from V1. The 15 lessons include:
 - exact income-statement reconciliation from Total net sales to Net income;
 - a discovery-first Net Profit Margin lesson derived from validated Revenue and Net Income;
 - a static $100 Revenue ratio visualization, low-pressure application, and explicit rounding evidence;
-- a complete FY2026 Operating, Investing, and Financing Cash Flow model from one filing context;
+- complete FY2026 Operating, Investing, and Financing Cash Flow models for Apple and Microsoft, each from one filing context;
 - exact section, net-change, and beginning-to-ending cash reconciliations;
-- a simple Free Cash Flow lesson derived from reported Operating Cash Flow and PP&E purchases, with an explicit non-GAAP/definition boundary;
+- a simple Free Cash Flow lesson derived from reported Operating Cash Flow and property and equipment purchases, with an explicit non-GAAP/definition boundary;
 - reviewed AAPL, MSFT and WMT Balance Sheet profiles with exact instant-date provenance;
 - Balance Sheet and Cash & Debt lessons that keep reported facts, Total Liabilities and FinPath-derived simple borrowings distinct;
 - a reviewed EPS & Share Count lesson for AAPL, MSFT and WMT that keeps company-reported EPS distinct from FinPath's verification;

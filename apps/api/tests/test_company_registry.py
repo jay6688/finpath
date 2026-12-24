@@ -27,13 +27,14 @@ def test_registry_contains_exactly_the_three_reviewed_companies() -> None:
     assert companies[0].capabilities.earnings_per_share is True
     assert companies[0].capabilities.shares_outstanding is True
     assert companies[1].capabilities.income_statement is True
-    assert companies[1].capabilities.cash_flow is False
+    assert companies[1].capabilities.cash_flow is True
     assert companies[1].capabilities.balance_sheet is True
     assert companies[1].capabilities.cash_debt is True
     assert companies[1].capabilities.three_statements is False
     assert companies[1].capabilities.earnings_per_share is True
     assert companies[1].capabilities.shares_outstanding is True
     assert companies[2].capabilities.income_statement is False
+    assert companies[2].capabilities.cash_flow is False
     assert companies[2].capabilities.balance_sheet is True
     assert companies[2].capabilities.cash_debt is True
     assert companies[2].capabilities.three_statements is False
@@ -64,7 +65,7 @@ def test_reviewed_years_are_explicit_per_capability() -> None:
     assert apple.is_reviewed("balance_sheet", 2024) is False
 
     assert microsoft.reviewed_fiscal_years("income_statement") == (2026,)
-    assert microsoft.reviewed_fiscal_years("cash_flow") == ()
+    assert microsoft.reviewed_fiscal_years("cash_flow") == (2026,)
     assert walmart.reviewed_fiscal_years("income_statement") == ()
     assert walmart.reviewed_fiscal_years("balance_sheet") == (2026,)
 

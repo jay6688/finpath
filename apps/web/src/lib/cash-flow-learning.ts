@@ -2,9 +2,9 @@ import type {
   CashFlowSectionId,
   CashFlowStatementLine,
   CashFlowStatementLineId,
-  CashFlowStatementLineRole,
   CompanyCashFlowStatement,
 } from "./api.ts";
+import { cashFlowProfile } from "./cash-flow-profiles.ts";
 import {
   OperatingCashFlowDataError,
   validateCashFlowStatementForLesson,
@@ -16,72 +16,6 @@ export class CashFlowLearningDataError extends Error {
     this.name = "CashFlowLearningDataError";
   }
 }
-
-const expectedLines: Record<CashFlowSectionId, CashFlowStatementLineId[]> = {
-  operating: [
-    "net-income",
-    "depreciation-and-amortization",
-    "share-based-compensation-expense",
-    "other",
-    "accounts-receivable-net",
-    "vendor-non-trade-receivables",
-    "inventories",
-    "other-current-and-non-current-assets",
-    "accounts-payable",
-    "other-current-and-non-current-liabilities",
-    "cash-generated-by-operating-activities",
-  ],
-  investing: [
-    "purchases-of-marketable-securities",
-    "maturities-of-marketable-securities",
-    "sales-of-marketable-securities",
-    "payments-for-property-plant-and-equipment",
-    "other-investing-activities",
-    "cash-generated-by-investing-activities",
-  ],
-  financing: [
-    "taxes-related-to-net-share-settlement",
-    "dividends-and-dividend-equivalents",
-    "common-stock-repurchases",
-    "term-debt-issuance-net",
-    "term-debt-repayment",
-    "commercial-paper-net",
-    "other-financing-activities",
-    "cash-used-in-financing-activities",
-  ],
-};
-
-const expectedRoles = new Map<
-  CashFlowStatementLineId,
-  CashFlowStatementLineRole
->([
-  ["net-income", "starting-line"],
-  ["depreciation-and-amortization", "non-cash-adjustment"],
-  ["share-based-compensation-expense", "non-cash-adjustment"],
-  ["other", "non-cash-adjustment"],
-  ["accounts-receivable-net", "operating-timing-adjustment"],
-  ["vendor-non-trade-receivables", "operating-timing-adjustment"],
-  ["inventories", "operating-timing-adjustment"],
-  ["other-current-and-non-current-assets", "operating-timing-adjustment"],
-  ["accounts-payable", "operating-timing-adjustment"],
-  ["other-current-and-non-current-liabilities", "operating-timing-adjustment"],
-  ["cash-generated-by-operating-activities", "final-total"],
-  ["purchases-of-marketable-securities", "cash-outflow"],
-  ["maturities-of-marketable-securities", "cash-inflow"],
-  ["sales-of-marketable-securities", "cash-inflow"],
-  ["payments-for-property-plant-and-equipment", "cash-outflow"],
-  ["other-investing-activities", "cash-outflow"],
-  ["cash-generated-by-investing-activities", "section-total"],
-  ["taxes-related-to-net-share-settlement", "cash-outflow"],
-  ["dividends-and-dividend-equivalents", "cash-outflow"],
-  ["common-stock-repurchases", "cash-outflow"],
-  ["term-debt-issuance-net", "cash-inflow"],
-  ["term-debt-repayment", "cash-outflow"],
-  ["commercial-paper-net", "signed-cash-flow"],
-  ["other-financing-activities", "signed-cash-flow"],
-  ["cash-used-in-financing-activities", "section-total"],
-  ["net-change-in-cash", "cash-change"],
-]);
 
 export type CashDirection = "inflow" | "outflow" | "none";
 
@@ -119,6 +53,13 @@ export type CashActivityPresentation = {
     kind: "shared-absolute-child-line-scale";
     referenceAmount: number;
   };
+  /** The filing's own exchange-rate line; null when the statement has none. */
+  exchangeRates: {
+    amount: number;
+    direction: CashDirection;
+    kind: "reported-exchange-rate-effect";
+    magnitudePercent: number;
+  } | null;
   change: {
     id: "net-change-in-cash";
     amount: number;
@@ -183,7 +124,7 @@ export function cashFlowStatementLines(
 
 export function validateCompleteCashFlowStatement(
   statement: CompanyCashFlowStatement["statement"],
-  expected: { fiscalYear: number; accession: string },
+  expected: { fiscalYear: number; accession: string; ticker?: string },
 ): void {
   try {
     validateCashFlowStatementForLesson(statement, expected);
@@ -193,17 +134,20 @@ export function validateCompleteCashFlowStatement(
     }
     throw error;
   }
+  // The call above already refused a company without a reviewed layout.
+  const profile = cashFlowProfile(expected.ticker ?? "AAPL");
+  if (!profile) throw new CashFlowLearningDataError("No reviewed cash flow statement layout.");
 
   if (
     statement.sections.length !== 3 ||
     statement.sections.some(
       (section, index) =>
         section.id !== (["operating", "investing", "financing"] as const)[index] ||
-        section.lines.length !== expectedLines[section.id].length ||
+        section.lines.length !== profile.sections[section.id].length ||
         section.lines.some(
           (line, lineIndex) =>
-            line.id !== expectedLines[section.id][lineIndex] ||
-            line.role !== expectedRoles.get(line.id) ||
+            line.id !== profile.sections[section.id][lineIndex][0] ||
+            line.role !== profile.sections[section.id][lineIndex][1] ||
             !Number.isSafeInteger(line.value),
         ),
     )
@@ -229,17 +173,31 @@ export function validateCompleteCashFlowStatement(
     (sum, section) => sum + (section.lines.at(-1)?.value ?? Number.NaN),
     0,
   );
+  // The filed statement either has an exchange-rate line or it doesn't; a missing
+  // line is never read as zero, and an unexpected one is never ignored.
+  const exchangeRates = movement.exchangeRateEffect ?? null;
+  if (
+    (exchangeRates !== null) !== profile.hasExchangeRateLine ||
+    (exchangeRates !== null &&
+      (exchangeRates.id !== "effect-of-exchange-rates" ||
+        exchangeRates.role !== "exchange-rate-effect" ||
+        !Number.isSafeInteger(exchangeRates.value)))
+  ) {
+    throw new CashFlowLearningDataError(
+      "The exchange-rate line does not match the reviewed statement.",
+    );
+  }
   if (
     movement.beginningCash.id !== "beginning-cash" ||
     movement.netChange.id !== "net-change-in-cash" ||
-    movement.netChange.role !== expectedRoles.get(movement.netChange.id) ||
+    movement.netChange.role !== "cash-change" ||
     movement.endingCash.id !== "ending-cash" ||
     !Number.isSafeInteger(movement.beginningCash.value) ||
     !Number.isSafeInteger(movement.netChange.value) ||
     !Number.isSafeInteger(movement.endingCash.value) ||
     movement.beginningCash.asOfDate !== previousIsoDate(statement.startDate) ||
     movement.endingCash.asOfDate !== statement.endDate ||
-    activityTotal !== movement.netChange.value ||
+    activityTotal + (exchangeRates?.value ?? 0) !== movement.netChange.value ||
     movement.beginningCash.value + movement.netChange.value !== movement.endingCash.value
   ) {
     throw new CashFlowLearningDataError(
@@ -259,7 +217,7 @@ export function validateCompleteCashFlowStatement(
 
 export function buildCashActivityPresentation(
   statement: CompanyCashFlowStatement["statement"],
-  expected: { fiscalYear: number; accession: string },
+  expected: { fiscalYear: number; accession: string; ticker?: string },
 ): CashActivityPresentation {
   validateCompleteCashFlowStatement(statement, expected);
 
@@ -321,6 +279,7 @@ export function buildCashActivityPresentation(
           }),
   })) as CashActivityPresentation["activities"];
   const netChange = statement.cashMovement.netChange.value;
+  const exchangeRates = statement.cashMovement.exchangeRateEffect?.value ?? null;
 
   return {
     activities,
@@ -332,6 +291,15 @@ export function buildCashActivityPresentation(
       kind: "shared-absolute-child-line-scale",
       referenceAmount: childReferenceAmount,
     },
+    exchangeRates:
+      exchangeRates === null
+        ? null
+        : {
+            amount: exchangeRates,
+            direction: cashDirection(exchangeRates),
+            kind: "reported-exchange-rate-effect",
+            magnitudePercent: (Math.abs(exchangeRates) / activityReferenceAmount) * 100,
+          },
     change: {
       id: "net-change-in-cash",
       amount: netChange,
@@ -380,7 +348,7 @@ export function deriveSimpleFreeCashFlow(
 
 export function buildFreeCashFlowPresentation(
   statement: CompanyCashFlowStatement["statement"],
-  expected: { fiscalYear: number; accession: string },
+  expected: { fiscalYear: number; accession: string; ticker?: string },
 ): FreeCashFlowPresentation {
   validateCompleteCashFlowStatement(statement, expected);
   const derivation = deriveSimpleFreeCashFlow(statement);

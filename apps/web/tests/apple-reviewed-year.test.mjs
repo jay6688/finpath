@@ -28,6 +28,10 @@ test("every Apple lesson file in use is written for the newest reviewed filing",
   const imported = new Set();
   for (const file of code) {
     for (const [, path] of (await read(file)).matchAll(/"@\/(content\/[^"]*lessons\/aapl-[^"]*-fy\d{4}\.json)"/g)) imported.add(path);
+    // Lessons 6-8 pick their text by company in content/cash-flow-lessons/index.ts.
+    for (const [, name] of (await read(file)).matchAll(/"\.\/(aapl-[^"]*-fy\d{4}\.json)"/g)) {
+      imported.add(`${file.slice(0, file.lastIndexOf("/"))}/${name}`);
+    }
   }
   assert.equal(imported.size, 5);
   for (const path of imported) {

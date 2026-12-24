@@ -5,7 +5,6 @@ import { lessonCatalog } from "../../src/lib/lesson-catalog.ts";
 
 // Honest gaps: statements FinPath has not reviewed for these companies.
 const expectedUnavailable = {
-  "/company/msft": ["○ No reviewed cash flow statement for this company yet."],
   "/company/wmt": [
     "○ No reviewed income statement for this company yet.",
     "○ No reviewed cash flow statement for this company yet.",
@@ -20,6 +19,10 @@ const paths = [
   "/company/msft",
   "/company/wmt",
   ...lessonCatalog.map((lesson) => lesson.href),
+  // Lessons 6-8 read Microsoft's own statement too.
+  ...["operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"].map(
+    (slug) => `/learn/company-analysis/${slug}?company=msft`,
+  ),
 ];
 
 test("the catalog still has 15 lessons", () => {

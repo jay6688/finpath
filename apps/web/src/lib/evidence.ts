@@ -11,6 +11,7 @@ import type {
 import type { RevenueGrowthRow } from "@/lib/history-insight";
 import type { NetProfitMarginDerivation } from "@/lib/profit-margin";
 import type { SimpleFreeCashFlowDerivation } from "@/lib/cash-flow-learning";
+import { cashFlowProfile } from "./cash-flow-profiles.ts";
 
 export type EvidenceCompany = CompanyOverview["company"];
 
@@ -75,6 +76,7 @@ function statementLines(statement: EvidenceStatement): FinancialStatementLine[] 
   return "sections" in statement
     ? [
         ...statement.sections.flatMap((section) => section.lines),
+        ...(statement.cashMovement.exchangeRateEffect ? [statement.cashMovement.exchangeRateEffect] : []),
         statement.cashMovement.netChange,
       ]
     : statement.lines;
@@ -109,6 +111,7 @@ export type ReportedEvidence = {
       | "operating-cash-flow"
       | "investing-cash-flow"
       | "financing-cash-flow"
+      | "exchange-rate-effect"
       | "net-change-in-cash"
       | "beginning-cash"
       | "ending-cash"
@@ -557,6 +560,10 @@ export function buildFreeCashFlowEvidence({
   reviewedPropertyPlantEquipment?: ReviewedPresentation | null;
 }): DerivedEvidence {
   const { company, statement, dataStatus } = cashFlowStatement;
+  const equipment = cashFlowProfile(company.ticker)?.equipment;
+  if (!equipment) {
+    throw new EvidenceDataError(`No reviewed cash flow statement layout is available for ${company.ticker}.`);
+  }
   const operatingFact = reportedFactFromStatementLine(
     statement,
     "cash-generated-by-operating-activities",
@@ -596,7 +603,7 @@ export function buildFreeCashFlowEvidence({
         reviewedPresentation: reviewedOperatingCashFlow,
       }),
       buildReportedEvidence({
-        metric: { id: "pp-and-e-purchases", label: "PP&E purchases" },
+        metric: { id: "pp-and-e-purchases", label: equipment.purchases },
         company,
         currency: statement.currency,
         fact: ppAndEFact,
@@ -606,17 +613,17 @@ export function buildFreeCashFlowEvidence({
     ],
     calculation: {
       type: "difference-amount",
-      formula: "Operating Cash Flow − PP&E purchases",
+      formula: `Operating Cash Flow − ${equipment.purchases}`,
       exactResult,
       displayedResult: derivation.displayBillions,
       decimalPlaces: 3,
       roundingNote:
         "FinPath calculates with exact reported USD values, then changes the display from millions to billions.",
       definitionNote:
-        "FinPath uses one simple definition: operating cash flow minus spending on property, plant and equipment.",
+        `FinPath uses one simple definition: operating cash flow minus spending on ${equipment.full}.`,
     },
     limitation:
-      "Free Cash Flow is an analytical measure, not an Apple-reported GAAP metric. Definitions can vary, and this result is not ending cash, Net Income, valuation, or cash guaranteed to shareholders.",
+      `Free Cash Flow is an analytical measure, not a GAAP metric that ${company.name} reports. Definitions can vary, and this result is not ending cash, Net Income, valuation, or cash guaranteed to shareholders.`,
   };
 }
 

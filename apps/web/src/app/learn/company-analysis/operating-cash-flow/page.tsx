@@ -10,6 +10,10 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
-  return <V3OperatingCashLesson data={await loadOperatingCashLesson()} />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ company?: string | string[] }>;
+}) {
+  return <V3OperatingCashLesson data={await loadOperatingCashLesson((await searchParams).company)} />;
 }

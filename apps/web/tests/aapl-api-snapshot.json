@@ -176,6 +176,7 @@
           "lines": [
             {
               "id": "net-income",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "NetIncomeLoss",
               "taxonomyLabel": "Net Income (Loss)",
               "value": 132175000000,
@@ -183,6 +184,7 @@
             },
             {
               "id": "depreciation-and-amortization",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "DepreciationDepletionAndAmortization",
               "taxonomyLabel": "Depreciation, Depletion and Amortization",
               "value": 13423000000,
@@ -190,6 +192,7 @@
             },
             {
               "id": "share-based-compensation-expense",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ShareBasedCompensation",
               "taxonomyLabel": "Share-based Payment Arrangement, Noncash Expense",
               "value": 13789000000,
@@ -197,6 +200,7 @@
             },
             {
               "id": "other",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "OtherNoncashIncomeExpense",
               "taxonomyLabel": "Other Noncash Income (Expense)",
               "value": 568000000,
@@ -204,6 +208,7 @@
             },
             {
               "id": "accounts-receivable-net",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInAccountsReceivable",
               "taxonomyLabel": "Increase (Decrease) in Accounts Receivable",
               "value": -3994000000,
@@ -211,6 +216,7 @@
             },
             {
               "id": "vendor-non-trade-receivables",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInOtherReceivables",
               "taxonomyLabel": "Increase (Decrease) in Other Receivables",
               "value": -6716000000,
@@ -218,6 +224,7 @@
             },
             {
               "id": "inventories",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInInventories",
               "taxonomyLabel": "Increase (Decrease) in Inventories",
               "value": -8905000000,
@@ -225,6 +232,7 @@
             },
             {
               "id": "other-current-and-non-current-assets",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInOtherOperatingAssets",
               "taxonomyLabel": "Increase (Decrease) in Other Operating Assets",
               "value": -21117000000,
@@ -232,6 +240,7 @@
             },
             {
               "id": "accounts-payable",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInAccountsPayable",
               "taxonomyLabel": "Increase (Decrease) in Accounts Payable",
               "value": 12171000000,
@@ -239,6 +248,7 @@
             },
             {
               "id": "other-current-and-non-current-liabilities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "IncreaseDecreaseInOtherOperatingLiabilities",
               "taxonomyLabel": "Increase (Decrease) in Other Operating Liabilities",
               "value": 13703000000,
@@ -246,6 +256,7 @@
             },
             {
               "id": "cash-generated-by-operating-activities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "NetCashProvidedByUsedInOperatingActivities",
               "taxonomyLabel": "Net Cash Provided by (Used in) Operating Activities",
               "value": 145097000000,
@@ -258,6 +269,7 @@
           "lines": [
             {
               "id": "purchases-of-marketable-securities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsToAcquireAvailableForSaleSecuritiesDebt",
               "taxonomyLabel": "Payments to Acquire Debt Securities, Available-for-sale",
               "value": -54945000000,
@@ -265,6 +277,7 @@
             },
             {
               "id": "maturities-of-marketable-securities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities",
               "taxonomyLabel": "Proceeds from Maturities, Prepayments and Calls of Debt Securities, Available-for-sale",
               "value": 34815000000,
@@ -272,6 +285,7 @@
             },
             {
               "id": "sales-of-marketable-securities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ProceedsFromSaleOfAvailableForSaleSecuritiesDebt",
               "taxonomyLabel": "Proceeds from Sale of Debt Securities, Available-for-sale",
               "value": 14280000000,
@@ -279,6 +293,7 @@
             },
             {
               "id": "payments-for-property-plant-and-equipment",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsToAcquirePropertyPlantAndEquipment",
               "taxonomyLabel": "Payments to Acquire Property, Plant, and Equipment",
               "value": -9041000000,
@@ -286,6 +301,7 @@
             },
             {
               "id": "other-investing-activities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsForProceedsFromOtherInvestingActivities",
               "taxonomyLabel": "Payments for (Proceeds from) Other Investing Activities",
               "value": -2389000000,
@@ -293,6 +309,7 @@
             },
             {
               "id": "cash-generated-by-investing-activities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "NetCashProvidedByUsedInInvestingActivities",
               "taxonomyLabel": "Net Cash Provided by (Used in) Investing Activities",
               "value": -17280000000,
@@ -305,6 +322,7 @@
           "lines": [
             {
               "id": "taxes-related-to-net-share-settlement",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
               "taxonomyLabel": "Payment, Tax Withholding, Share-based Payment Arrangement",
               "value": -6793000000,
@@ -312,6 +330,7 @@
             },
             {
               "id": "dividends-and-dividend-equivalents",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsOfDividends",
               "taxonomyLabel": "Payments of Dividends",
               "value": -15721000000,
@@ -319,6 +338,7 @@
             },
             {
               "id": "common-stock-repurchases",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "PaymentsForRepurchaseOfCommonStock",
               "taxonomyLabel": "Payments for Repurchase of Common Stock",
               "value": -86390000000,
@@ -326,6 +346,7 @@
             },
             {
               "id": "term-debt-issuance-net",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ProceedsFromIssuanceOfLongTermDebt",
               "taxonomyLabel": "Proceeds from Issuance of Long-term Debt",
               "value": 0,
@@ -333,6 +354,7 @@
             },
             {
               "id": "term-debt-repayment",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "RepaymentsOfLongTermDebt",
               "taxonomyLabel": "Repayments of Long-term Debt",
               "value": -12396000000,
@@ -340,6 +362,7 @@
             },
             {
               "id": "commercial-paper-net",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ProceedsFromRepaymentsOfCommercialPaper",
               "taxonomyLabel": "Proceeds from (Repayments of) Commercial Paper",
               "value": -5911000000,
@@ -347,6 +370,7 @@
             },
             {
               "id": "other-financing-activities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "ProceedsFromPaymentsForOtherFinancingActivities",
               "taxonomyLabel": "Proceeds from (Payments for) Other Financing Activities",
               "value": -235000000,
@@ -354,6 +378,7 @@
             },
             {
               "id": "cash-used-in-financing-activities",
+              "taxonomy": "us-gaap",
               "taxonomyTag": "NetCashProvidedByUsedInFinancingActivities",
               "taxonomyLabel": "Net Cash Provided by (Used in) Financing Activities",
               "value": -127446000000,
@@ -370,8 +395,10 @@
           "value": 35934000000,
           "asOfDate": "2025-09-27"
         },
+        "exchangeRateEffect": null,
         "netChange": {
           "id": "net-change-in-cash",
+          "taxonomy": "us-gaap",
           "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
           "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Period Increase (Decrease), Including Exchange Rate Effect",
           "value": 371000000,

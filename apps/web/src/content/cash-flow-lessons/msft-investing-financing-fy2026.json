@@ -1,0 +1,136 @@
+{
+  "ticker": "MSFT",
+  "fiscalYear": 2026,
+  "startDate": "2025-07-01",
+  "endDate": "2026-06-30",
+  "form": "10-K",
+  "filedAt": "2026-07-29",
+  "accession": "0001193125-26-323660",
+  "title": "How did Microsoft’s cash activities and exchange rates reconcile to its cash balance?",
+  "introduction": "Classify each movement as Operating, Investing, or Financing; then read its direction and magnitude. The sign shows where cash moved, not whether the activity was good or bad.",
+  "cashBalanceScope": "Cash and cash equivalents",
+  "lines": {
+    "cash-generated-by-operating-activities": {
+      "reportedLabel": "Net cash from operations",
+      "helper": "Cash connected to Microsoft’s main business operations."
+    },
+    "payments-for-property-plant-and-equipment": {
+      "reportedLabel": "Additions to property and equipment",
+      "helper": "Cash spent on long-term assets such as datacenters and computer systems."
+    },
+    "acquisitions-and-intangible-assets": {
+      "reportedLabel": "Acquisition of companies, net of cash acquired and divestitures, and purchases of intangible and other assets",
+      "helper": "Cash spent on buying companies and intangible assets, less cash from selling businesses."
+    },
+    "purchases-of-investments": {
+      "reportedLabel": "Purchases of investments",
+      "helper": "Cash used to buy investments."
+    },
+    "maturities-of-investments": {
+      "reportedLabel": "Maturities of investments",
+      "helper": "Cash received when investments reached their end date."
+    },
+    "sales-of-investments": {
+      "reportedLabel": "Sales of investments",
+      "helper": "Cash received from selling investments."
+    },
+    "other-investing-activities": {
+      "reportedLabel": "Other, net",
+      "helper": "Microsoft says these were mainly to help the purchase of components."
+    },
+    "cash-generated-by-investing-activities": {
+      "reportedLabel": "Net cash used in investing",
+      "helper": "Microsoft’s reported Investing total."
+    },
+    "short-term-debt-net": {
+      "reportedLabel": "Proceeds from issuance (repayments) of debt, maturities of 90 days or less, net",
+      "helper": "The net cash effect of very short-term debt. Microsoft reported none in FY2026."
+    },
+    "debt-issuance": {
+      "reportedLabel": "Proceeds from issuance of debt",
+      "helper": "Cash received from new debt. Microsoft reported none in FY2026."
+    },
+    "debt-repayment": {
+      "reportedLabel": "Repayments of debt",
+      "helper": "Cash used to repay debt."
+    },
+    "common-stock-issued": {
+      "reportedLabel": "Common stock issued",
+      "helper": "Cash received for shares Microsoft issued."
+    },
+    "common-stock-repurchases": {
+      "reportedLabel": "Common stock repurchased",
+      "helper": "Cash used to buy back Microsoft shares."
+    },
+    "common-stock-dividends-paid": {
+      "reportedLabel": "Common stock cash dividends paid",
+      "helper": "Cash paid to shareholders through dividends."
+    },
+    "other-financing-activities": {
+      "reportedLabel": "Other, net",
+      "helper": "Microsoft’s remaining reported Financing cash flow."
+    },
+    "cash-used-in-financing-activities": {
+      "reportedLabel": "Net cash used in financing",
+      "helper": "Microsoft’s reported Financing total."
+    },
+    "effect-of-exchange-rates": {
+      "reportedLabel": "Effect of foreign exchange rates on cash and cash equivalents",
+      "helper": "How currency moves changed the dollar value of cash held in other currencies. It is not one of the three activities."
+    },
+    "net-change-in-cash": {
+      "reportedLabel": "Net change in cash and cash equivalents",
+      "helper": "The reported change after the three activities and exchange rates."
+    }
+  },
+  "activityDescriptions": {
+    "operating": "Cash connected to the main business operations.",
+    "investing": "Cash connected to investments and long-term assets.",
+    "financing": "Cash connected to creditors and owners."
+  },
+  "signBoundary": "An inflow or outflow describes cash direction, not quality. Context is required before judging the activity.",
+  "presentationBoundary": "The amounts, which section each line sits in, the section totals, the exchange-rate line and the cash balances all come from Microsoft. The bar scales and explanations are FinPath’s, and so is the order: Microsoft lists Financing before Investing.",
+  "fxBoundary": "Microsoft holds some cash in other currencies, and its filing has a separate line for how exchange rates changed that cash in dollars. The three activity totals alone don’t equal the change in cash; with this line they add up exactly. No cash was paid or received for it.",
+  "remainingBoundary": "A positive or negative section total is not automatically good or bad. Inspect the underlying activities and business context.",
+  "finalQuestion": {
+    "prompt": "Where does Microsoft report additions to property and equipment, and share repurchases?",
+    "hint": "Choose one.",
+    "supportedChoiceId": "investing-financing",
+    "choices": [
+      {
+        "id": "investing-financing",
+        "label": "Property and equipment → Investing; share repurchases → Financing"
+      },
+      {
+        "id": "financing-investing",
+        "label": "Property and equipment → Financing; share repurchases → Investing"
+      },
+      {
+        "id": "both-financing",
+        "label": "Both belong to Financing"
+      }
+    ],
+    "supportedFeedback": "Yes. Microsoft reports additions to property and equipment in Investing and share repurchases in Financing.",
+    "unsupportedFeedback": "Microsoft reports additions to property and equipment in Investing because they are long-term assets; share repurchases are transactions with owners, so they appear in Financing."
+  },
+  "boundaries": {
+    "operating": "Operating Cash Flow is not the same as the annual change in Microsoft’s cash balance.",
+    "investing": "Positive or negative Investing cash flow is not automatically good or bad. The underlying activities and context matter.",
+    "financing": "Positive or negative Financing cash flow is not automatically good or bad. It shows cash flows connected to creditors and owners."
+  },
+  "verification": {
+    "statementName": "Cash Flows Statements",
+    "location": "Part II, Item 8, page 53",
+    "unitNote": "Microsoft reports this statement in USD millions. FinPath displays large figures in USD billions."
+  },
+  "sources": [
+    {
+      "title": "Microsoft FY2026 Form 10-K — Cash Flows Statements",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm"
+    },
+    {
+      "title": "Investor.gov — How to Read a 10-K",
+      "url": "https://www.investor.gov/introduction-investing/getting-started/researching-investments/how-read-10-k"
+    }
+  ]
+}

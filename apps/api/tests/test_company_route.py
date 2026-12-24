@@ -51,7 +51,7 @@ def test_supported_company_list_is_a_stable_non_financial_contract() -> None:
         "revenue": True,
         "revenueGrowth": True,
         "incomeStatement": True,
-        "cashFlow": False,
+        "cashFlow": True,
         "balanceSheet": True,
         "cashDebt": True,
         "threeStatements": False,
@@ -71,7 +71,7 @@ def test_supported_company_list_is_a_stable_non_financial_contract() -> None:
         },
         {
             "incomeStatement": [2026],
-            "cashFlow": [],
+            "cashFlow": [2026],
             "balanceSheet": [2026],
             "earningsPerShare": [2026],
             "sharesOutstanding": [2026],
@@ -195,8 +195,10 @@ def test_aapl_cash_flow_statement_http_contract_from_offline_sec_fixture() -> No
             "value": 29_943_000_000,
             "asOfDate": "2024-09-28",
         },
+        "exchangeRateEffect": None,
         "netChange": {
             "id": "net-change-in-cash",
+            "taxonomy": "us-gaap",
             "taxonomyTag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect",
             "taxonomyLabel": "Cash, Cash Equivalents, Restricted Cash and Restricted Cash Equivalents, Period Increase (Decrease), Including Exchange Rate Effect",
             "value": 5_991_000_000,
@@ -497,7 +499,8 @@ def test_unreviewed_years_still_fail_closed_on_every_year_route() -> None:
         "/v1/companies/AAPL/shares-outstanding/2024": "CIK 0000320193 FY2024",
         # Other companies are unchanged.
         "/v1/companies/MSFT/income-statements/2025": "CIK 0000789019 FY2025",
-        "/v1/companies/MSFT/cash-flow-statements/2026": "CIK 0000789019 FY2026",
+        "/v1/companies/MSFT/cash-flow-statements/2025": "CIK 0000789019 FY2025",
+        "/v1/companies/WMT/cash-flow-statements/2026": "CIK 0000104169 FY2026",
         "/v1/companies/WMT/income-statements/2025": "CIK 0000104169 FY2025",
     }
     try:

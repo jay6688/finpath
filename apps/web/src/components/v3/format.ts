@@ -95,7 +95,9 @@ export function formatSignedBillions(value: number): string {
   return value > 0 ? `+${formatBillions(value)}` : formatBillions(value);
 }
 
-/** "Apple’s FY2026 10-K"; without loaded data it names no year instead of guessing one. */
-export function apple10K(fiscalYear: number | null | undefined): string {
-  return fiscalYear ? `Apple’s FY${fiscalYear} 10-K` : "Apple’s annual 10-K";
+/** "Microsoft’s FY2026 10-K"; without loaded data it names no year instead of guessing one. */
+export function company10K(shortName: string, fiscalYear: number | null | undefined): string {
+  return fiscalYear ? `${shortName}’s FY${fiscalYear} 10-K` : `${shortName}’s annual 10-K`;
 }
+
+export const apple10K = (fiscalYear: number | null | undefined) => company10K("Apple", fiscalYear);

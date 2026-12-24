@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xbrl
+  xmlns="http://www.xbrl.org/2003/instance"
+  xmlns:country="http://xbrl.sec.gov/country/2025"
+  xmlns:cyd="http://xbrl.sec.gov/cyd/2025"
+  xmlns:dei="http://xbrl.sec.gov/dei/2025"
+  xmlns:ecd="http://xbrl.sec.gov/ecd/2025"
+  xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+  xmlns:link="http://www.xbrl.org/2003/linkbase"
+  xmlns:msft="http://www.microsoft.com/20260630"
+  xmlns:srt="http://fasb.org/srt/2025"
+  xmlns:us-gaap="http://fasb.org/us-gaap/2025"
+  xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <context id="C_29985a27-1d12-4b7e-9a06-156523f6e71e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000789019</identifier>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+  <context id="C_7575f467-7692-4974-a3da-f27e7e8e1c47">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000789019</identifier>
+        </entity>
+        <period>
+            <startDate>2024-07-01</startDate>
+            <endDate>2025-06-30</endDate>
+        </period>
+    </context>
+  <context id="C_7f83b284-3c69-4779-90ec-f0c89f19f47e">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000789019</identifier>
+        </entity>
+        <period>
+            <startDate>2023-07-01</startDate>
+            <endDate>2024-06-30</endDate>
+        </period>
+    </context>
+  <context id="C_8689c3e0-3260-4935-a130-a92af77f35f3">
+        <entity>
+            <identifier scheme="http://www.sec.gov/CIK">0000789019</identifier>
+            <segment>
+                <xbrldi:explicitMember dimension="us-gaap:AwardTypeAxis">us-gaap:PerformanceSharesMember</xbrldi:explicitMember>
+            </segment>
+        </entity>
+        <period>
+            <startDate>2025-07-01</startDate>
+            <endDate>2026-06-30</endDate>
+        </period>
+    </context>
+  <unit id="U_USD">
+        <measure>iso4217:USD</measure>
+    </unit>
+  <dei:EntityCentralIndexKey
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      id="F_384867f5-ec4e-40f1-9513-95fa225246f6">0000789019</dei:EntityCentralIndexKey>
+  <dei:DocumentType
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      id="F_bff863b5-8e59-4584-a041-0e943a307239">10-K</dei:DocumentType>
+  <dei:DocumentPeriodEndDate
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      id="F_6351fb3a-b839-45d5-a799-854be7c1cb82">2026-06-30</dei:DocumentPeriodEndDate>
+  <dei:DocumentFiscalYearFocus
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      id="F_e31091ce-367b-4e83-afb4-b5837c51dc10">2026</dei:DocumentFiscalYearFocus>
+  <dei:DocumentFiscalPeriodFocus
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      id="F_21aa40e5-0a47-4a53-a483-0563b9cbbe4c">FY</dei:DocumentFiscalPeriodFocus>
+  <msft:DepreciationAmortizationAndOther
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      decimals="-6"
+      id="F_f62d7deb-2f38-4d3b-b468-0c2e96660d65"
+      unitRef="U_USD">38534000000</msft:DepreciationAmortizationAndOther>
+  <msft:DepreciationAmortizationAndOther
+      contextRef="C_7575f467-7692-4974-a3da-f27e7e8e1c47"
+      decimals="-6"
+      id="F_a5b66af6-8a7d-4476-8e36-f53d66e8ff15"
+      unitRef="U_USD">29433000000</msft:DepreciationAmortizationAndOther>
+  <msft:DepreciationAmortizationAndOther
+      contextRef="C_7f83b284-3c69-4779-90ec-f0c89f19f47e"
+      decimals="-6"
+      id="F_732fbc27-5fdb-41ac-92d0-c2df1332a59a"
+      unitRef="U_USD">20958000000</msft:DepreciationAmortizationAndOther>
+  <msft:GainLossOnInvestmentsAndDerivativeInstruments
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      decimals="-6"
+      id="F_73d09beb-e17c-4309-9f0a-afc0462520c8"
+      unitRef="U_USD">11047000000</msft:GainLossOnInvestmentsAndDerivativeInstruments>
+  <msft:GainLossOnInvestmentsAndDerivativeInstruments
+      contextRef="C_7575f467-7692-4974-a3da-f27e7e8e1c47"
+      decimals="-6"
+      id="F_32747297-a13b-4fcb-8cd4-c5e03ece6b8b"
+      unitRef="U_USD">-5329000000</msft:GainLossOnInvestmentsAndDerivativeInstruments>
+  <msft:GainLossOnInvestmentsAndDerivativeInstruments
+      contextRef="C_7f83b284-3c69-4779-90ec-f0c89f19f47e"
+      decimals="-6"
+      id="F_bc60a8bc-6cb6-42c3-b3c6-2d3cfb03b86f"
+      unitRef="U_USD">-1634000000</msft:GainLossOnInvestmentsAndDerivativeInstruments>
+  <msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      decimals="-6"
+      id="F_05264495-0422-49bf-8afe-3e4074c26a3f"
+      unitRef="U_USD">1743000000</msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets>
+  <msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets
+      contextRef="C_7575f467-7692-4974-a3da-f27e7e8e1c47"
+      decimals="-6"
+      id="F_c25893c0-b8cc-49a5-98a6-cd118c4ee6c1"
+      unitRef="U_USD">5978000000</msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets>
+  <msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets
+      contextRef="C_7f83b284-3c69-4779-90ec-f0c89f19f47e"
+      decimals="-6"
+      id="F_d658e3be-dada-4818-b528-c742b0ea38fd"
+      unitRef="U_USD">69132000000</msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets>
+  <msft:ProceedsFromInvestments
+      contextRef="C_29985a27-1d12-4b7e-9a06-156523f6e71e"
+      decimals="-6"
+      id="F_3b8996c2-c70a-4ad8-acfd-c9b65f1a0741"
+      unitRef="U_USD">21798000000</msft:ProceedsFromInvestments>
+  <msft:ProceedsFromInvestments
+      contextRef="C_7575f467-7692-4974-a3da-f27e7e8e1c47"
+      decimals="-6"
+      id="F_186316f5-fc7d-4fe8-a43c-dc90ce3c4912"
+      unitRef="U_USD">9309000000</msft:ProceedsFromInvestments>
+  <msft:ProceedsFromInvestments
+      contextRef="C_7f83b284-3c69-4779-90ec-f0c89f19f47e"
+      decimals="-6"
+      id="F_e5819fb6-aba6-465f-809e-b3b179cf76b0"
+      unitRef="U_USD">10894000000</msft:ProceedsFromInvestments>
+  <us-gaap:ShareBasedCompensationArrangementByShareBasedPaymentAwardEquityInstrumentsOtherThanOptionsGrantsInPeriod
+      contextRef="C_8689c3e0-3260-4935-a130-a92af77f35f3"
+      decimals="-6"
+      id="F_0b892a0c-8450-46d4-bf9c-7b07eb3790f5"
+      unitRef="U_shares">1000000</us-gaap:ShareBasedCompensationArrangementByShareBasedPaymentAwardEquityInstrumentsOtherThanOptionsGrantsInPeriod>
+</xbrl>

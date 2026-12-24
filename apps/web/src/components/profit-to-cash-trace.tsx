@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import type { CashFlowStatementLineId } from "@/lib/api";
+import { lineCopyFor, type GroupCopy, type OperatingCashContent } from "@/content/cash-flow-lessons";
 import type {
   AdjustmentDirection,
   CashReconciliationGroupId,
@@ -11,19 +11,10 @@ import type {
 import { roundedSumNote } from "@/components/v3/format";
 import styles from "./profit-to-cash-trace.module.css";
 
-type GroupCopy = {
-  label: string;
-  explanation: string;
-};
-
-type LineCopy = {
-  reportedLabel: string;
-  helper: string;
-};
-
 type ProfitToCashTraceProps = {
-  groupCopy: Record<CashReconciliationGroupId, GroupCopy>;
-  lineCopy: Record<CashFlowStatementLineId, LineCopy>;
+  /** The company's reviewed text: group names and its own line labels. */
+  content: OperatingCashContent;
+  companyName: string;
   onSelect: (groupId: CashReconciliationGroupId) => void;
   presentation: OperatingCashFlowPresentation;
   selectedGroupId: CashReconciliationGroupId | null;
@@ -48,25 +39,34 @@ function formatSignedBillions(
   return `${sign}${formatBillions(value)}`;
 }
 
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 function magnitudeStyle(percent: number): CSSProperties {
   return { "--effect-magnitude": percent } as CSSProperties;
 }
 
 export function ProfitToCashTrace({
-  groupCopy,
-  lineCopy,
+  content,
+  companyName,
   onSelect,
   presentation,
   selectedGroupId,
 }: ProfitToCashTraceProps) {
-  const [nonCashGroup, timingGroup] = presentation.adjustmentGroups;
+  const [firstGroup, secondGroup] = presentation.adjustmentGroups;
+  const copyFor = (group: OperatingCashFlowPresentationGroup): GroupCopy => {
+    const copy = content.groups[group.id];
+    if (!copy) throw new Error(`No reviewed name for ${group.id}.`);
+    return copy;
+  };
+  const inWords = (group: OperatingCashFlowPresentationGroup) =>
+    `${group.direction === "negative" ? "minus" : "plus"} ${lowerFirst(copyFor(group).label)} ${formatBillions(group.amount)}`;
   const selectedGroup = presentation.adjustmentGroups.find(
     (group) => group.id === selectedGroupId,
   );
   const textualEquivalent = [
     `Net Income ${formatBillions(presentation.startingPoint.amount)}`,
-    `plus non-cash effects ${formatBillions(nonCashGroup.amount)}`,
-    `minus operating-timing effects ${formatBillions(timingGroup.amount)}`,
+    inWords(firstGroup),
+    inWords(secondGroup),
     `equals Operating Cash Flow ${formatBillions(presentation.result.amount)}`,
     `The two effects use one ${formatBillions(presentation.adjustmentScale.referenceAmount)} absolute adjustment reference.`,
   ].join(". ");
@@ -90,24 +90,26 @@ export function ProfitToCashTrace({
         <Endpoint
           amount={presentation.startingPoint.amount}
           label="Net Income"
-          note="Apple reported · starting point"
+          note={`${companyName} reported · starting point`}
         />
         <GroupStep
-          copy={groupCopy[nonCashGroup.id]}
-          group={nonCashGroup}
+          companyName={companyName}
+          copy={copyFor(firstGroup)}
+          group={firstGroup}
           onSelect={onSelect}
-          selected={selectedGroupId === nonCashGroup.id}
+          selected={selectedGroupId === firstGroup.id}
         />
         <div className={styles.intermediate}>
-          <span>After non-cash effects</span>
-          <strong>{formatBillions(nonCashGroup.afterAmount)}</strong>
+          <span>After {lowerFirst(copyFor(firstGroup).label)}</span>
+          <strong>{formatBillions(firstGroup.afterAmount)}</strong>
           <small>FinPath calculated running total</small>
         </div>
         <GroupStep
-          copy={groupCopy[timingGroup.id]}
-          group={timingGroup}
+          companyName={companyName}
+          copy={copyFor(secondGroup)}
+          group={secondGroup}
           onSelect={onSelect}
-          selected={selectedGroupId === timingGroup.id}
+          selected={selectedGroupId === secondGroup.id}
         />
         <p className={styles.netEffect}>
           Net adjustment:{" "}
@@ -122,7 +124,7 @@ export function ProfitToCashTrace({
         <Endpoint
           amount={presentation.result.amount}
           label="Operating Cash Flow"
-          note="Apple reported · result"
+          note={`${companyName} reported · result`}
           result
         />
       </div>
@@ -130,16 +132,16 @@ export function ProfitToCashTrace({
       <aside className={styles.inspector} aria-live="polite">
         {selectedGroup ? (
           <GroupInspector
-            copy={groupCopy[selectedGroup.id]}
+            copy={copyFor(selectedGroup)}
             group={selectedGroup}
-            lineCopy={lineCopy}
+            content={content}
             referenceAmount={presentation.adjustmentScale.referenceAmount}
           />
         ) : (
           <div className={styles.inspectorPrompt}>
             <p className="eyebrow">Inspect an effect</p>
             <p>
-              Choose either signed group to see the Apple-reported lines beneath
+              Choose either signed group to see the lines {companyName} reported beneath
               FinPath’s total. The bars won’t move.
             </p>
           </div>
@@ -172,9 +174,11 @@ function Endpoint({
 function GroupStep({
   copy,
   group,
+  companyName,
   onSelect,
   selected,
 }: {
+  companyName: string;
   copy: GroupCopy;
   group: OperatingCashFlowPresentationGroup;
   onSelect: (groupId: CashReconciliationGroupId) => void;
@@ -194,7 +198,7 @@ function GroupStep({
       >
         <span>
           <strong>{copy.label}</strong>
-          <small>FinPath grouped from Apple-reported lines</small>
+          <small>FinPath grouped from {companyName}-reported lines</small>
         </span>
         <b>{formatSignedBillions(group.amount, group.direction)}</b>
         <em>{selected ? "Selected" : "Inspect group"}</em>
@@ -220,12 +224,12 @@ function GroupStep({
 function GroupInspector({
   copy,
   group,
-  lineCopy,
+  content,
   referenceAmount,
 }: {
   copy: GroupCopy;
   group: OperatingCashFlowPresentationGroup;
-  lineCopy: Record<CashFlowStatementLineId, LineCopy>;
+  content: OperatingCashContent;
   referenceAmount: number;
 }) {
   return (
@@ -240,8 +244,8 @@ function GroupInspector({
             <li key={line.id} data-direction={line.direction}>
               <div className={styles.childHeading}>
                 <span>
-                  <strong>{lineCopy[line.id].reportedLabel}</strong>
-                  <small>{lineCopy[line.id].helper}</small>
+                  <strong>{lineCopyFor(content, line.id).reportedLabel}</strong>
+                  <small>{lineCopyFor(content, line.id).helper}</small>
                 </span>
                 <b>{formatSignedBillions(line.amount, line.direction)}</b>
               </div>

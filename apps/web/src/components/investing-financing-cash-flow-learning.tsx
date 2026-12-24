@@ -8,8 +8,9 @@ import {
 } from "@/components/cash-activity-trace";
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { roundedSumNote } from "@/components/v3/format";
+import { shortCompanyName } from "@/components/v3/ui";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
+import { cashLessonContent, lineCopyFor } from "@/content/cash-flow-lessons";
 import type { CashFlowStatementLineId, CompanyCashFlowStatement } from "@/lib/api";
 import type { CashActivityPresentation } from "@/lib/cash-flow-learning";
 import {
@@ -25,13 +26,6 @@ type Props = {
   cashFlowStatement: CompanyCashFlowStatement;
   presentation: CashActivityPresentation;
 };
-type LineCopy = { reportedLabel: string; helper: string };
-
-const lineCopy = lessonContent.lines as Record<CashFlowStatementLineId, LineCopy>;
-const reviewedLabels = Object.fromEntries(
-  Object.entries(lineCopy).map(([id, copy]) => [id, copy.reportedLabel]),
-) as Partial<Record<FinancialStatementLineId, string>>;
-
 const exactBillions = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -53,6 +47,11 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
   const showDetail = part !== "practice";
   const { markExplored } = useLearningProgress();
   const { statement, dataStatus } = cashFlowStatement;
+  const lessonContent = cashLessonContent(cashFlowStatement.company.ticker).activity;
+  const companyName = shortCompanyName(cashFlowStatement.company.name);
+  const reviewedLabels = Object.fromEntries(
+    Object.entries(lessonContent.lines).map(([id, copy]) => [id, copy.reportedLabel]),
+  ) as Partial<Record<FinancialStatementLineId, string>>;
   const [selectedLineId, setSelectedLineId] =
     useState<CashFlowStatementLineId | null>(null);
   const [finalChoice, setFinalChoice] = useState<string | null>(null);
@@ -75,6 +74,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       "cash-generated-by-operating-activities",
       "cash-generated-by-investing-activities",
       "cash-used-in-financing-activities",
+      ...(presentation.exchangeRates ? (["effect-of-exchange-rates"] as const) : []),
       "net-change-in-cash",
     ],
   });
@@ -120,6 +120,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       {showPractice ? (
       <>
       <CashActivityTrace
+        content={lessonContent}
         view={part === undefined ? "full" : "lines"}
         onSelect={setSelectedLineId}
         presentation={presentation}
@@ -144,6 +145,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       <>
       {part === "detail" ? (
       <CashActivityTrace
+        content={lessonContent}
         view="totals"
         onSelect={setSelectedLineId}
         presentation={presentation}
@@ -154,7 +156,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
         <summary>See all Investing and Financing lines</summary>
         <div>
           <p>
-            Apple-reported lines · FY{statement.fiscalYear} · USD billions. Each
+            {companyName}-reported lines · FY{statement.fiscalYear} · USD billions. Each
             line uses the same scale, sized against the largest line. The section totals
             keep the scale above.
           </p>
@@ -165,8 +167,8 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
                 {activity.lines.map((line) => (
                   <div data-role={line.role} key={line.id}>
                     <dt>
-                      <strong>{lineCopy[line.id].reportedLabel}</strong>
-                      <small>{lineCopy[line.id].helper}</small>
+                      <strong>{lineCopyFor(lessonContent, line.id).reportedLabel}</strong>
+                      <small>{lineCopyFor(lessonContent, line.id).helper}</small>
                       <CashActivityLineBar line={line} />
                     </dt>
                     <dd>{formatSignedBillions(line.amount)}</dd>
@@ -175,8 +177,8 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
                 <div className={styles.sectionTotal}>
                   <dt>
                     {activity.id === "investing"
-                      ? lineCopy["cash-generated-by-investing-activities"].reportedLabel
-                      : lineCopy["cash-used-in-financing-activities"].reportedLabel}
+                      ? lineCopyFor(lessonContent, "cash-generated-by-investing-activities").reportedLabel
+                      : lineCopyFor(lessonContent, "cash-used-in-financing-activities").reportedLabel}
                   </dt>
                   <dd>{formatSignedBillions(activity.amount)}</dd>
                 </div>
@@ -241,7 +243,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
       <aside className={styles.limitation} aria-labelledby="cash-activity-limit">
         <p className="eyebrow" id="cash-activity-limit">What this can’t tell you</p>
         <p>
-          This classification and reconciliation do not tell you whether Apple is a
+          This classification and reconciliation do not tell you whether {companyName} is a
           good investment. They do not replace analysis of strategy, sustainability,
           valuation, or the reasons behind each cash movement.
         </p>

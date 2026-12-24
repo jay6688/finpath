@@ -1,10 +1,16 @@
 import type {
   CashFlowStatementLine,
   CashFlowStatementLineId,
-  CashFlowStatementLineRole,
   CompanyCashFlowStatement,
 } from "@/lib/api";
+import {
+  cashFlowProfile,
+  type CashFlowProfile,
+  type CashReconciliationGroupId,
+  type OperatingAdjustmentRole,
+} from "./cash-flow-profiles.ts";
 
+export type { CashReconciliationGroupId } from "./cash-flow-profiles.ts";
 
 export class OperatingCashFlowDataError extends Error {
   constructor(message: string) {
@@ -13,64 +19,21 @@ export class OperatingCashFlowDataError extends Error {
   }
 }
 
-const expectedLineIds: CashFlowStatementLineId[] = [
-  "net-income",
-  "depreciation-and-amortization",
-  "share-based-compensation-expense",
-  "other",
-  "accounts-receivable-net",
-  "vendor-non-trade-receivables",
-  "inventories",
-  "other-current-and-non-current-assets",
-  "accounts-payable",
-  "other-current-and-non-current-liabilities",
-  "cash-generated-by-operating-activities",
-];
-
-const expectedLineRoles = new Map<
-  CashFlowStatementLineId,
-  CashFlowStatementLineRole
->([
-  ["net-income", "starting-line"],
-  ["depreciation-and-amortization", "non-cash-adjustment"],
-  ["share-based-compensation-expense", "non-cash-adjustment"],
-  ["other", "non-cash-adjustment"],
-  ["accounts-receivable-net", "operating-timing-adjustment"],
-  ["vendor-non-trade-receivables", "operating-timing-adjustment"],
-  ["inventories", "operating-timing-adjustment"],
-  ["other-current-and-non-current-assets", "operating-timing-adjustment"],
-  ["accounts-payable", "operating-timing-adjustment"],
-  ["other-current-and-non-current-liabilities", "operating-timing-adjustment"],
-  ["cash-generated-by-operating-activities", "final-total"],
-]);
-
-const nonCashLineIds: CashFlowStatementLineId[] = [
-  "depreciation-and-amortization",
-  "share-based-compensation-expense",
-  "other",
-];
-
-const timingLineIds: CashFlowStatementLineId[] = [
-  "accounts-receivable-net",
-  "vendor-non-trade-receivables",
-  "inventories",
-  "other-current-and-non-current-assets",
-  "accounts-payable",
-  "other-current-and-non-current-liabilities",
-];
-
 export type AdjustmentDirection = "positive" | "negative" | "zero";
-export type CashReconciliationGroupId =
-  | "non-cash-effects"
-  | "operating-timing-effects";
+
+type LineSemanticRole = "non-cash-effect" | "net-income-adjustment" | "operating-timing-effect";
+
+const lineSemanticRoles: Record<OperatingAdjustmentRole, LineSemanticRole> = {
+  "non-cash-adjustment": "non-cash-effect",
+  "net-income-adjustment": "net-income-adjustment",
+  "operating-timing-adjustment": "operating-timing-effect",
+};
 
 export type OperatingCashFlowPresentationLine = {
   id: CashFlowStatementLineId;
   kind: "reported-line";
-  semanticRole: "non-cash-effect" | "operating-timing-effect";
-  reportedRole:
-    | "non-cash-adjustment"
-    | "operating-timing-adjustment";
+  semanticRole: LineSemanticRole;
+  reportedRole: OperatingAdjustmentRole;
   amount: number;
   direction: AdjustmentDirection;
   magnitudePercent: number;
@@ -80,7 +43,7 @@ export type OperatingCashFlowPresentationLine = {
 export type OperatingCashFlowPresentationGroup = {
   id: CashReconciliationGroupId;
   kind: "finpath-derived-group";
-  semanticRole: "non-cash-effects" | "operating-timing-effects";
+  semanticRole: CashReconciliationGroupId;
   amount: number;
   direction: AdjustmentDirection;
   magnitudePercent: number;
@@ -132,13 +95,15 @@ export function cashFlowLineMap(
 
 export function validateCashFlowStatementForLesson(
   statement: CompanyCashFlowStatement["statement"],
-  expected: { fiscalYear: number; accession: string },
+  /** `ticker` picks the reviewed layout; Apple's when left out. */
+  expected: { fiscalYear: number; accession: string; ticker?: string },
 ): void {
+  const profile = operatingProfile(expected.ticker);
   const operatingSections = statement.sections.filter(
     (section) => section.id === "operating",
   );
   const operatingLines = operatingSections[0]?.lines ?? [];
-  const sourceUrl = safeSecFilingIndexUrl(statement.sourceUrl, statement.accession);
+  const sourceUrl = safeSecFilingIndexUrl(statement.sourceUrl, statement.accession, profile.cik);
 
   if (
     statement.fiscalYear !== expected.fiscalYear ||
@@ -150,21 +115,21 @@ export function validateCashFlowStatementForLesson(
     !/^\d{4}-\d{2}-\d{2}$/.test(statement.filedAt) ||
     !sourceUrl
   ) {
-    throw new OperatingCashFlowDataError(
-      "Operating Cash Flow lesson requires one complete validated Apple annual filing record.",
-    );
+    throw new OperatingCashFlowDataError(incompleteRecord(profile));
   }
-  assertCompleteOperatingReconciliation(operatingSections.length, operatingLines);
+  assertCompleteOperatingReconciliation(profile, operatingSections.length, operatingLines);
 }
 
 export function buildOperatingCashFlowPresentation(
   statement: CompanyCashFlowStatement["statement"],
+  ticker?: string,
 ): OperatingCashFlowPresentation {
+  const profile = operatingProfile(ticker);
   const operatingSections = statement.sections.filter(
     (section) => section.id === "operating",
   );
   const operatingLines = operatingSections[0]?.lines ?? [];
-  assertCompleteOperatingReconciliation(operatingSections.length, operatingLines);
+  assertCompleteOperatingReconciliation(profile, operatingSections.length, operatingLines);
 
   const lines = cashFlowLineMap(operatingLines);
   const startingAmount = requiredLine(lines, "net-income").value;
@@ -172,13 +137,19 @@ export function buildOperatingCashFlowPresentation(
     lines,
     "cash-generated-by-operating-activities",
   ).value;
-  const nonCashAmount = sumLines(lines, nonCashLineIds);
-  const timingAmount = sumLines(lines, timingLineIds);
+  const [firstGroup, secondGroup] = profile.operatingGroups.map((group) => ({
+    ...group,
+    lineIds: profile.sections.operating
+      .filter(([, role]) => role === group.role)
+      .map(([id]) => id),
+  }));
+  const firstAmount = sumLines(lines, firstGroup.lineIds);
+  const secondAmount = sumLines(lines, secondGroup.lineIds);
   const referenceAmount = Math.max(
-    Math.abs(nonCashAmount),
-    Math.abs(timingAmount),
+    Math.abs(firstAmount),
+    Math.abs(secondAmount),
   );
-  const netAdjustmentAmount = nonCashAmount + timingAmount;
+  const netAdjustmentAmount = firstAmount + secondAmount;
 
   if (referenceAmount === 0) {
     throw new OperatingCashFlowDataError(
@@ -186,32 +157,28 @@ export function buildOperatingCashFlowPresentation(
     );
   }
 
-  const nonCashGroup = buildGroup({
-    id: "non-cash-effects",
-    semanticRole: "non-cash-effects",
-    lineSemanticRole: "non-cash-effect",
-    reportedRole: "non-cash-adjustment",
-    lineIds: nonCashLineIds,
+  const first = buildGroup({
+    id: firstGroup.id,
+    reportedRole: firstGroup.role,
+    lineIds: firstGroup.lineIds,
     lines,
-    amount: nonCashAmount,
+    amount: firstAmount,
     referenceAmount,
     beforeAmount: startingAmount,
-    intermediateAmount: startingAmount + nonCashAmount,
+    intermediateAmount: startingAmount + firstAmount,
   });
-  const timingGroup = buildGroup({
-    id: "operating-timing-effects",
-    semanticRole: "operating-timing-effects",
-    lineSemanticRole: "operating-timing-effect",
-    reportedRole: "operating-timing-adjustment",
-    lineIds: timingLineIds,
+  const second = buildGroup({
+    id: secondGroup.id,
+    reportedRole: secondGroup.role,
+    lineIds: secondGroup.lineIds,
     lines,
-    amount: timingAmount,
+    amount: secondAmount,
     referenceAmount,
-    beforeAmount: startingAmount + nonCashAmount,
-    intermediateAmount: startingAmount + nonCashAmount + timingAmount,
+    beforeAmount: startingAmount + firstAmount,
+    intermediateAmount: startingAmount + firstAmount + secondAmount,
   });
 
-  if (timingGroup.intermediateAmount !== resultAmount) {
+  if (second.intermediateAmount !== resultAmount) {
     throw new OperatingCashFlowDataError(
       "Operating cash-flow adjustments do not reconcile to the reported total.",
     );
@@ -225,7 +192,7 @@ export function buildOperatingCashFlowPresentation(
       amount: startingAmount,
       evidenceAvailability: "reported",
     },
-    adjustmentGroups: [nonCashGroup, timingGroup],
+    adjustmentGroups: [first, second],
     adjustmentScale: {
       kind: "shared-absolute-adjustment-scale",
       referenceAmount,
@@ -248,26 +215,39 @@ export function buildOperatingCashFlowPresentation(
   };
 }
 
+function operatingProfile(ticker = "AAPL"): CashFlowProfile {
+  const profile = cashFlowProfile(ticker);
+  if (!profile) {
+    throw new OperatingCashFlowDataError(
+      `No reviewed cash flow statement layout is available for ${ticker}.`,
+    );
+  }
+  return profile;
+}
+
+const incompleteRecord = (profile: CashFlowProfile) =>
+  `Operating Cash Flow lesson requires one complete validated ${profile.companyName} annual filing record.`;
+
 function assertCompleteOperatingReconciliation(
+  profile: CashFlowProfile,
   operatingSectionCount: number,
   lines: CashFlowStatementLine[],
 ): void {
+  const expectedLines = profile.sections.operating;
   const actualLineIds = lines.map((line) => line.id);
   const uniqueIds = new Set(actualLineIds);
   if (
     operatingSectionCount !== 1 ||
-    actualLineIds.length !== expectedLineIds.length ||
-    uniqueIds.size !== expectedLineIds.length ||
-    actualLineIds.some((lineId, index) => lineId !== expectedLineIds[index]) ||
+    actualLineIds.length !== expectedLines.length ||
+    uniqueIds.size !== expectedLines.length ||
+    actualLineIds.some((lineId, index) => lineId !== expectedLines[index][0]) ||
     lines.some(
-      (line) =>
+      (line, index) =>
         !Number.isSafeInteger(line.value) ||
-        line.role !== expectedLineRoles.get(line.id),
+        line.role !== expectedLines[index][1],
     )
   ) {
-    throw new OperatingCashFlowDataError(
-      "Operating Cash Flow lesson requires one complete validated Apple annual filing record.",
-    );
+    throw new OperatingCashFlowDataError(incompleteRecord(profile));
   }
 
   const total = lines.slice(0, -1).reduce((sum, line) => sum + line.value, 0);
@@ -280,8 +260,6 @@ function assertCompleteOperatingReconciliation(
 
 function buildGroup({
   id,
-  semanticRole,
-  lineSemanticRole,
   reportedRole,
   lineIds,
   lines,
@@ -291,8 +269,6 @@ function buildGroup({
   intermediateAmount,
 }: {
   id: OperatingCashFlowPresentationGroup["id"];
-  semanticRole: OperatingCashFlowPresentationGroup["semanticRole"];
-  lineSemanticRole: OperatingCashFlowPresentationLine["semanticRole"];
   reportedRole: OperatingCashFlowPresentationLine["reportedRole"];
   lineIds: CashFlowStatementLineId[];
   lines: Map<CashFlowStatementLineId, CashFlowStatementLine>;
@@ -304,7 +280,7 @@ function buildGroup({
   return {
     id,
     kind: "finpath-derived-group",
-    semanticRole,
+    semanticRole: id,
     amount,
     direction: directionOf(amount),
     magnitudePercent: magnitudePercent(amount, referenceAmount),
@@ -317,7 +293,7 @@ function buildGroup({
       return {
         id: line.id,
         kind: "reported-line",
-        semanticRole: lineSemanticRole,
+        semanticRole: lineSemanticRoles[reportedRole],
         reportedRole,
         amount: line.value,
         direction: directionOf(line.value),
@@ -358,15 +334,16 @@ function magnitudePercent(amount: number, referenceAmount: number): number {
   return Number(((Math.abs(amount) / referenceAmount) * 100).toFixed(6));
 }
 
-function safeSecFilingIndexUrl(sourceUrl: string, accession: string): boolean {
+/** The folder is the company's own CIK. An accession number starts with whoever
+    submitted the filing, which can be a filing agent instead of the company. */
+function safeSecFilingIndexUrl(sourceUrl: string, accession: string, cik: string): boolean {
   try {
     const parsed = new URL(sourceUrl);
-    const accessionMatch = /^(\d{10})-\d{2}-\d{6}$/.exec(accession);
-    if (!accessionMatch) {
+    if (!/^\d{10}-\d{2}-\d{6}$/.test(accession)) {
       return false;
     }
 
-    const filerDirectory = accessionMatch[1].replace(/^0+/, "");
+    const filerDirectory = cik.replace(/^0+/, "");
     const accessionDirectory = accession.replaceAll("-", "");
     return (
       parsed.protocol === "https:" &&
