@@ -214,7 +214,10 @@
   .receipt td { font-size: 15.5px; }
 }
 
-@media (max-width: 374px) {
+@media (max-width: 429px) {
   .receipt th { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 374px) {
   .receipt td { padding-left: 8px; font-size: 14.5px; letter-spacing: -0.045em; }
 }

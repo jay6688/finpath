@@ -395,6 +395,8 @@ export function placeLabel(label: {
   });
   if (label.fixed) return fit(label.fixed);
   if (need + padding <= strip.w) return fit("inside");
+  // Slightly smaller, with less margin, rather than losing the name.
+  if (inline && name && value && lineWidth * 0.94 + 8 <= strip.w && free.right < need + 14) return fit("inside", { tight: true });
   const roomToWrap = name <= 1.7 * (strip.w - padding) && strip.w - padding > 40;
   if (!inline && value && value + padding <= strip.w && roomToWrap && strip.h >= 52) return fit("inside", { wrap: true });
   const beside = need + 14;

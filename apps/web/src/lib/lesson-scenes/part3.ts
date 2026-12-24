@@ -93,7 +93,7 @@ export function operatingCashPlan(input: {
         items.push(
           {
             kind: "strip", id: "costs", row: 0, from: profit, amount: length, ev: "calculated", tear: "none", enter: "drop", afterTape: true,
-            ...(stage === 2 ? { name: "Costs without cash", value: `+${formatBillions(costs.amount)}`, source: costSource } : { silent: true }),
+            ...(stage === 2 ? { name: "Costs without cash", phoneName: "Added", value: `+${formatBillions(costs.amount)}`, source: costSource } : { silent: true }),
           },
           { kind: "tape", id: "tape-costs", row: 0, at: profit, delay: 300 },
         );
@@ -317,7 +317,7 @@ export function activityPlan(input: {
           ...base,
           items: [
             { ...topAfter, name: undefined, value: undefined, source: undefined, silent: true },
-            { kind: "strip", id: "had", row: 0, from: left, amount: had, ev: "reported", name: "From cash it already had", value: formatBillions(had), source: changeSource, tear: "right", enter: "drop", afterTape: true },
+            { kind: "strip", id: "had", row: 0, from: left, amount: had, ev: "reported", name: "From cash it already had", phoneName: "Cash it had", value: formatBillions(had), source: changeSource, tear: "right", enter: "drop", afterTape: true },
             { kind: "tape", id: "tape-had", row: 0, at: left, delay: 300 },
             ...investingItems,
           ],

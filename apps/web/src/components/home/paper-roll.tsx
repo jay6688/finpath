@@ -67,7 +67,10 @@ export function PaperRoll({
             setWords(wordsAt(at));
             setMoved(at > 0.02);
           },
-          onLost: () => setLook("flat"),
+          onLost: () => {
+            console.warn("The roll lies flat: the browser took its 3D drawing away.");
+            setLook("flat");
+          },
           wordsEnd: () =>
             Math.max(0, ...[...(box.current?.querySelectorAll<HTMLElement>("[data-words=over]") ?? [])].map((node) => node.offsetTop + node.offsetHeight)),
         });
@@ -76,8 +79,10 @@ export function PaperRoll({
           stop = end;
           setDrawn(true);
         }
-      } catch {
-        if (!ended) setLook("flat");
+      } catch (reason) {
+        if (ended) return;
+        console.warn("The roll lies flat:", reason);
+        setLook("flat");
       }
     };
 

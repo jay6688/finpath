@@ -184,7 +184,7 @@ export function pePlan(company: Company, response: CompanyEarningsPerShare, ques
     rows: 2,
     rowsPhone: 3,
     items: [
-      { kind: "strip", id: "price", row: 0, from: 0, amount: price, ev: "yours", name: "Your price for one share", value: `$${price}`, enter: "unroll" },
+      { kind: "strip", id: "price", row: 0, from: 0, amount: price, ev: "yours", name: "Your price for one share", phoneName: "Your price", value: `$${price}`, enter: "unroll" },
       ...(stage === 1
         ? [{ kind: "strip", id: "slip", row: 1, from: 0, amount: each, ev: "reported", name: "One year of profit for one share", value: `$${eps}`, source: epsSource, enter: "drop" } satisfies SceneItem]
         : []),

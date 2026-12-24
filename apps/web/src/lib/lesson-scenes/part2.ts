@@ -48,11 +48,11 @@ export function profitPlan(income: ReconciledIncome, question: string): LessonPl
   const scene = (stage: CutStage): Scene => {
     const top = [
       [`All of ${name}’s sales`, sales, src.sales],
-      ["After making the products", gross, src.gross],
-      ["After running the company", operating, src.operating],
+      ["After making the products", gross, src.gross, "Left so far"],
+      ["After running the company", operating, src.operating, "Left so far"],
       ["Before tax", beforeTax, src.beforeTax],
       [`Left for ${name}`, net, src.net],
-    ][Math.min(stage, 4)] as [string, number, string];
+    ][Math.min(stage, 4)] as [string, number, string, string?];
     const items: SceneItem[] = [
       {
         kind: "strip",
@@ -62,6 +62,7 @@ export function profitPlan(income: ReconciledIncome, question: string): LessonPl
         amount: top[1],
         ev: "reported",
         name: top[0],
+        ...(top[3] ? { phoneName: top[3] } : {}),
         value: formatBillions(top[1]),
         source: top[2],
         tear: stage ? "left" : "both",

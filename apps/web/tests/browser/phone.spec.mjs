@@ -10,10 +10,12 @@ const storage = (page) =>
   page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
 
 test("home: scrolling unrolls the year, and the words over it follow", async ({ page }) => {
+  const said = [];
+  page.on("console", (message) => said.push(message.text()));
   await open(page, "/");
   const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
-  await expect(year).toHaveAttribute("data-look", "roll");
-  await expect(year).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
+  // "flat" means the drawing failed; the page says why in the console.
+  await expect.poll(async () => ((await year.getAttribute("data-look")) === "flat" ? `flat: ${said.join(" | ")}` : await year.getAttribute("data-drawn")), { timeout: 20_000 }).toBe("true");
   const words = year.locator("[data-words]");
   const { series } = await api("/aapl/overview");
   const shown = [
@@ -355,4 +357,8 @@ test("on the narrowest phone, strips side by side keep their names, not only the
   const compare = await readUntil("compare");
   expect(compare.match(/Apple, FY\d{4}/gu)?.length).toBe(2);
   expect(compare).toContain("Microsoft");
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, lesson("profit"));
+  const pieces = await readUntil("say");
+  for (const name of ["Left for Apple", "Cost of sales", "Running costs", "Income tax"]) expect(pieces).toContain(name);
 });

@@ -213,8 +213,9 @@ test("no animation library; three.js is pinned and only Home's own chunk loads i
 test("Home's roll follows the scroll, and falls back to the flat strip when it can't run", async () => {
   const roll = stripComments(await readSource("components/home/paper-roll.tsx"));
   assert.match(roll, /if \(ended \|\| started \|\| calm\(\)/);
-  assert.match(roll, /onLost: \(\) => setLook\("flat"\)/);
-  assert.match(roll, /catch \{\s*if \(!ended\) setLook\("flat"\);/);
+  // Both ways of failing say why in the console, then lay the strip flat.
+  assert.match(roll, /onLost: \(\) => \{\s*console\.warn\([^;]+;\s*setLook\("flat"\);/);
+  assert.match(roll, /catch \(reason\) \{\s*if \(ended\) return;\s*console\.warn\([^;]+;\s*setLook\("flat"\);/);
   assert.match(roll, /document\.readyState === "complete"/);
 });
 

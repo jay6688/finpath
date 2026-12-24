@@ -246,7 +246,8 @@ const entrance = (item: SceneItem): string => {
 
 type Measured = { node: HTMLElement; item: SceneItem & { row: number }; box: Box; name: number; value: number };
 
-const onOneLine = (item: SceneItem, box: Box) => (item.kind === "strip" && Boolean(item.inline)) || box.h < 46;
+/** A strip too low for its name and its figure on two lines. Phones use smaller type, so they need less. */
+const onOneLine = (item: SceneItem, box: Box, phone: boolean) => (item.kind === "strip" && Boolean(item.inline)) || box.h < (phone ? 40 : 46);
 
 function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<string, Box>) {
   const nodes = [...stage.querySelectorAll<HTMLElement>("[data-label]")];
@@ -263,7 +264,7 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
     node.style.marginLeft = "";
     node.dataset.size = box && box.h >= 160 ? "huge" : box && box.h >= 112 ? "big" : box && box.h < 46 ? "low" : "";
     // One line has its own, smaller type: measure it that way.
-    if (item && box && onOneLine(item, box)) node.dataset.inline = "";
+    if (item && box && onOneLine(item, box, geo.phone)) node.dataset.inline = "";
     if (item && box && "row" in item) labels.push({ node, item, box });
   }
   // Read everything first, then write: one layout for the whole desk.
@@ -291,7 +292,7 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
           return width <= geo.width && y + high <= geo.height && others.every((one) => one.y >= y + high || one.y + one.h <= y || one.x >= x + width || one.x + one.w <= x);
         },
         padding: (geo.phone ? (geo.width < 343 ? 10 : 18) : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
-        inline: onOneLine(item, box),
+        inline: onOneLine(item, box, geo.phone),
         brief,
         ...(item.kind === "strip" && item.label ? { fixed: item.label } : item.kind === "unchecked" || item.kind === "waiting" ? { fixed: "right" as const } : {}),
       });

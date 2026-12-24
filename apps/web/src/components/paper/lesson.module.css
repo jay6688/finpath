@@ -353,7 +353,11 @@
     white-space: nowrap;
   }
 
-  .choices { gap: 5px; }
+  /* Letters are a little wider on some phones: leave room for one more line of text. */
+  .card { padding-top: 12px; font-size: 16.5px; line-height: 1.4; }
+  .body { margin-top: 6px; }
+  .foot { padding-top: 7px; }
+  .choices { gap: 5px; margin-top: 8px; }
   .choice { padding: 8px; font-size: 15px; }
   .companies { gap: 14px; }
 }

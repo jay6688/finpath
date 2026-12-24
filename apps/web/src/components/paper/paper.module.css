@@ -825,6 +825,9 @@
   .item[data-ev="yours"] .label .value { font-size: 23px; }
   .item[data-tape] .label[data-place="inside"] { padding-left: 20px; }
   .item[data-kind="waiting"] .label .name { font-size: 15.5px; }
+  .label[data-tight][data-tight] { padding: 0 3px; gap: 5px; }
+  .label[data-tight][data-tight] .value { font-size: 15px; }
+  .label[data-tight] .valueMark { margin-right: 0.1em; }
   .label[data-place="right"] { margin-left: 8px; }
   .label[data-place="left"] { margin-right: 8px; }
   .label[data-place="below"] { margin-top: 4px; }
@@ -877,9 +880,6 @@
   .label { padding: 0 5px; }
   .ticket b { font-size: 14.5px; }
   .caption[data-size="big"] { font-size: 17.5px; }
-  .label[data-tight] { padding: 0 3px; }
-  .label[data-tight] .value { font-size: 15px; }
-  .label[data-tight] .valueMark { margin-right: 0.1em; }
   .statement { padding: 3px 12px; }
   .statementHead { padding-bottom: 1px; line-height: 1.2; white-space: nowrap; }
   .statementHead b { font-size: 14.5px; }
