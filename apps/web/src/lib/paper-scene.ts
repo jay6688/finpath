@@ -42,6 +42,8 @@ export type StripItem = Base & {
   label?: LabelPlace;
   /** Name and value on one line. */
   inline?: boolean;
+  /** A shorter name for narrow phones, where the full one would be dropped to keep the figure. */
+  phoneName?: string;
   /** Leave room on the left: tape covers this strip's start. */
   afterTape?: boolean;
   /** Drawn closer to the strip above (owned / owed pairs). */

@@ -203,9 +203,9 @@ export function marginPlan(data: IncomeLessonData, question: string): LessonPlan
     ],
   };
 
-  const rows: Array<{ income: IncomeResult; id: string; label: string; source?: string }> = [
-    { income: apple, id: "kept", label: `${name}, this year`, source: nowSource },
-    ...(prior ? [{ income: prior, id: "prior", label: `${name}, last year`, source: priorSource }] : []),
+  const rows: Array<{ income: IncomeResult; id: string; label: string; phoneName?: string; source?: string }> = [
+    { income: apple, id: "kept", label: `${name}, this year`, phoneName: `${name}, FY${apple.statement.statement.fiscalYear}`, source: nowSource },
+    ...(prior ? [{ income: prior, id: "prior", label: `${name}, last year`, phoneName: `${name}, FY${prior.statement.statement.fiscalYear}`, source: priorSource }] : []),
     ...data.others.map((other) => ({
       income: other,
       id: other.company.ticker,
@@ -217,9 +217,9 @@ export function marginPlan(data: IncomeLessonData, question: string): LessonPlan
   const compare: Scene = {
     ...perHundredScale,
     rows: drawable.length,
-    items: drawable.map(({ income, id, label, source }, row): SceneItem =>
+    items: drawable.map(({ income, id, label, phoneName, source }, row): SceneItem =>
       income.state === "available"
-        ? { kind: "strip", id, row, from: 0, amount: income.derivation.displayPercent, ev: "calculated", look: "folds", name: label, value: formatPerHundred(income.derivation.displayPercent), source, tear: "left", marked: id === "kept", enter: "grow", delay: row * 140 }
+        ? { kind: "strip", id, row, from: 0, amount: income.derivation.displayPercent, ev: "calculated", look: "folds", name: label, ...(phoneName ? { phoneName } : {}), value: formatPerHundred(income.derivation.displayPercent), source, tear: "left", marked: id === "kept", enter: "grow", delay: row * 140 }
         : { kind: "unchecked", id, row, name: label, reason: "not checked yet" },
     ),
   };

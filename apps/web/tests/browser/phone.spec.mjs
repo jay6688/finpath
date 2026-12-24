@@ -166,7 +166,8 @@ test("the printed line stays Apple's when another company is chosen", async ({ p
 
 test("the sheet prints only finished parts: none, some and all", async ({ page }) => {
   test.setTimeout(60_000);
-  const states = () => page.locator("[data-line]").evaluateAll((lines) => lines.map((line) => line.dataset.state));
+  // Only what a reader can see: while a page streams in, React keeps the server's copy of the sheet in a hidden box.
+  const states = () => page.locator("[data-line]").evaluateAll((lines) => lines.filter((line) => line.checkVisibility()).map((line) => line.dataset.state));
   const withProgress = async (exploredConceptIds, path) => {
     await open(page, path);
     await page.evaluate((ids) => localStorage.setItem("finpath.learning-progress", JSON.stringify({ version: 1, exploredConceptIds: ids })), exploredConceptIds);
@@ -333,4 +334,25 @@ test("opening pages never writes learning progress", async ({ page }) => {
     await open(page, path);
     expect(await page.evaluate(() => localStorage.getItem("finpath.learning-progress")), path).toBeNull();
   }
+});
+
+test("on the narrowest phone, strips side by side keep their names, not only their figures", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const readUntil = async (step) => {
+    for (let count = 0; count < 12 && (await stepId(page)) !== step; count += 1) {
+      const before = await stepId(page);
+      await answer(page);
+      await action(page).click();
+      await expect(card(page).locator("[data-step]")).not.toHaveAttribute("data-step", before);
+    }
+    return page.locator("[data-stage]").innerText();
+  };
+  await open(page, lesson("balance-sheet"));
+  const pairs = await readUntil("pairs");
+  for (const name of ["Apple", "Microsoft", "Walmart"]) expect(pairs).toContain(name);
+  await open(page, lesson("net-profit-margin"));
+  const compare = await readUntil("compare");
+  expect(compare.match(/Apple, FY\d{4}/gu)?.length).toBe(2);
+  expect(compare).toContain("Microsoft");
 });

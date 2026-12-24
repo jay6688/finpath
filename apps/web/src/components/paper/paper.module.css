@@ -47,7 +47,7 @@
   inset: 0 0 auto;
   height: 26px;
   font: 500 14px/1 var(--c-num), monospace;
-  opacity: 0.9;
+  opacity: 0.96;
 }
 
 .ruler span {
@@ -467,6 +467,8 @@
 .one span { font-size: 19px; line-height: 1.15; letter-spacing: -0.03em; }
 .one b { font-size: 64px; line-height: 1; letter-spacing: -0.06em; }
 
+.phoneName { display: none; }
+
 .statement {
   position: absolute;
   inset: 0;
@@ -689,7 +691,7 @@
 .report li > i { font-style: normal; font-weight: 700; }
 .report li[data-state="todo"] { color: var(--t-print-quiet); }
 .report li[data-state="todo"] > i { font-weight: 500; }
-.report li[data-dim] { opacity: 0.42; }
+.report li[data-dim] { opacity: 0.7; }
 
 .stage[data-play] .report li[data-state="new"] {
   animation: paper-print 0.7s var(--paper-ease) 0.55s both;
@@ -840,13 +842,6 @@
   .one { gap: 5px; }
   .one span { font-size: 15px; }
   .one b { font-size: 44px; }
-  .statement { padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
-  .statementHead { padding-bottom: 3px; }
-  .statementHead b, .statementHead span { display: inline; }
-  .statementHead b { font-size: 16px; }
-  .statementHead span { font-size: 13.5px; }
-  .statementLine { padding: 2px 0; font-size: 14px; }
-  .statementLine:not([data-phone]) { display: none; }
   .scissors { scale: 0.8; }
   .roll { top: -2px; bottom: -2px; }
   .report { padding: 12px 14px 16px; }
@@ -858,11 +853,29 @@
   .sticky { font-size: 16px; padding: 2px 8px 3px; }
 }
 
+/* The three statements lie one above the other only where the desk is narrow (PHONE_BELOW). */
+@media (max-width: 591px) {
+  .statement { padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .statementHead { padding-bottom: 3px; }
+  .statementHead b, .statementHead span { display: inline; }
+  .statementHead b { font-size: 16px; }
+  .statementHead span { font-size: 13.5px; }
+  .statementLine { padding: 2px 0; font-size: 14px; }
+  .statementLine:not([data-phone]) { display: none; }
+}
+
+@media (max-width: 429px) {
+  .fullName { display: none; }
+  .phoneName { display: inline; }
+}
+
 @media (max-width: 389px) {
   .reason { width: max-content; max-width: 190px; line-height: 1.15; white-space: normal; }
 }
 
 @media (max-width: 374px) {
+  .label { padding: 0 5px; }
+  .ticket b { font-size: 14.5px; }
   .caption[data-size="big"] { font-size: 17.5px; }
   .label[data-tight] { padding: 0 3px; }
   .label[data-tight] .value { font-size: 15px; }

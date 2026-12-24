@@ -148,6 +148,7 @@ export function ActivityLesson({ data }: { data: CashLessonData<CashActivityPres
   const plan = plans.activity(data);
   const evidence = chain?.cash.activityEvidence;
   const exchangeRates = chain?.exchangeRateEffect ? value(chain.exchangeRateEffect) : null;
+  const together = evidence ? value(evidence.operating) + value(evidence.investing) + value(evidence.financing) : 0;
   return (
     <CashPage id="investing-financing-cash-flow" data={data} plan={plan}>
       <KeepInMind
@@ -181,7 +182,10 @@ export function ActivityLesson({ data }: { data: CashLessonData<CashActivityPres
               })),
               ...(exchangeRates === null
                 ? []
-                : [{ ev: "reported" as const, label: "Effect of exchange rates", note: `${formatSignedBillions(exchangeRates)}, a change in value`, value: formatExactUsd(exchangeRates) }]),
+                : [
+                    { ev: "calculated" as const, label: "= The three activities together", note: formatSignedBillions(together), value: formatExactUsd(together) },
+                    { ev: "reported" as const, label: "Effect of exchange rates", note: `${formatSignedBillions(exchangeRates)}, a change in value`, value: formatExactUsd(exchangeRates) },
+                  ]),
               {
                 ev: "reported",
                 label: "= Change in cash",

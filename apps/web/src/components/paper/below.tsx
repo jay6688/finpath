@@ -187,13 +187,13 @@ export function StepsAsText({ plan, children }: { plan: LessonPlan; children?: R
               {step.line ? <p><PlainRich rich={step.line} fill={fill} /></p> : null}
               {step.note ? <p>{step.note}</p> : null}
               {step.rounded ? <RoundingNote>{step.rounded === "sum" ? roundedSumNote : roundedGapNote}</RoundingNote> : null}
-              {step.guess ? <p>Guess first: {step.guess.choices.join(", ").toLowerCase()}?</p> : null}
+              {step.guess ? <p>Guess first: {step.guess.names ? step.guess.choices.join(", ") : step.guess.choices.join(", ").toLowerCase()}?</p> : null}
               {step.toggle ? <p><PlainRich rich={step.toggle.on} fill={fill} /> Without them: <PlainRich rich={step.toggle.off} fill={fill} /></p> : null}
               {step.check ? (
                 <>
                   <p><PlainRich rich={step.check.question} fill={fill} /></p>
                   <ul>{step.check.choices.map((choice) => <li key={choice}>{choice}</li>)}</ul>
-                  <p>Answer: {step.check.choices[step.check.answer]} {step.check.yes}</p>
+                  <p>Answer: {step.check.choices[step.check.answer]}. {step.check.yes}</p>
                 </>
               ) : null}
               {rows.length ? <p className={styles.desk}>On the desk: {rows.join("; ")}.</p> : null}

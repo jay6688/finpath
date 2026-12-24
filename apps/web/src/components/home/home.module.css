@@ -237,6 +237,8 @@
     .words h2 { font-size: 26px; }
     .pullMe { display: none; }
     .words .pullMe { position: static; display: flex; margin-top: 16px; }
+    /* Two short lines: the roll lies right beside them. */
+    @media (max-width: 429px) { .words .pullMe { width: 9.6em; margin-top: 12px; line-height: 1.25; } }
   }
 
   .lead, .pageHead p, .checkup > div:not(:first-child) > p { font-size: 17.5px; }

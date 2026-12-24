@@ -52,10 +52,10 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
   const scale = scaleFor(assets);
   const scene = (stage: 0 | 1 | 2): Scene => {
     const items: SceneItem[] = [
-      { kind: "strip", id: "owned", row: 0, from: 0, amount: assets, ev: "reported", name: `Everything ${name} owned`, value: formatBillions(assets), source: assetsSource, enter: "unroll" },
+      { kind: "strip", id: "owned", row: 0, from: 0, amount: assets, ev: "reported", name: `Everything ${name} owned`, phoneName: `${name} owned`, value: formatBillions(assets), source: assetsSource, enter: "unroll" },
     ];
     if (stage >= 1) {
-      items.push({ kind: "strip", id: "owed", row: 1, from: 0, amount: owed, ev: owedKind, name: "What it owed", value: formatBillions(owed), source: liabilitiesSource, tear: stage === 2 ? "left" : "both", enter: "unroll" });
+      items.push({ kind: "strip", id: "owed", row: 1, from: 0, amount: owed, ev: owedKind, name: "What it owed", phoneName: "Owed", value: formatBillions(owed), source: liabilitiesSource, tear: stage === 2 ? "left" : "both", enter: "unroll" });
     }
     if (stage >= 2) {
       let at = owed;
@@ -64,7 +64,7 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
         items.push({ kind: "strip", id: claim.id, row: 1, from: at, amount: claim.value, ev: "reported", name: claim.reportedLabel, value: formatBillions(claim.value), tear: "none", enter: "drop", silent: true });
         at += claim.value;
       }
-      items.push({ kind: "strip", id: "equity", row: 1, from: at, amount: equity, ev: "reported", name: owners, value: formatBillions(equity), source: equitySource, tear: "right", enter: "drop", marked: true, afterTape: true });
+      items.push({ kind: "strip", id: "equity", row: 1, from: at, amount: equity, ev: "reported", name: owners, ...(hasOtherOwners(entry) ? { phoneName: "Its owners" } : {}), value: formatBillions(equity), source: equitySource, tear: "right", enter: "drop", marked: true, afterTape: true });
     }
     return { unit: "billions", ...scale, rows: 3, items };
   };
@@ -83,7 +83,7 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
       if (item.state !== "available") return [{ kind: "unchecked", id: `${item.company.ticker}-owned`, row, name: short, reason: "not checked yet" }];
       const { assets: own, liabilities: owe } = item.balanceSheet.statement;
       return [
-        { kind: "strip", id: `${item.company.ticker}-owned`, row, from: 0, amount: own.value, ev: "reported", name: `${short} owned`, value: formatBillions(own.value), source: ownedSource(item, `${item.company.ticker}-assets`), enter: "grow", delay: index * 180 },
+        { kind: "strip", id: `${item.company.ticker}-owned`, row, from: 0, amount: own.value, ev: "reported", name: `${short} owned`, phoneName: short, value: formatBillions(own.value), source: ownedSource(item, `${item.company.ticker}-assets`), enter: "grow", delay: index * 180 },
         { kind: "strip", id: `${item.company.ticker}-owed`, row: row + 1, from: 0, amount: owe.value, ev: owe.evidenceKind === "reported" ? "reported" : "calculated", name: "owed", value: formatBillions(owe.value), source: owedSource(item, `${item.company.ticker}-liabilities`), enter: "grow", delay: index * 180 + 90, snug: true },
       ];
     }),
@@ -113,7 +113,7 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
     {
       id: "rest",
       say: [
-        say`The rest, ${billions(assets - owed, claims.length ? "calculated" : "reported", equitySource)}, belongs to ${owners.toLowerCase()}. Taped together, the two are always exactly as long as the first strip. That is why it’s called a ${term("balance sheet")}.`,
+        say`The rest, ${billions(assets - owed, claims.length ? "calculated" : "reported", equitySource)}, belongs to ${owners.toLowerCase()}. ${claims.length ? say`${billions(assets - owed - equity, "reported")} of it is a separate line, too thin to see here. ` : ""}Taped together, the two are always exactly as long as the first strip. That is why it’s called a ${term("balance sheet")}.`,
       ],
       rounded: "sum",
       button: known.length > 1 ? `Look at ${inWords(known.length)} companies` : "Check yourself",
@@ -185,11 +185,12 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
 
   const largest = Math.max(total, borrowed);
   const scale = scaleFor(largest);
-  const pieces = [
+  const pieces: Array<{ id: string; name: string; phoneName?: string; amount: number; source: string }> = [
     { id: "cash", name: "Cash", amount: cash, source: cashSource },
     ...securities.map((item) => ({
       id: item.id,
       name: item.horizon === "non-current" ? (basis ? "Due in more than a year" : "Non-current securities") : basis ? "Due within a year" : "Short-term securities",
+      ...(item.horizon === "non-current" && basis ? { phoneName: "Over a year" } : {}),
       amount: item.amount,
       source: book.add(item.id, reportedSource(entry.company.name, `${item.label}, ${date}`, s)),
     })),
@@ -202,7 +203,7 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
     // Neighbours that are too short for their own label take turns above and below.
     const label = piece.amount < 0.35 * largest ? ((small += 1) % 2 ? "above" : "below") : undefined;
     const strip: StripItem = {
-      kind: "strip", id: piece.id, row: 0, from, amount: piece.amount, ev: "reported", name: piece.name, value: formatBillions(piece.amount), source: piece.source,
+      kind: "strip", id: piece.id, row: 0, from, amount: piece.amount, ev: "reported", name: piece.name, ...(piece.phoneName ? { phoneName: piece.phoneName } : {}), value: formatBillions(piece.amount), source: piece.source,
       tear: pieces.length === 1 ? "both" : index === 0 ? "left" : index === pieces.length - 1 ? "right" : "none",
       enter: index === 0 ? "unroll" : "drop",
       ...(label ? { label, inline: true } : {}),
@@ -216,7 +217,7 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
     ...desk,
     items: [
       ...held,
-      { kind: "strip", id: "borrowed", row: 1, from: 0, amount: borrowed, ev: "calculated", name: "Borrowings", value: formatBillions(borrowed), source: borrowedSource, enter: "unroll" },
+      { kind: "strip", id: "borrowed", row: 1, from: 0, amount: borrowed, ev: "calculated", name: "Borrowings", phoneName: "Borrowed", value: formatBillions(borrowed), source: borrowedSource, enter: "unroll" },
     ],
   };
 

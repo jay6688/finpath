@@ -105,7 +105,7 @@ function Writing({ item, sources, report }: { item: SceneItem; sources: Record<s
       if (item.silent || (!item.name && !item.value)) return null;
       return (
         <div className={styles.label} data-label="">
-          {item.name ? <span className={styles.name} data-name=""><Mark ev={item.ev} />{item.name}</span> : null}
+          {item.name ? <span className={styles.name} data-name=""><Mark ev={item.ev} />{item.phoneName ? <><span className={styles.fullName}>{item.name}</span><span className={styles.phoneName}>{item.phoneName}</span></> : item.name}</span> : null}
           {item.value ? (
             <span className={styles.value} data-value="">
               <i className={styles.valueMark} aria-hidden="true">{evidenceMark[item.ev]}</i>
@@ -246,6 +246,8 @@ const entrance = (item: SceneItem): string => {
 
 type Measured = { node: HTMLElement; item: SceneItem & { row: number }; box: Box; name: number; value: number };
 
+const onOneLine = (item: SceneItem, box: Box) => (item.kind === "strip" && Boolean(item.inline)) || box.h < 46;
+
 function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<string, Box>) {
   const nodes = [...stage.querySelectorAll<HTMLElement>("[data-label]")];
   const labels: Array<Omit<Measured, "name" | "value">> = [];
@@ -260,6 +262,8 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
     delete node.dataset.tight;
     node.style.marginLeft = "";
     node.dataset.size = box && box.h >= 160 ? "huge" : box && box.h >= 112 ? "big" : box && box.h < 46 ? "low" : "";
+    // One line has its own, smaller type: measure it that way.
+    if (item && box && onOneLine(item, box)) node.dataset.inline = "";
     if (item && box && "row" in item) labels.push({ node, item, box });
   }
   // Read everything first, then write: one layout for the whole desk.
@@ -286,8 +290,8 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
           const high = lines * lineHeight;
           return width <= geo.width && y + high <= geo.height && others.every((one) => one.y >= y + high || one.y + one.h <= y || one.x >= x + width || one.x + one.w <= x);
         },
-        padding: (geo.phone ? 18 : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
-        inline: (item.kind === "strip" && item.inline) || box.h < 46,
+        padding: (geo.phone ? (geo.width < 343 ? 10 : 18) : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
+        inline: onOneLine(item, box),
         brief,
         ...(item.kind === "strip" && item.label ? { fixed: item.label } : item.kind === "unchecked" || item.kind === "waiting" ? { fixed: "right" as const } : {}),
       });
@@ -313,10 +317,12 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
     if (fit.wrap) node.dataset.wrap = "";
     if (fit.valueOnly) node.dataset.short = "";
     if (fit.inline) node.dataset.inline = "";
+    else delete node.dataset.inline;
     if (fit.tight) node.dataset.tight = "";
     if (fit.place === "below" || fit.place === "above") {
       const over = box.x + line + 6 - geo.width;
       if (over > 0) node.style.marginLeft = px(-Math.min(over, box.x));
+      else if (geo.phone && box.x > 4) node.style.marginLeft = px(5); // clear of the paper beside it
     }
   });
 }

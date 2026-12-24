@@ -34,10 +34,10 @@
 }
 .typed ::placeholder { font-size: 24px; }
 
-.tick { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0 4px; font-size: 17px; line-height: 1.4; cursor: pointer; }
+.tick { display: flex; flex: none; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0 4px; font-size: 17px; line-height: 1.4; cursor: pointer; }
 .tick input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--t-ink); }
 
-.missing { margin-top: 12px; padding: 12px 14px; background: var(--t-shade); border-radius: 3px; font-size: 16px; line-height: 1.4; }
+.missing { margin-top: 14px; padding: 12px 14px; background: var(--t-shade); border-radius: 3px; font-size: 16px; line-height: 1.4; }
 .missing ul { margin: 4px 0 0; padding-left: 1.2em; }
 
 .clear { min-height: 32px; padding: 0; color: var(--t-ink); background: none; border: 0; font: inherit; text-decoration: underline; cursor: pointer; }

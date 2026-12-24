@@ -35,7 +35,7 @@
 .notes { margin: 0; padding-left: 1.15em; }
 .notes li { margin: 0 0 0.5em; }
 
-.receipt + .receipt { margin-top: 40px; }
+.receipt + .receipt, .content > * + .receipt { margin-top: 40px; }
 .scroll { overflow-x: auto; }
 
 .receipt table {
