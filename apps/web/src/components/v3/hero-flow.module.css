@@ -181,3 +181,11 @@
 .phoneLegend span {
   color: var(--t-navy);
 }
+
+/* The rounding note sits right under the chart, below the source line. */
+.legend small,
+.phoneLegend small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: inherit;
+}

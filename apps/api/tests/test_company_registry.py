@@ -53,12 +53,12 @@ def test_registry_rejects_unreviewed_tickers() -> None:
 def test_reviewed_years_are_explicit_per_capability() -> None:
     apple, microsoft, walmart = list_supported_companies()
 
-    assert apple.reviewed_fiscal_year == 2025
-    assert apple.reviewed_fiscal_years("income_statement") == (2025, 2024)
-    assert apple.reviewed_fiscal_years("cash_flow") == (2025, 2024)
-    assert apple.reviewed_fiscal_years("balance_sheet") == (2025,)
-    assert apple.reviewed_fiscal_years("earnings_per_share") == (2025,)
-    assert apple.reviewed_fiscal_years("shares_outstanding") == (2025,)
+    assert apple.reviewed_fiscal_year == 2026
+    assert apple.reviewed_fiscal_years("income_statement") == (2026, 2025, 2024)
+    assert apple.reviewed_fiscal_years("cash_flow") == (2026, 2025, 2024)
+    assert apple.reviewed_fiscal_years("balance_sheet") == (2026, 2025)
+    assert apple.reviewed_fiscal_years("earnings_per_share") == (2026, 2025)
+    assert apple.reviewed_fiscal_years("shares_outstanding") == (2026, 2025)
     assert apple.is_reviewed("income_statement", 2024) is True
     assert apple.is_reviewed("income_statement", 2023) is False
     assert apple.is_reviewed("balance_sheet", 2024) is False
@@ -90,7 +90,7 @@ def test_statement_profiles_match_the_registry_exactly() -> None:
 @pytest.mark.parametrize(
     ("earlier", "message"),
     [
-        ({"balance_sheet": (2025,)}, "older than the reviewed fiscal year"),
+        ({"balance_sheet": (2026,)}, "older than the reviewed fiscal year"),
         ({"balance_sheet": (2024, 2024)}, "must be unique"),
         ({"revenue": (2024,)}, "unknown capability"),
     ],

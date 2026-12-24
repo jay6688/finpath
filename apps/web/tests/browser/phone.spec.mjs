@@ -53,7 +53,9 @@ test("lesson 2: switching company changes the number, the fiscal year and the UR
 });
 
 test("lesson 5: the answer is hidden until the reveal, and the guess is never saved", async ({ page }) => {
-  const { statement } = await api("/aapl/income-statements/2025");
+  const { companies } = await api("");
+  const { reviewedFiscalYear } = companies.find((company) => company.ticker === "AAPL");
+  const { statement } = await api(`/aapl/income-statements/${reviewedFiscalYear}`);
   const amount = (id) => statement.lines.find((line) => line.id === id).value;
   const answer = ((amount("net-income") / amount("total-net-sales")) * 100).toFixed(1);
   const main = page.locator("main");
@@ -79,6 +81,32 @@ test("lesson 5: the answer is hidden until the reveal, and the guess is never sa
 test("lesson 7: Next reaches the end and Replay goes back to step 1", async ({ page }) => {
   await open(page, lesson("investing-financing-cash-flow"));
   await playThroughAndReplay(page);
+});
+
+test("lesson 7: the words and the bar agree on which way investing cash moved", async ({ page }) => {
+  const { companies } = await api("");
+  const { reviewedFiscalYear } = companies.find((company) => company.ticker === "AAPL");
+  const { statement } = await api(`/aapl/cash-flow-statements/${reviewedFiscalYear}`);
+  const investing = statement.sections.find((section) => section.id === "investing").lines.at(-1).value;
+  // Apple's newest reviewed year is a net outflow; an inflow would need new wording checks here.
+  expect(investing).toBeLessThan(0);
+  const amount = `$${(Math.abs(investing) / 1e9).toFixed(1)}B`;
+
+  await open(page, lesson("investing-financing-cash-flow"));
+  const story = page.locator("main");
+  await expect(story).toContainText(`Investing activities used ${amount}`);
+  await expect(story).toContainText(`investing activities used ${amount}`);
+  await expect(story).not.toContainText("this bar goes up");
+
+  const bars = chart(page).locator("svg rect");
+  const edge = async (index) => {
+    const top = Number(await bars.nth(index).getAttribute("y"));
+    return { top, bottom: top + Number(await bars.nth(index).getAttribute("height")) };
+  };
+  const [operating, investingBar] = [await edge(0), await edge(1)];
+  // It hangs down from the level operating cash reached, instead of rising above it.
+  expect(investingBar.top).toBeCloseTo(operating.top, 3);
+  expect(investingBar.bottom).toBeGreaterThan(operating.top);
 });
 
 test("dark mode stays on after a reload", async ({ page }) => {

@@ -34,6 +34,7 @@
 .formula { padding: var(--fp-v2-space-4); display: grid; gap: .3rem; background: var(--fp-v2-ivory); border-left: 4px solid var(--fp-v2-cobalt); font-family: var(--fp-v2-font-number); font-variant-numeric: tabular-nums; }
 .formula span { color: var(--fp-v2-ink-soft); font-size: .78rem; }
 .formula strong { margin-top: .25rem; font-size: 1.25rem; }
+.rounding { margin: 0; color: var(--fp-v2-ink-soft); font-size: .78rem; }
 .misconception { margin: 0; padding-left: var(--fp-v2-space-3); color: var(--fp-v2-ink-soft); border-left: 3px solid var(--fp-v2-amber); line-height: 1.65; }
 .sourceNote summary { min-block-size: var(--fp-v2-touch); padding: var(--fp-v2-space-4); display: flex; align-items: center; font-weight: 850; cursor: pointer; }
 .sourceNote > div { padding: 0 var(--fp-v2-space-4) var(--fp-v2-space-4); color: var(--fp-v2-ink-soft); line-height: 1.65; }

@@ -250,7 +250,7 @@ test("V3 lesson copy keeps engineering words out of headings and keeps notes to 
     for (const block of component.matchAll(/notes=\{\[([^]*?)\]\}/g)) {
       assert.ok((block[1].match(/",?\n/g) ?? []).length <= 3, `${file} has more than three notes`);
     }
-    assert.doesNotMatch(component, /416161000000|112010000000|\b7\.46\b|\$416\.2B|\$112\.0B|\$26\.9/);
+    assert.doesNotMatch(component, /416161000000|112010000000|\b7\.46\b|\$416\.2B|\$112\.0B|\$26\.9|478834000000|132175000000|\b8\.98\b|\$478\.8B|\$132\.2B|\$27\.6/);
   }
 });
 
@@ -375,8 +375,8 @@ test("lessons 9 and 10 check their own capability and switch company by URL", as
   assert.match(balancePage, /loadPositionLesson\(\(await searchParams\)\.company, "balanceSheet"\)/);
   assert.match(cashDebtPage, /loadPositionLesson\(\(await searchParams\)\.company, "cashDebt"\)/);
   assert.equal((position.match(/<CompanySwitcher/g) ?? []).length, 2);
-  assert.match(position, /checked this connection for Apple’s FY2025 filing only/);
-  assert.doesNotMatch(`${loader}${position}`, /112010000000|111482000000|35934000000|359241000000/);
+  assert.match(position, /checked this connection for \$\{apple10K\(connection\?\.filing\.fiscalYear\)\} only/);
+  assert.doesNotMatch(`${loader}${position}`, /112010000000|111482000000|35934000000|359241000000|132175000000|145097000000|36305000000|404548000000/);
 });
 
 test("every CSS variable the app uses is defined somewhere (no silent dark-on-dark fallbacks)", async () => {

@@ -17,16 +17,16 @@ def test_extracts_five_years_and_preserves_aapl_golden_provenance() -> None:
 
     latest = series.facts[-1].model_dump(mode="json", by_alias=True)
     assert latest == {
-        "fiscalYear": 2025,
-        "startDate": "2024-09-29",
-        "endDate": "2025-09-27",
-        "value": 416_161_000_000,
+        "fiscalYear": 2026,
+        "startDate": "2025-09-28",
+        "endDate": "2026-09-26",
+        "value": 478_834_000_000,
         "form": "10-K",
-        "filedAt": "2025-10-31",
-        "accession": "0000320193-25-000079",
+        "filedAt": "2026-11-03",
+        "accession": "0000320193-26-000026",
         "sourceUrl": (
             "https://www.sec.gov/Archives/edgar/data/320193/"
-            "000032019325000079/0000320193-25-000079-index.htm"
+            "000032019326000026/0000320193-26-000026-index.htm"
         ),
     }
 
@@ -39,21 +39,21 @@ def test_deduplicates_comparatives_and_ignores_non_annual_facts() -> None:
     )
 
     assert [fact.fiscal_year for fact in series.facts] == [
-        2021,
         2022,
         2023,
         2024,
         2025,
+        2026,
     ]
     assert [fact.value for fact in series.facts] == [
-        365_817_000_000,
         394_328_000_000,
         383_285_000_000,
         391_035_000_000,
         416_161_000_000,
+        478_834_000_000,
     ]
-    assert series.facts[2].filed_at.isoformat() == "2025-10-31"
-    assert series.facts[2].accession == "0000320193-25-000079"
+    assert series.facts[1].filed_at.isoformat() == "2025-10-31"
+    assert series.facts[1].accession == "0000320193-25-000079"
 
 
 def test_microsoft_uses_the_reviewed_fy2026_revenue_record() -> None:
@@ -87,12 +87,12 @@ def _with_later_apple_10k(payload: dict) -> dict:
     facts = payload["facts"]["us-gaap"][
         "RevenueFromContractWithCustomerExcludingAssessedTax"
     ]["units"]["USD"]
-    later = {"form": "10-K", "fp": "FY", "fy": 2026, "filed": "2026-11-03", "accn": "0000320193-26-000026"}
+    later = {"form": "10-K", "fp": "FY", "fy": 2027, "filed": "2027-11-02", "accn": "0000320193-27-000099"}
     facts.extend(
         [
-            {**later, "start": "2025-09-28", "end": "2026-09-26", "val": 999_000_000_001},
-            {**later, "start": "2024-09-29", "end": "2025-09-27", "val": 999_000_000_002},
-            {**later, "start": "2023-10-01", "end": "2024-09-28", "val": 999_000_000_003},
+            {**later, "start": "2026-09-27", "end": "2027-09-25", "val": 999_000_000_001},
+            {**later, "start": "2025-09-28", "end": "2026-09-26", "val": 999_000_000_002},
+            {**later, "start": "2024-09-29", "end": "2025-09-27", "val": 999_000_000_003},
         ]
     )
     return payload
@@ -106,20 +106,20 @@ def test_a_later_10k_does_not_replace_the_reviewed_series() -> None:
     )
 
     # Same five years, same values and same filings as before the later 10-K.
-    assert [fact.fiscal_year for fact in series.facts] == [2021, 2022, 2023, 2024, 2025]
+    assert [fact.fiscal_year for fact in series.facts] == [2022, 2023, 2024, 2025, 2026]
     assert [fact.value for fact in series.facts] == [
-        365_817_000_000,
         394_328_000_000,
         383_285_000_000,
         391_035_000_000,
         416_161_000_000,
+        478_834_000_000,
     ]
-    assert series.facts[-1].accession == "0000320193-25-000079"
-    assert all(fact.accession != "0000320193-26-000026" for fact in series.facts)
+    assert series.facts[-1].accession == "0000320193-26-000026"
+    assert all(fact.accession != "0000320193-27-000099" for fact in series.facts)
     # The later filing is reported, not used.
     assert series.newer_annual_filing is not None
-    assert series.newer_annual_filing.filed_at.isoformat() == "2026-11-03"
-    assert series.newer_annual_filing.accession == "0000320193-26-000026"
+    assert series.newer_annual_filing.filed_at.isoformat() == "2027-11-02"
+    assert series.newer_annual_filing.accession == "0000320193-27-000099"
 
 
 def test_no_newer_filing_is_flagged_when_the_reviewed_filing_is_latest() -> None:
@@ -138,7 +138,7 @@ def test_the_reviewed_record_must_still_exist_after_a_later_10k() -> None:
         "RevenueFromContractWithCustomerExcludingAssessedTax"
     ]["units"]["USD"]
     # If the reviewed filing's own fact disappeared, nothing may stand in for it.
-    facts[:] = [fact for fact in facts if fact.get("accn") != "0000320193-25-000079"]
+    facts[:] = [fact for fact in facts if fact.get("accn") != "0000320193-26-000026"]
 
     try:
         extract_annual_revenue(

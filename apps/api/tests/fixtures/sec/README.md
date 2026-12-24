@@ -26,6 +26,12 @@ the FY2025 filing's FY2024 comparatives (for example Revenue, Gross Profit and
 the 2024-09-28 cash instant), they stay alongside, so tests prove FY2024 is read
 from its own filing. Values and context fields were copied unchanged from SEC
 Company Facts.
+It also keeps the facts from Apple's FY2026 Form 10-K (accession
+`0000320193-26-000026`, filed 2026-11-03) for every reviewed line above, the
+cover-page share count, and a few of the FY2025 and FY2024 comparatives that
+filing repeats, so tests prove each year is read from its own filing. They were
+cut by script from the SEC Company Facts response downloaded on 2026-12-23,
+with only the `frame` field left out.
 Do not replace it with an unexplained full Company Facts dump.
 
 `msft_companyfacts.json` preserves Microsoft's reviewed FY2026 Revenue history

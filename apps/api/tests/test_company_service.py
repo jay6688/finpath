@@ -26,7 +26,7 @@ def test_fixture_pipeline_produces_serializable_aapl_api_response() -> None:
         "name": "Apple Inc.",
         "cik": "0000320193",
     }
-    assert payload["series"][-1]["value"] == 416_161_000_000
+    assert payload["series"][-1]["value"] == 478_834_000_000
     assert payload["dataStatus"] == {
         "state": "cached",
         "retrievedAt": "2026-08-19T00:00:00Z",
@@ -123,7 +123,7 @@ class FactsMustNotBeFetched(FixtureSecDataSource):
 def test_unreviewed_years_fail_before_fetching_company_facts() -> None:
     service = CompanyOverviewService(FactsMustNotBeFetched())
 
-    for fiscal_year in (2023, 2026):
+    for fiscal_year in (2023, 2027):
         try:
             asyncio.run(service.get_income_statement("AAPL", fiscal_year))
         except IncomeStatementUnavailableError as error:

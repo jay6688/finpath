@@ -36,6 +36,35 @@ EXPECTED_FY2024_LINE_VALUES = {
     "net-income": 93_736_000_000,
 }
 
+# Apple Form 10-K for FY2026 (filed 2026-11-03). Other income is positive.
+EXPECTED_FY2026_LINE_VALUES = {
+    "total-net-sales": 478_834_000_000,
+    "total-cost-of-sales": 245_232_000_000,
+    "gross-margin": 233_602_000_000,
+    "total-operating-expenses": 75_539_000_000,
+    "operating-income": 158_063_000_000,
+    "other-income-expense-net": 1_174_000_000,
+    "income-before-income-taxes": 159_237_000_000,
+    "income-tax-provision": 27_062_000_000,
+    "net-income": 132_175_000_000,
+}
+
+
+def test_extracts_the_reviewed_fy2026_statement() -> None:
+    statement = extract_income_statement(
+        load_sec_fixture("aapl_companyfacts.json"),
+        cik="0000320193",
+        fiscal_year=2026,
+    )
+
+    assert statement.start_date.isoformat() == "2025-09-28"
+    assert statement.end_date.isoformat() == "2026-09-26"
+    assert statement.filed_at.isoformat() == "2026-11-03"
+    assert statement.accession == "0000320193-26-000026"
+    assert {
+        line.id: line.value for line in statement.lines
+    } == EXPECTED_FY2026_LINE_VALUES
+
 
 def test_extracts_one_complete_fy2025_statement_context() -> None:
     statement = extract_income_statement(
@@ -196,7 +225,7 @@ def test_rejects_a_fy2024_line_that_does_not_reconcile() -> None:
         extract_income_statement(payload, cik="0000320193", fiscal_year=2024)
 
 
-@pytest.mark.parametrize("fiscal_year", [2022, 2023, 2026])
+@pytest.mark.parametrize("fiscal_year", [2022, 2023, 2027])
 def test_rejects_unreviewed_apple_years(fiscal_year: int) -> None:
     with pytest.raises(
         IncomeStatementUnavailableError,

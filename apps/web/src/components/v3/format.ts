@@ -73,6 +73,13 @@ export const capabilityLabels = {
  */
 export const unroundedGapNote = "Figures are rounded; the difference uses unrounded reported values.";
 
+/**
+ * For figures that add up to a total also on screen: "$158.1B + $1.2B" can sit
+ * beside $159.2B. Put data-rounding-note on the element that shows either note;
+ * tests/browser/rounding.spec.mjs fails when figures don't add up and none is there.
+ */
+export const roundedSumNote = "Each figure is rounded on its own, so they may not add up exactly.";
+
 /** Dollars kept out of every $100 of sales, one decimal: 26.9 → "$26.9". */
 export function formatPerHundred(value: number): string {
   return `${sign(value)}$${oneDecimal.format(Math.abs(value))}`;
@@ -86,4 +93,9 @@ export function formatWholeDollars(value: number): string {
 /** A signed amount in billions with an explicit "+" for inflows: "+$15.2B", "−$120.7B". */
 export function formatSignedBillions(value: number): string {
   return value > 0 ? `+${formatBillions(value)}` : formatBillions(value);
+}
+
+/** "Apple’s FY2026 10-K"; without loaded data it names no year instead of guessing one. */
+export function apple10K(fiscalYear: number | null | undefined): string {
+  return fiscalYear ? `Apple’s FY${fiscalYear} 10-K` : "Apple’s annual 10-K";
 }

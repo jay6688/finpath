@@ -9,7 +9,7 @@ import {
 } from "../src/lib/profit-learning.ts";
 
 const contentUrl = new URL(
-  "../src/content/profit-lessons/aapl-profit-fy2025.json",
+  "../src/content/profit-lessons/aapl-profit-fy2026.json",
   import.meta.url,
 );
 const componentUrl = new URL(
@@ -66,7 +66,7 @@ test("the reviewed lesson keeps Apple's exact lines, source boundary, and review
     "Net income",
   ]);
   assert.match(content.boundary, /does not show when cash moved/i);
-  assert.equal(content.accession, "0000320193-25-000079");
+  assert.equal(content.accession, "0000320193-26-000026");
   assert.ok(content.sources.every((source) => new URL(source.url).protocol === "https:"));
   assert.match(content.nextPreview, /^Next: Profit Margin/);
   assert.doesNotMatch(content.nextPreview, /\d+\.?\d*%/);
@@ -94,8 +94,8 @@ test("the signed Other line and Net Income result retain their distinct teaching
   const other = content.ledger.transformations["other-income-expense-net"];
 
   assert.match(other.shortLabel, /Other Income \/ \(Expense\)/);
-  assert.match(other.explanation, /signed/i);
-  assert.match(content.ledger.scaleNote, /locator, not an enlarged block/i);
+  assert.match(other.explanation, /positive in FY2026\. Adding it raises Operating Income/);
+  assert.match(content.ledger.scaleNote, /signed Other line is a marker, not a block/i);
   assert.match(other.boundary, /sign controls/i);
   assert.equal(content.ledger.result.label, "Net Income");
   assert.match(content.ledger.result.summary, /remainder/i);

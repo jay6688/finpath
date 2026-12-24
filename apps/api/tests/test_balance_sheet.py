@@ -22,6 +22,15 @@ from tests.fixture_loader import load_sec_fixture
             73_733_000_000,
         ),
         (
+            "aapl_companyfacts.json",
+            "0000320193",
+            2026,
+            "2026-09-26",
+            404_548_000_000,
+            292_455_000_000,
+            112_093_000_000,
+        ),
+        (
             "msft_companyfacts.json",
             "0000789019",
             2026,

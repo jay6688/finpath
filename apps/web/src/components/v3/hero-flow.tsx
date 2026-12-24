@@ -7,7 +7,7 @@
 
 import type { ReactNode } from "react";
 
-import { formatBillions } from "./format";
+import { formatBillions, roundedSumNote } from "./format";
 import { Reveal, StepStory, useStage, type Stage } from "./motion";
 import styles from "./hero-flow.module.css";
 
@@ -69,7 +69,7 @@ const LABEL_ROOM = 150;
 const below = (node: { y: number; h: number }) => node.y + Math.max(node.h + GAP, LABEL_ROOM);
 
 type Node = { key: keyof FlowLines; x: number; y: number; h: number; value: number; step: number; out?: boolean };
-type Link = { from: Node; to: Node; fy: number; ty: number; h: number; step: number; out?: boolean; order: number };
+type Link = { from: Node; to: Node; fy: number; ty: number; h: number; step: number; out?: boolean; order: number; up?: boolean };
 
 function layout(lines: FlowLines) {
   const u = 400 / lines.revenue;
@@ -84,7 +84,8 @@ function layout(lines: FlowLines) {
   const otherOut = lines.otherIncomeExpense < 0;
   const other: Node = otherOut
     ? { key: "otherIncomeExpense", x: COLS[3], y: below(pretax), h: hh(lines.otherIncomeExpense), value: lines.otherIncomeExpense, step: 2, out: true }
-    : { key: "otherIncomeExpense", x: COLS[2], y: below(opex), h: hh(lines.otherIncomeExpense), value: lines.otherIncomeExpense, step: 2 };
+    : // Added in just under the bar it feeds, clear of the operating expenses label.
+      { key: "otherIncomeExpense", x: COLS[3], y: below(pretax) + 30, h: hh(lines.otherIncomeExpense), value: lines.otherIncomeExpense, step: 2 };
   const net: Node = { key: "netIncome", x: COLS[4], y: TOP, h: hh(lines.netIncome), value: lines.netIncome, step: 2 };
   const tax: Node = { key: "incomeTax", x: COLS[4], y: below(net), h: hh(lines.incomeTax), value: lines.incomeTax, step: 2, out: true };
 
@@ -102,7 +103,7 @@ function layout(lines: FlowLines) {
   } else {
     links.push(
       { from: operating, to: pretax, fy: operating.y, ty: pretax.y, h: operating.h, step: 2, order: 1 },
-      { from: other, to: pretax, fy: other.y, ty: pretax.y + operating.h, h: other.h, step: 2, order: 1 },
+      { from: other, to: pretax, fy: other.y, ty: pretax.y + pretax.h, h: other.h, step: 2, order: 1, up: true },
     );
   }
   links.push(
@@ -116,6 +117,8 @@ function layout(lines: FlowLines) {
 }
 
 function band(link: Link) {
+  // Straight up into the bar above, as thick as its amount like every other band.
+  if (link.up) return `M${link.from.x + (NODE - link.h) / 2},${link.fy} V${link.ty} h${link.h} V${link.fy} Z`;
   const x1 = link.from.x + NODE;
   const x2 = link.to.x;
   const xm = (x1 + x2) / 2;
@@ -165,6 +168,7 @@ function FlowFigure({ lines, stage, label }: { lines: FlowLines; stage: Stage; l
       })}
       <span className={styles.legend}>
         <span aria-hidden="true">■</span> {label}
+        <small data-rounding-note="">{roundedSumNote}</small>
       </span>
     </div>
   );
@@ -317,6 +321,7 @@ function PhoneFlowFigure({ lines, stage, label }: { lines: FlowLines; stage: Sta
       })}
       <span className={styles.phoneLegend}>
         <span aria-hidden="true">■</span> {label}
+        <small data-rounding-note="">{roundedSumNote}</small>
       </span>
     </div>
   );
@@ -344,6 +349,7 @@ export function RevenueFlow({
       <div className={styles.fallback}>
         <p>{copy.notDrawn}</p>
         <ol>{steps.map((step, index) => <li key={index}>{step}</li>)}</ol>
+        <small data-rounding-note="">{roundedSumNote}</small>
       </div>
     );
   }

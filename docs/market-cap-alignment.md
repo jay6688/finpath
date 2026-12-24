@@ -22,15 +22,16 @@ The calculation remains internal. `MARKET_DATA_PROVIDER=disabled` and
 
 | Company | Filing | Taxonomy and unit | Cover-page shares | Shares date | Filed | Market venue on shares date | Exact-date provider status | Internal alignment |
 |---|---|---|---:|---|---|---|---|---|
-| Apple | `0000320193-25-000079` | `dei:EntityCommonStockSharesOutstanding`, `shares` | 14,776,353,000 | 2025-10-17 | 2025-10-31 | Nasdaq / expected `XNAS` | Adapter supported; live date not verified | Supported with synthetic price input |
+| Apple FY2026 | `0000320193-26-000026` | `dei:EntityCommonStockSharesOutstanding`, `shares` | 14,532,182,000 | 2026-10-23 | 2026-11-03 | Nasdaq / expected `XNAS` | Adapter supported; live date not verified | Supported with synthetic price input |
+| Apple FY2025 | `0000320193-25-000079` | `dei:EntityCommonStockSharesOutstanding`, `shares` | 14,776,353,000 | 2025-10-17 | 2025-10-31 | Nasdaq / expected `XNAS` | Adapter supported; live date not verified | Supported with synthetic price input |
 | Microsoft | `0001193125-26-323660` | `dei:EntityCommonStockSharesOutstanding`, `shares` | 7,425,545,491 | 2026-07-23 | 2026-07-29 | Nasdaq / expected `XNAS` | Adapter supported; live date not verified | Supported with synthetic price input |
 | Walmart | `0000104169-26-000055` | `dei:EntityCommonStockSharesOutstanding`, `shares` | 7,972,402,501 | 2026-03-11 | 2026-03-13 | Nasdaq / expected `XNAS` | Provider identifier awaits live confirmation | Supported with synthetic price input |
 
-Company Facts already normalizes these three facts as whole shares. FinPath
+Company Facts already normalizes these facts as whole shares. FinPath
 does not multiply the returned value by 1,000. In Apple's filing, the
 `shares in thousands` presentation belongs to the EPS table's weighted-average
 denominators, not to the cover-page shares-outstanding fact. The regression
-contract therefore requires 14,776,353,000, not 14,776,353.
+contract therefore requires 14,532,182,000 for FY2026, not 14,532,182.
 
 The reviewed cover pages describe one common-stock share count for each
 company; the simple denominator is not being applied to an unresolved
@@ -101,6 +102,7 @@ profile. It reuses the same extraction, alignment and Decimal calculation code.
 
 ## Primary SEC sources
 
+- [Apple FY2026 Form 10-K filing index](https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm)
 - [Apple FY2025 Form 10-K filing index](https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm)
 - [Microsoft FY2026 Form 10-K filing index](https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm)
 - [Walmart FY2026 Form 10-K filing index](https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/0000104169-26-000055-index.htm)

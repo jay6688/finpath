@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
 
 import { EvidenceInspector } from "@/components/evidence-inspector";
+import { roundedSumNote } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import type { CompanyBalanceSheet } from "@/lib/api";
 import {
@@ -210,6 +211,7 @@ export function BalanceSheetLearning({ balanceSheet, presentation, part }: Props
             ))}
           </div>
         </div>
+        <p className={styles.rounding} data-rounding-note="">{roundedSumNote}</p>
       </figure>
       </>
       ) : null}
@@ -220,6 +222,7 @@ export function BalanceSheetLearning({ balanceSheet, presentation, part }: Props
         <header>
           <p className="eyebrow">Inspect an equation anchor</p>
           <h3 id="balance-inspection-heading">The amount is only part of its meaning.</h3>
+          <p className={styles.rounding} data-rounding-note="">{roundedSumNote}</p>
         </header>
         <div className={styles.anchorList}>
           {anchors.map((anchor) => (

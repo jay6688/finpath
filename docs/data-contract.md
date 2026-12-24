@@ -33,14 +33,14 @@ The API must provide:
   },
   "series": [
     {
-      "fiscalYear": 2025,
-      "startDate": "2024-09-29",
-      "endDate": "2025-09-27",
-      "value": 416161000000,
+      "fiscalYear": 2026,
+      "startDate": "2025-09-28",
+      "endDate": "2026-09-26",
+      "value": 478834000000,
       "form": "10-K",
-      "filedAt": "2025-10-31",
-      "accession": "0000320193-25-000079",
-      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm"
+      "filedAt": "2026-11-03",
+      "accession": "0000320193-26-000026",
+      "sourceUrl": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm"
     }
   ],
   "dataStatus": {
@@ -66,12 +66,12 @@ The API must provide:
 The AAPL integration test must assert all of the following together:
 
 ```text
-value       = 416161000000
-fiscalYear  = 2025
-endDate     = 2025-09-27
+value       = 478834000000
+fiscalYear  = 2026
+endDate     = 2026-09-26
 form        = 10-K
-accession   = 0000320193-25-000079
-filedAt     = 2025-10-31
+accession   = 0000320193-26-000026
+filedAt     = 2026-11-03
 sourceUrl   = valid SEC filing URL for that accession
 ```
 
@@ -115,7 +115,7 @@ GET /v1/companies/{ticker}/income-statements/{fiscal_year}
 
 The Profit lesson uses this narrow statement contract. The API returns one
 coherent annual filing context rather than selecting each line independently.
-Reviewed profiles: Apple FY2025 and FY2024, Microsoft FY2026. Any other
+Reviewed profiles: Apple FY2026, FY2025 and FY2024, Microsoft FY2026. Any other
 company or year fails closed as unavailable before Company Facts are fetched.
 
 The ordered `statement.lines` are:
@@ -164,7 +164,7 @@ beginning/ending cash balances in one coherent annual filing context.
 
 The response model is reusable, while taxonomy-row and sign rules are selected
 from an explicitly reviewed company/fiscal-year statement profile. Reviewed
-profiles: Apple FY2025 and FY2024 (each from its own 10-K, never from a later
+profiles: Apple FY2026, FY2025 and FY2024 (each from its own 10-K, never from a later
 filing's comparative column). An unreviewed company or year fails as
 unsupported instead of silently inheriting Apple's row requirements.
 

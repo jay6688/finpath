@@ -59,7 +59,7 @@ files outside `D:\gpt work\finpath` unless asked.
   shown as a fresh learner.
 - Each lesson has its own completion trigger. Inspect it and adjacent-lesson
   navigation before changing a lesson.
-- Reviewed companies: `apps/api/app/domain/company_registry.py` (AAPL FY2025,
+- Reviewed companies: `apps/api/app/domain/company_registry.py` (AAPL FY2026,
   MSFT FY2026, WMT FY2026, with different capabilities). Do not duplicate this
   registry elsewhere, and never infer a capability because a ticker is
   supported for another lesson.
@@ -87,7 +87,9 @@ format, hydration, completion semantics or previous/next routing.
   company's sentence is labelled as its own version (`SayLine company`).
 - Numbers in the body use one decimal (`formatBillions`); exact values belong
   in receipts and More detail. A gap is worked out from the exact amounts and
-  then rounded, with `unroundedGapNote` beside it. EPS and P/E keep two decimals.
+  then rounded, with `unroundedGapNote` beside it. Figures that
+  add up to a shown total get `roundedSumNote`; both carry `data-rounding-note`,
+  and `tests/browser/rounding.spec.mjs` fails when one is missing. EPS and P/E keep two decimals.
 - Colour carries evidence meaning: ■ navy reported, ▲ sky calculated (always
   with an outline), ● orange "you chose it". Orange is only for ● and the
   learner's own numbers; buttons are solid navy and never turn orange on hover

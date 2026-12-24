@@ -281,8 +281,8 @@ test("classifies OCF and PP&E as reported inputs and FCF as FinPath-derived", ()
 
 test("Lesson 08 and 09 content preserves reported, derived, and limitation boundaries", async () => {
   const [investing, freeCashFlow] = await Promise.all([
-    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2025.json").then(JSON.parse),
-    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2026.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
   assert.match(investing.boundaries.investing, /not automatically good or bad/i);
@@ -291,8 +291,8 @@ test("Lesson 08 and 09 content preserves reported, derived, and limitation bound
   assert.match(freeCashFlow.definition, /a number FinPath calculates, not a line Apple reports/i);
   assert.match(freeCashFlow.definition, /define it in different ways/i);
   assert.match(freeCashFlow.limitation, /not Apple.s ending cash-related balance/i);
-  assert.doesNotMatch(JSON.stringify(investing), /111\.482|15\.195|120\.686|5\.991/);
-  assert.doesNotMatch(JSON.stringify(freeCashFlow), /98\.767|111\.482|12\.715/);
+  assert.doesNotMatch(JSON.stringify(investing), /111\.482|15\.195|120\.686|5\.991|145\.097|17\.280|127\.446/);
+  assert.doesNotMatch(JSON.stringify(freeCashFlow), /98\.767|111\.482|12\.715|136\.056|145\.097|9\.041/);
 });
 
 test("Cash Activity Trace exposes the full lesson immediately with exact shared-scale geometry", async () => {
@@ -301,7 +301,7 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
     readSource("components/investing-financing-cash-flow-learning.tsx"),
     readSource("components/cash-activity-trace.tsx"),
     readSource("components/cash-activity-trace.module.css"),
-    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2026.json").then(JSON.parse),
   ]);
 
   const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
@@ -329,7 +329,7 @@ test("Cash Activity Trace exposes the full lesson immediately with exact shared-
     content.finalQuestion.prompt,
     "Where does Apple report PP&E purchases and share repurchases?",
   );
-  assert.doesNotMatch(JSON.stringify(content), /111\.482|15\.195|120\.686|5\.991|90\.711/);
+  assert.doesNotMatch(JSON.stringify(content), /111\.482|15\.195|120\.686|5\.991|90\.711|145\.097|17\.280|127\.446|86\.390/);
 });
 
 test("Cash Activity completion remains submission-only and keeps evidence attached", async () => {
@@ -359,8 +359,8 @@ test("both lessons use low-pressure checks, evidence, and completion", async () 
   const [investing, freeCashFlow, investingContent, freeCashFlowContent] = await Promise.all([
     readSource("components/investing-financing-cash-flow-learning.tsx"),
     readSource("components/free-cash-flow-learning.tsx"),
-    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2025.json").then(JSON.parse),
-    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-investing-financing-fy2026.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
   assert.equal(investingContent.finalQuestion.hint, "Choose one.");
@@ -378,7 +378,7 @@ test("Free Cash Flow uses a complete signed derivation bridge with exact geometr
     readSource("app/learn/company-analysis/free-cash-flow/page.tsx"),
     readSource("components/free-cash-flow-learning.tsx"),
     readSource("components/free-cash-flow-learning.module.css"),
-    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
   const [loaderV3, lessonV3] = await Promise.all([readSource("lib/v3-data-b.ts"), readSource("components/v3/lesson-cash.tsx")]);
@@ -396,13 +396,13 @@ test("Free Cash Flow uses a complete signed derivation bridge with exact geometr
   assert.match(content.freeNameBoundary, /does not mean unrestricted cash/i);
   assert.match(content.definitionBoundary, /FinPath uses this FCF definition consistently/i);
   assert.match(content.definitionBoundary, /Other analysts may define FCF differently/i);
-  assert.doesNotMatch(JSON.stringify(content), /98\.767|111\.482|12\.715/);
+  assert.doesNotMatch(JSON.stringify(content), /98\.767|111\.482|12\.715|136\.056|145\.097|9\.041/);
 });
 
 test("Free Cash Flow completion remains submission-only and exposes derived evidence", async () => {
   const [lesson, content] = await Promise.all([
     readSource("components/free-cash-flow-learning.tsx"),
-    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-free-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
   assert.match(lesson, /function review[\s\S]*markExplored\(\["free-cash-flow"\]\)/);

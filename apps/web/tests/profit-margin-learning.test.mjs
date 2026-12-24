@@ -152,11 +152,11 @@ test("rejects missing, duplicate, and invalid Revenue inputs", () => {
 
 test("reviewed content keeps reported facts, derived calculation, and limitations separate", async () => {
   const content = JSON.parse(
-    await readSource("content/profit-margin-lessons/aapl-profit-margin-fy2025.json"),
+    await readSource("content/profit-margin-lessons/aapl-profit-margin-fy2026.json"),
   );
   const serialized = JSON.stringify(content);
 
-  assert.equal(content.accession, "0000320193-25-000079");
+  assert.equal(content.accession, "0000320193-26-000026");
   assert.match(content.formula.heading, /derived/i);
   assert.match(content.ruler.normalizedLabel, /Every \$100 of sales/i);
   assert.match(content.ruler.remainingBoundary, /not one expense line/i);
@@ -169,7 +169,7 @@ test("reviewed content keeps reported facts, derived calculation, and limitation
   assert.match(content.terminology, /not the gross margin subtotal/i);
   assert.match(content.ratioBoundary, /does not mean.*cash/i);
   assert.match(content.limitation, /does not explain why the margin changed/i);
-  assert.doesNotMatch(serialized, /416\.161|112\.010|26\.9/);
+  assert.doesNotMatch(serialized, /416\.161|112\.010|26\.9|478\.834|132\.175|27\.6/);
   assert.ok(content.sources.every((source) => new URL(source.url).protocol === "https:"));
 });
 
@@ -179,7 +179,7 @@ test("the lesson presents the meaning immediately and preserves deliberate compl
     readSource("components/revenue-ruler.tsx"),
     readSource("components/evidence-inspector.tsx"),
     readSource("app/learn/company-analysis/net-profit-margin/page.tsx"),
-    readSource("content/profit-margin-lessons/aapl-profit-margin-fy2025.json").then(JSON.parse),
+    readSource("content/profit-margin-lessons/aapl-profit-margin-fy2026.json").then(JSON.parse),
   ]);
 
   assert.doesNotMatch(component, /isRevealed|Reveal calculation|revealCalculation/);

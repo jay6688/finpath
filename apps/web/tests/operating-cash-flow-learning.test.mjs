@@ -286,7 +286,7 @@ test("rejects wrong filing identity, order, arithmetic, and provenance", () => {
 
 test("reviewed content keeps exact labels and reported-vs-display boundaries", async () => {
   const content = JSON.parse(
-    await readSource("content/cash-flow-lessons/aapl-operating-cash-flow-fy2025.json"),
+    await readSource("content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json"),
   );
   const labels = Object.values(content.lines).map((line) => line.reportedLabel);
 
@@ -308,11 +308,12 @@ test("reviewed content keeps exact labels and reported-vs-display boundaries", a
   assert.match(content.boundary, /ending cash/i);
   assert.match(content.boundary, /Free Cash Flow/i);
   assert.match(content.boundary, /investment verdict/i);
-  assert.match(content.nearCancellation, /particular period/i);
+  assert.match(content.gapExplanation, /in this period/i);
+  assert.match(content.gapExplanation, /does not mean it is always higher/i);
   assert.match(content.groups["non-cash-effects"].explanation, /not fake or unimportant/i);
   assert.match(content.groups["operating-timing-effects"].explanation, /different periods/i);
   assert.match(content.limitation, /does not tell you.*long-term assets/i);
-  assert.doesNotMatch(JSON.stringify(content), /112\.010|111\.482|11\.698|6\.682/);
+  assert.doesNotMatch(JSON.stringify(content), /112\.010|111\.482|11\.698|6\.682|132\.175|145\.097|13\.423|3\.994/);
   assert.ok(content.sources.every((source) => new URL(source.url).protocol === "https:"));
 });
 
@@ -321,7 +322,7 @@ test("lesson shows the signed trace immediately and preserves deliberate complet
     readSource("components/operating-cash-flow-learning.tsx"),
     readSource("components/profit-to-cash-trace.tsx"),
     readSource("app/learn/company-analysis/operating-cash-flow/page.tsx"),
-    readSource("content/cash-flow-lessons/aapl-operating-cash-flow-fy2025.json").then(JSON.parse),
+    readSource("content/cash-flow-lessons/aapl-operating-cash-flow-fy2026.json").then(JSON.parse),
   ]);
 
   assert.match(component, /<ProfitToCashTrace/);
@@ -348,7 +349,7 @@ test("lesson shows the signed trace immediately and preserves deliberate complet
   );
   assert.match(component, /<EvidenceInspector[^]*evidence=\{operatingCashEvidence\}/);
   assert.doesNotMatch(trace, /markExplored/);
-  assert.doesNotMatch(`${component}\n${trace}`, /112\.010|111\.482|24\.472|25\.000|0\.528/);
+  assert.doesNotMatch(`${component}\n${trace}`, /112\.010|111\.482|24\.472|25\.000|0\.528|132\.175|145\.097|27\.780|14\.858|12\.922/);
   assert.doesNotMatch(component, /BUY|SELL|Market Cap|P\/E/i);
 });
 

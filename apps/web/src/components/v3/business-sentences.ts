@@ -10,7 +10,7 @@ type PlainPath = { payer: string; gets: string; pays: string };
 // `short` opens the completed Part 1 line (no full stop): the same paths, fewer words.
 const copy: Record<string, { accession: string; sentence: string; short: string; paths: Record<string, PlainPath> }> = {
   AAPL: {
-    accession: "0000320193-25-000079",
+    accession: "0000320193-26-000026",
     sentence:
       "Apple gets paid when people buy its devices, and again when they pay for services such as subscriptions, AppleCare, advertising or licensing.",
     short: "Apple gets paid when people buy its devices and pay for services",

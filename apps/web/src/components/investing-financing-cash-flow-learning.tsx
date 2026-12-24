@@ -7,8 +7,9 @@ import {
   CashActivityTrace,
 } from "@/components/cash-activity-trace";
 import { EvidenceInspector } from "@/components/evidence-inspector";
+import { roundedSumNote } from "@/components/v3/format";
 import { useLearningProgress } from "@/components/learning-progress-provider";
-import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2025.json";
+import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
 import type { CashFlowStatementLineId, CompanyCashFlowStatement } from "@/lib/api";
 import type { CashActivityPresentation } from "@/lib/cash-flow-learning";
 import {
@@ -182,6 +183,7 @@ export function InvestingFinancingCashFlowLearning({ cashFlowStatement,
               </dl>
             </section>
           ))}
+          <p data-rounding-note="">{roundedSumNote}</p>
           <p>{lessonContent.verification.unitNote}</p>
           <a href={lessonContent.sources[0].url} rel="noreferrer" target="_blank">
             Open the filed statement ↗

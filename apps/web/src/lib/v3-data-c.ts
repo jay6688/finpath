@@ -98,7 +98,7 @@ export type CheckupData =
       capstone: CapstoneData;
       /** Apple's balance-sheet presentations from the same filing (line 4). */
       position: Extract<PositionEntry, { state: "available" }>;
-      /** Apple FY2025 and, when reviewed, the year before (line 2). */
+      /** Apple's newest reviewed year and, when reviewed, the year before (line 2). */
       income: ReconciledIncome;
       priorIncome: ReconciledIncome | null;
     }
@@ -129,6 +129,6 @@ export async function loadCheckup(): Promise<CheckupData> {
       priorIncome: incomeLesson.applePriorYear?.state === "available" ? incomeLesson.applePriorYear : null,
     };
   } catch (error) {
-    return { state: "unavailable", message: describe(error, "Apple’s FY2025 records could not be loaded together.") };
+    return { state: "unavailable", message: describe(error, "Apple’s reviewed records could not be loaded together.") };
   }
 }

@@ -1,7 +1,7 @@
 import { ProfitLearningJourney } from "@/components/profit-learning-journey";
 import { ProfitMarginLearning } from "@/components/profit-margin-learning";
-import { formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
-import profitContent from "@/content/profit-lessons/aapl-profit-fy2025.json";
+import { formatBillions, formatDate, formatExactUsd, unroundedGapNote } from "@/components/v3/format";
+import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import type { IncomeStatementLineId } from "@/lib/api";
 import { getLesson } from "@/lib/lesson-catalog";
 import { PROFIT_LINE_ORDER } from "@/lib/profit-learning";
@@ -37,8 +37,8 @@ const available = (result: IncomeResult | null): ReconciledIncome | null =>
 const period = (income: ReconciledIncome) =>
   `FY${income.statement.statement.fiscalYear} · ${formatDate(income.statement.statement.startDate)} – ${formatDate(income.statement.statement.endDate)}`;
 
-// Plain labels for the comparison table. The reviewed FY2025 filing labels are
-// used only in the FY2025 receipt, because they were reviewed for that filing.
+// Plain labels for the comparison table. The reviewed filing labels are used
+// only in the receipt for the same year, because they were reviewed for that filing.
 const plainLabels: Partial<Record<IncomeStatementLineId, string>> = {
   "total-net-sales": "Revenue",
   "income-tax-provision": "Income taxes",
@@ -101,6 +101,7 @@ function PriorYearTable({ current, prior, lineIds }: { current: ReconciledIncome
           ))}
         </tbody>
       </table>
+      <p className={`${styles.fine} ${styles.tableNote}`} data-rounding-note="">{unroundedGapNote}</p>
     </div>
   );
 }

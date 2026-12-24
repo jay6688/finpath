@@ -1,4 +1,4 @@
-import profitContent from "@/content/profit-lessons/aapl-profit-fy2025.json";
+import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import {
   FinPathApiError,
   getCompanyIncomeStatement,

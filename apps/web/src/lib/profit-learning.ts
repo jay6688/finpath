@@ -29,6 +29,13 @@ const EXPECTED_ROLES: Record<IncomeStatementLineId, IncomeStatementLineRole> = {
   "net-income": "final-total",
 };
 
+// The lesson text says whether this line added to or reduced Profit, so each
+// reviewed filing records the sign its text was written for.
+const reviewedOtherIncomeSign = new Map<string, "negative" | "positive">([
+  ["0000320193-25-000079", "negative"],
+  ["0000320193-26-000026", "positive"],
+]);
+
 export type ProfitLedgerSemanticRole =
   | "reference"
   | "adjustment"
@@ -120,9 +127,10 @@ export function validateProfitStatementForLesson(
     lineMap,
     "other-income-expense-net",
   );
-  if (otherIncomeExpense >= 0) {
+  const reviewedSign = reviewedOtherIncomeSign.get(statement.accession);
+  if (!reviewedSign || signOf(otherIncomeExpense) !== reviewedSign) {
     throw new ProfitLearningDataError(
-      "The reviewed FY2025 explanation expects Other income/(expense), net to be negative.",
+      "Other income/(expense), net does not have the sign reviewed for this filing.",
     );
   }
 

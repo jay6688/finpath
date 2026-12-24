@@ -61,6 +61,7 @@ def _profile(ticker: str, cik: str, fiscal_year: int) -> MarketCapProfile:
 
 MARKET_CAP_PROFILES = {
     ("AAPL", 2025): _profile("AAPL", "0000320193", 2025),
+    ("AAPL", 2026): _profile("AAPL", "0000320193", 2026),
     ("MSFT", 2026): _profile("MSFT", "0000789019", 2026),
     ("WMT", 2026): _profile("WMT", "0000104169", 2026),
 }

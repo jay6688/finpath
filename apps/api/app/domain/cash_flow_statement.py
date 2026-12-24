@@ -49,7 +49,7 @@ class CashFlowStatementSpec:
 # Company Facts sometimes exposes a positive payment magnitude even when the
 # filed cash-flow statement presents that payment as a cash outflow. Explicit
 # multipliers keep every normalization visible and testable.
-APPLE_FY2025_SECTION_SPECS = (
+APPLE_SECTION_SPECS = (
     SectionSpec(
         "operating",
         (
@@ -209,12 +209,20 @@ STATEMENT_SPECS = {
     # Apple's FY2024 10-K uses the same tags and sign conventions as FY2025;
     # every section, the net change and beginning-to-ending cash reconcile.
     ("0000320193", 2024): CashFlowStatementSpec(
-        sections=APPLE_FY2025_SECTION_SPECS,
+        sections=APPLE_SECTION_SPECS,
         net_change=NET_CHANGE_SPEC,
         cash_balance_tag=CASH_BALANCE_TAG,
     ),
     ("0000320193", 2025): CashFlowStatementSpec(
-        sections=APPLE_FY2025_SECTION_SPECS,
+        sections=APPLE_SECTION_SPECS,
+        net_change=NET_CHANGE_SPEC,
+        cash_balance_tag=CASH_BALANCE_TAG,
+    ),
+    # Compared line by line with the FY2026 10-K: same lines, tags and signs.
+    # Investing activities are a net outflow this year, and term debt issuance
+    # is reported to the SEC as exactly 0 (a dash in the printed statement).
+    ("0000320193", 2026): CashFlowStatementSpec(
+        sections=APPLE_SECTION_SPECS,
         net_change=NET_CHANGE_SPEC,
         cash_balance_tag=CASH_BALANCE_TAG,
     ),

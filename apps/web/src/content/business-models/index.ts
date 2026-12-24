@@ -38,6 +38,7 @@ type ExpectedIdentity = {
   filedAt: string;
   accession: string;
   sourceUrl: string;
+  reviewedAt: string;
 };
 
 const expectedIdentities: Record<string, ExpectedIdentity> = {
@@ -45,11 +46,12 @@ const expectedIdentities: Record<string, ExpectedIdentity> = {
     slug: "aapl",
     name: "Apple Inc.",
     cik: "0000320193",
-    fiscalYear: 2025,
-    filedAt: "2025-10-31",
-    accession: "0000320193-25-000079",
+    fiscalYear: 2026,
+    filedAt: "2026-11-03",
+    accession: "0000320193-26-000026",
     sourceUrl:
-      "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm",
+      "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
+    reviewedAt: "2026-12-23",
   },
   MSFT: {
     slug: "msft",
@@ -60,6 +62,7 @@ const expectedIdentities: Record<string, ExpectedIdentity> = {
     accession: "0001193125-26-323660",
     sourceUrl:
       "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+    reviewedAt: "2026-09-26",
   },
   WMT: {
     slug: "wmt",
@@ -70,6 +73,7 @@ const expectedIdentities: Record<string, ExpectedIdentity> = {
     accession: "0000104169-26-000055",
     sourceUrl:
       "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/0000104169-26-000055-index.htm",
+    reviewedAt: "2026-09-26",
   },
 };
 
@@ -224,7 +228,7 @@ function validateProfile(value: unknown, index: number): BusinessModelProfile {
     filing.accession !== expected.accession ||
     filing.sourceUrl !== expected.sourceUrl ||
     filing.primarySection !== "Item 1 · Business" ||
-    filing.reviewedAt !== "2026-09-26"
+    filing.reviewedAt !== expected.reviewedAt
   ) {
     throw new Error(`${path}.filing does not match the approved filing identity.`);
   }

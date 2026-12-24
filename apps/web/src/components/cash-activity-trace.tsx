@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2025.json";
+import lessonContent from "@/content/cash-flow-lessons/aapl-investing-financing-fy2026.json";
 import type { CashFlowSectionId, CashFlowStatementLineId } from "@/lib/api";
 import type {
   CashActivityPresentation,

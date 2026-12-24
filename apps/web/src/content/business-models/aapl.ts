@@ -8,14 +8,14 @@ const company = {
 } as const;
 
 const filing = {
-  fiscalYear: 2025,
+  fiscalYear: 2026,
   form: "10-K",
-  filedAt: "2025-10-31",
-  accession: "0000320193-25-000079",
+  filedAt: "2026-11-03",
+  accession: "0000320193-26-000026",
   sourceUrl:
-    "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/0000320193-25-000079-index.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/0000320193-26-000026-index.htm",
   primarySection: "Item 1 · Business",
-  reviewedAt: "2026-09-26",
+  reviewedAt: "2026-12-23",
 } as const;
 
 const evidenceBase = {

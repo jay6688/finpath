@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 import { EvidenceInspector } from "@/components/evidence-inspector";
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { RevenueRuler } from "@/components/revenue-ruler";
-import marginContent from "@/content/profit-margin-lessons/aapl-profit-margin-fy2025.json";
-import profitContent from "@/content/profit-lessons/aapl-profit-fy2025.json";
+import marginContent from "@/content/profit-margin-lessons/aapl-profit-margin-fy2026.json";
+import profitContent from "@/content/profit-lessons/aapl-profit-fy2026.json";
 import type { CompanyIncomeStatement, IncomeStatementLineId } from "@/lib/api";
 import {
   buildNetProfitMarginEvidence,

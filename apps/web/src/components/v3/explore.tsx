@@ -11,7 +11,7 @@ import { formatRevenueGrowthRate } from "@/lib/history-insight";
 import type { ExploreData, Missing } from "@/lib/v3-explore";
 import type { LatestRevenue, Unavailable as UnavailableState } from "@/lib/v3-data";
 
-import { capabilityLabels, formatBillions, formatDate, formatExactCount, formatExactUsd } from "./format";
+import { capabilityLabels, formatBillions, formatDate, formatExactCount, formatExactUsd, roundedSumNote } from "./format";
 import { Panel } from "./panel";
 import { CompanySwitcher, NewerFilingNote, NumberKey, Num, SourceLink, V3Page, shortCompanyName } from "./ui";
 import styles from "./v3.module.css";
@@ -275,6 +275,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
                   </tr>
                 </tbody>
               </table>
+              <p className={`${styles.fine} ${styles.tableNote}`} data-rounding-note="">{roundedSumNote}</p>
             </div>
           ) : income.state !== "available" ? (
             <NotReviewed state={income} />
@@ -296,6 +297,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
                   {derivedRow("Free cash flow", chain.cash.freeCashFlow)}
                 </tbody>
               </table>
+              <p className={`${styles.fine} ${styles.tableNote}`} data-rounding-note="">{roundedSumNote}</p>
             </div>
           ) : cash.state !== "available" ? (
             <NotReviewed state={cash} />
@@ -340,6 +342,7 @@ export function V3Explore({ data }: { data: ExploreData }) {
                   />
                 </tbody>
               </table>
+              <p className={`${styles.fine} ${styles.tableNote}`} data-rounding-note="">{roundedSumNote}</p>
               {pos.cashDebt.cashAndSecuritiesStatus === "no-reviewed-securities" ? (
                 <p className={styles.fine}>○ This balance sheet has no marketable securities line, so only cash is counted.</p>
               ) : null}
