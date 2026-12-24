@@ -148,6 +148,7 @@
 
 @media (max-width: 767px) {
   .desktopNavigation { display: none; }
+  .header > :last-child:not(.pages + *) { margin-left: auto; }
   .pages { display: block; }
   .mobileNavigation { display: grid; }
   :global(body):has(.mobileNavigation) .footer { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }

@@ -138,8 +138,8 @@ export function PaperLesson({
 
   // The last step needs a right answer first, so getting here is finishing the lesson.
   useEffect(() => {
-    if (last && isHydrated && lesson.part !== null) markExplored([lesson.id]);
-  }, [last, isHydrated, lesson.id, lesson.part, markExplored]);
+    if (last && !onHome && isHydrated && lesson.part !== null) markExplored([lesson.id]);
+  }, [last, onHome, isHydrated, lesson.id, lesson.part, markExplored]);
 
   // The button becomes a link on the last step: keep the keyboard where it was.
   useEffect(() => {
@@ -159,14 +159,14 @@ export function PaperLesson({
     return () => document.removeEventListener("keydown", onKey);
   }, [go, index, onHome, press]);
 
-  const Heading = onHome ? "h3" : "h1";
+  const Heading = onHome ? "h2" : "h1";
   const question = plan?.question ?? lesson.question;
   const printing = step?.prints;
   const finished = (part: number) =>
     part === printing ||
     (isHydrated && lessonsInPart(part as LessonPartNumber).every((item) => progress.exploredConceptIds.includes(item.id)));
   const left = [1, 2, 3, 4, 5].filter((part) => !finished(part)).length;
-  const closing = Boolean(step?.check || last || step?.id === "say");
+  const closing = !onHome && Boolean(step?.check || last || step?.id === "say");
   const told = step?.told && plan
     ? plan.steps[0].slider ? (learner.skipped ? "" : ` You guessed $${learner.guess}.`) : toldSentence(plan.steps[0], learner)
     : "";
@@ -175,7 +175,7 @@ export function PaperLesson({
   return (
     <div className={styles.lesson} data-home={onHome || undefined}>
       <article className={styles.card} ref={card} data-closing={closing || undefined} data-asking={step?.guess ? "" : undefined} data-lesson-card="">
-        {onHome ? null : <p className={styles.number}>Lesson {lesson.number} of 15 · {lesson.title}</p>}
+        <p className={styles.number}>{onHome ? "Try one now" : `Lesson ${lesson.number} of 15 · ${lesson.title}`}</p>
         <Heading className={styles.question}>{question}</Heading>
         {switcher}
         {step && plan ? (

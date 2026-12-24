@@ -306,7 +306,7 @@
 
   .card[data-asking] { max-height: calc(max(100svh, 640px) - var(--header) - 130px); }
 
-  .card .number { display: none; }
+  .lesson:not([data-home]) .card .number { display: none; }
   .question { font-size: 21px; }
 
   /* Room for the answers; the heading stays in the document. */
