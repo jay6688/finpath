@@ -1,132 +1,193 @@
-/* FinPath V3.1 theme and motion tokens.
+/* FinPath theme and motion tokens (the paper desk, V6).
    Every colour a component uses comes from here, in a light and a dark set.
    The theme is chosen before first paint by the script in app/layout.tsx,
    which sets <html data-theme="light|dark"> and, when motion should be
    reduced (system setting or the site's own switch), data-motion="reduce".
-
-   Evidence colours keep one meaning each:
-   ■ reported = navy (light) / warm ink (dark)
-   ▲ FinPath calculated = sky, always with an outline
-   ● you entered it = orange
-   ○ not available = grey */
+ */
 
 :root {
   color-scheme: light;
 
-  /* V3 surfaces and text */
-  --t-bone: #f2ede5;
-  --t-paper: #fffaf3;
-  --t-ink: #0f1733;
-  --t-ink-soft: #4a5170;
-  --t-rule: #d9d1c4;
-  --t-rule-strong: #b9ae9b;
-  --t-shade: rgb(15 23 51 / 9%);
-  --t-header-bg: rgb(242 237 229 / 94%);
+  /* Page */
+  --t-bone: #ffffff;
+  --t-paper: #ffffff;
+  --t-card: #ffffff;
+  --t-ink: #1b2230;
+  --t-ink-soft: #566072;
+  --t-rule: #dfe3e8;
+  --t-rule-strong: #aab2bd;
+  --t-shade: rgb(27 34 48 / 7%);
+  --t-header-bg: rgb(255 255 255 / 95%);
 
-  /* ■ reported, and the solid navy used for buttons */
-  --t-navy: #101a3d;
-  --t-on-navy: #fffaf3;
-  /* Large solid blocks (tone_navy sections). In dark mode a raised navy, not a light slab. */
-  --t-strong-bg: #101a3d;
-  --t-on-strong: #fffaf3;
-  --t-on-strong-soft: rgb(255 250 243 / 78%);
+  /* The four papers. ■ white: the company reported it. ▲ light blue: FinPath
+     calculated it. ● orange, handwritten: the learner's own. ○ nobody has
+     checked it: a dashed outline, no paper. Print on paper is dark in both themes. */
+  --t-sheet: #fdfcf6;
+  --t-print: #23262f;
+  --t-print-soft: #565d6a;
+  --t-print-quiet: #666c78;
+  --t-slip: #d8e8fd;
+  --t-slip-print: #17458f;
+  --t-note: #ffb656;
+  --t-note-print: #3b2300;
+  --t-marker: #ffe45a;
 
-  /* ■ reported amounts that leave a total (costs, expenses, outflows):
-     a navy outline around a light neutral fill. Neutral, not grey (grey is
-     ○ not available) and not blue (light blue is ▲ calculated). */
-  --t-out-fill: #f1e9dc;
+  /* The cutting mats, one per part. White text on them is at least 4.5:1. */
+  --t-on-mat: #ffffff;
+  --mat-1: #2f7a66;
+  --mat-2: #3a62a6;
+  --mat-3: #1d7788;
+  --mat-4: #655892;
+  --mat-5: #8b4a68;
+  --mat-6: #39404f;
+  --mat-dim: 0%;
+
+  /* Practice forms and tables, on the page instead of on the desk. */
+  --t-navy: #1b2230;
+  --t-on-navy: #ffffff;
+  --t-strong-bg: #1b2230;
+  --t-on-strong: #ffffff;
+  --t-on-strong-soft: rgb(255 255 255 / 80%);
+
+  /* ■ reported amounts that leave a total (costs, expenses, outflows): an ink
+     outline around a light neutral fill. Neutral, because grey reads as
+     ○ not available and light blue as ▲ calculated. */
+  --t-out-fill: #f1f0ea;
   --t-out-edge: var(--t-navy);
 
-  /* ● yours */
-  --t-orange: #ff5a1f;
-  --t-orange-soft: #ffd9c7;
-  --t-orange-text: #b23c0d;
-  --t-on-orange: #0f1733;
+  --t-orange: #ffb656;
+  --t-orange-soft: #ffe9cc;
+  --t-orange-text: #8a4a00;
+  --t-on-orange: #3b2300;
 
-  /* ▲ calculated */
-  --t-sky: #c4dcff;
-  --t-sky-deep: #2b5fc7;
-  --t-sky-edge: #2b5fc7;
+  --t-sky: #d8e8fd;
+  --t-sky-deep: #17458f;
+  --t-sky-edge: #17458f;
 
-  /* ○ not available */
-  --t-grey: #8b8f9c;
+  --t-grey: #7a8290;
 
-  --t-focus: #2b5fc7;
+  --t-focus: #1b2230;
+
+  /* Layout: page edge and header height. */
+  --gutter: clamp(16px, 2.8vw, 40px);
+  --header: 64px;
 
   /* Motion: three durations and one quick-start, slow-stop curve. */
   --motion-fast: 150ms;
   --motion-base: 300ms;
   --motion-slow: 600ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --paper-ease: cubic-bezier(0.3, 0.75, 0.15, 1);
+
+  /* The older lesson parts under "Practice more" take their neutrals from here. */
+  --canvas: var(--t-bone);
+  --surface: var(--t-card);
+  --ink: var(--t-ink);
+  --muted: var(--t-ink-soft);
+  --trust: #34405a;
+  --trust-dark: #1b2230;
+  --divider: var(--t-rule);
+  --divider-strong: var(--t-rule-strong);
+  --soft-jade: #eef1f5;
+  --background: var(--t-card);
+  --fp-v2-ink: var(--t-ink);
+  --fp-v2-ink-soft: var(--t-ink-soft);
+  --fp-v2-ivory: var(--t-bone);
+  --fp-v2-paper: var(--t-card);
+  --fp-v2-neutral: #f4f5f7;
+  --fp-v2-line: var(--t-rule);
+  --fp-v2-line-strong: var(--t-rule-strong);
+  --fp-v2-focus: var(--t-focus);
+  --fp-v2-font-concept: var(--c-display), Georgia, serif;
+  --fp-v2-font-ui: var(--c-body), system-ui, sans-serif;
+  --fp-v2-font-number: var(--c-num), monospace;
+}
+
+@media (max-width: 899px) {
+  :root { --header: 54px; }
+}
+
+[data-part="1"] { --mat-base: var(--mat-1); }
+[data-part="2"] { --mat-base: var(--mat-2); }
+[data-part="3"] { --mat-base: var(--mat-3); }
+[data-part="4"] { --mat-base: var(--mat-4); }
+[data-part="5"] { --mat-base: var(--mat-5); }
+[data-part="6"] { --mat-base: var(--mat-6); }
+
+[data-part] {
+  --mat: color-mix(in oklab, var(--mat-base), #05070b var(--mat-dim));
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --t-bone: #0d1226;
-  --t-paper: #141b34;
-  --t-ink: #ece6da;
-  --t-ink-soft: #b9b4c3;
-  --t-rule: #2c3556;
-  --t-rule-strong: #49537a;
-  --t-shade: rgb(236 230 218 / 10%);
-  --t-header-bg: rgb(13 18 38 / 94%);
+  --t-bone: #12161e;
+  --t-paper: #1a202b;
+  --t-card: #1a202b;
+  --t-ink: #eef1f4;
+  --t-ink-soft: #a7b0be;
+  --t-rule: #303846;
+  --t-rule-strong: #5a6577;
+  --t-shade: rgb(238 241 244 / 9%);
+  --t-header-bg: rgb(18 22 30 / 95%);
 
-  --t-navy: #e6e0d3;
-  --t-on-navy: #0d1226;
-  --t-strong-bg: #1b2449;
-  --t-on-strong: #ece6da;
-  --t-on-strong-soft: rgb(236 230 218 / 78%);
+  --t-sheet: #ece9e0;
+  --t-slip: #c4d8f3;
+  --t-note: #f0a748;
+  --t-marker: #f3d84f;
+  --mat-dim: 42%;
 
-  --t-out-fill: #2e2a2c;
+  --t-navy: #eef1f4;
+  --t-on-navy: #12161e;
+  --t-strong-bg: #262e3c;
+  --t-on-strong: #eef1f4;
+  --t-on-strong-soft: rgb(238 241 244 / 80%);
+
+  --t-out-fill: #2b2f38;
   --t-out-edge: var(--t-navy);
 
-  --t-orange: #e8744a;
-  --t-orange-soft: #4a2a1e;
-  --t-orange-text: #f4a07c;
-  --t-on-orange: #0d1226;
+  --t-orange: #f0a748;
+  --t-orange-soft: #43301a;
+  --t-orange-text: #f3b766;
+  --t-on-orange: #3b2300;
 
-  --t-sky: #24406e;
-  --t-sky-deep: #8fb4f5;
-  --t-sky-edge: #8fb4f5;
+  --t-sky: #203a63;
+  --t-sky-deep: #a5c6f7;
+  --t-sky-edge: #a5c6f7;
 
-  --t-grey: #7f88a6;
+  --t-grey: #8a94a4;
 
-  --t-focus: #8fb4f5;
+  --t-focus: #eef1f4;
 
-  /* Older (V2) tokens still used by lesson parts embedded in V3 pages and by
-     pages outside the prototype. Light values are unchanged; these are the
-     dark counterparts so text stays readable. */
-  --canvas: #0d1226;
-  --surface: #141b34;
-  --ink: #ece6da;
-  --muted: #b9b4c3;
-  /* FinPath has no green: the V2 accent becomes a muted night blue
-     (greyer than ▲ sky-deep, so it never reads as calculated). */
-  --trust: #aab6dc;
-  --trust-dark: #c5cee9;
-  --divider: #2c3556;
-  --divider-strong: #49537a;
-  --soft-jade: #1e2850;
+  /* The older lesson parts, in dark. */
+  --canvas: var(--t-bone);
+  --surface: var(--t-card);
+  --ink: var(--t-ink);
+  --muted: var(--t-ink-soft);
+  --trust: #b9c3d6;
+  --trust-dark: #d3dae7;
+  --divider: var(--t-rule);
+  --divider-strong: var(--t-rule-strong);
+  --soft-jade: #232b39;
   --soft-peach: #3a2a22;
   --trace: #e0a96e;
   --soft-warning: #3a2326;
   --warning: #f0a99c;
   --shadow: 0 0.85rem 2.2rem rgb(0 0 0 / 30%);
-  --background: #141b34;
+  --background: var(--t-card);
   --trace-dark: #e8b984;
 
-  --fp-v2-ink: #ece6da;
-  --fp-v2-ink-soft: #b9b4c3;
-  --fp-v2-ivory: #0d1226;
-  --fp-v2-paper: #141b34;
-  --fp-v2-neutral: #1a2240;
-  --fp-v2-line: #2c3556;
-  --fp-v2-line-strong: #49537a;
+  --fp-v2-ink: var(--t-ink);
+  --fp-v2-ink-soft: var(--t-ink-soft);
+  --fp-v2-ivory: var(--t-bone);
+  --fp-v2-paper: var(--t-card);
+  --fp-v2-neutral: #202734;
+  --fp-v2-line: var(--t-rule);
+  --fp-v2-line-strong: var(--t-rule-strong);
   --fp-v2-amber-ink: #e7b56a;
   --fp-v2-coral-ink: #f0a99c;
-  --fp-v2-jade: #aab6dc;
-  --fp-v2-jade-soft: #1e2850;
+  --fp-v2-jade: #b9c3d6;
+  --fp-v2-jade-soft: #232b39;
   --fp-v2-cobalt: #8fb4f5;
   --fp-v2-cobalt-soft: #1b2a4a;
   --fp-v2-coral: #e3907f;
@@ -135,7 +196,7 @@
   --fp-v2-amber-soft: #3a2e18;
   --fp-v2-violet: #b9a6dc;
   --fp-v2-violet-soft: #2a2440;
-  --fp-v2-focus: #8fb4f5;
+  --fp-v2-focus: var(--t-focus);
   --fp-v2-shadow-attached: none;
 }
 

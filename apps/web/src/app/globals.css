@@ -38,9 +38,12 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--canvas);
-  font-family: "Public Sans", "Segoe UI", Arial, sans-serif;
-  font-size: 1rem;
-  line-height: 1.6;
+  font: 400 18px/1.55 var(--c-body), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+@media (max-width: 899px) {
+  body { font-size: 17px; }
 }
 
 a {
@@ -54,8 +57,9 @@ summary {
 }
 
 :focus-visible {
-  outline: 3px solid var(--trust);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
+  border-radius: 2px;
 }
 
 .sr-only {
@@ -98,7 +102,7 @@ summary {
 .eyebrow {
   margin: 0 0 0.6rem;
   color: var(--trust);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -117,18 +121,15 @@ h3 {
   margin-top: 0;
   /* Inherit so headings stay readable on dark panels; body sets var(--ink). */
   color: inherit;
-  line-height: 1.15;
+  font-family: var(--c-display), Georgia, serif;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
 }
 
 h1 {
   margin-bottom: 1.15rem;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 650;
-  letter-spacing: -0.05em;
-}
-
-h2 {
-  letter-spacing: -0.035em;
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
 }
 
 .revenue-history {
@@ -190,7 +191,7 @@ h2 {
 .history-context__label {
   margin: 0 0 0.35rem;
   color: var(--trust);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -215,7 +216,7 @@ h2 {
 .history-context__source small {
   margin-top: 0.2rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
 }
 
 .exact-record {
@@ -236,14 +237,14 @@ h2 {
 
 .exact-record__heading > span {
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
 }
 
 .revenue-table {
   width: 100%;
   margin-top: 1rem;
   border-collapse: collapse;
-  font-size: 0.79rem;
+  font-size: 0.875rem;
   text-align: left;
 }
 
@@ -258,7 +259,7 @@ h2 {
 .revenue-table thead th {
   color: var(--muted);
   background: var(--soft-jade);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -316,7 +317,7 @@ h2 {
 .profit-lesson__period {
   margin-bottom: 0.9rem;
   color: var(--muted);
-  font-size: 0.79rem;
+  font-size: 0.875rem;
 }
 
 .profit-lesson__period a {
@@ -348,7 +349,7 @@ h2 {
 .profit-understanding fieldset > p {
   margin: 0.3rem 0 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .profit-understanding form > button {
@@ -373,7 +374,7 @@ h2 {
 .profit-retrieved-note {
   margin: 1.1rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .profit-data-empty {
@@ -425,7 +426,7 @@ h2 {
 .profit-margin-evidence dd {
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .profit-margin-evidence dt {
@@ -439,7 +440,7 @@ h2 {
 .profit-margin-evidence > p {
   margin-bottom: 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 /* Evidence Inspector V0: one quiet source/calculation pattern across lessons. */
@@ -473,7 +474,7 @@ h2 {
 .evidence-inspector > summary small {
   flex: 0 0 auto;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -510,7 +511,7 @@ h2 {
 .evidence-fallback,
 .evidence-source-unavailable {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .evidence-stale {
@@ -619,7 +620,7 @@ h2 {
 .evidence-format-note {
   margin: 0.45rem 0 0;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
 }
 
 .evidence-context,
@@ -641,13 +642,13 @@ h2 {
   min-height: 2.5rem;
   color: var(--trust-dark);
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 
 .evidence-technical > summary {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 
@@ -657,7 +658,7 @@ h2 {
   color: var(--muted);
   background: var(--soft-peach);
   border-left: 3px solid var(--trace);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
 }
 
 .evidence-context__statement {
@@ -698,7 +699,7 @@ h2 {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .evidence-context dd,
@@ -712,13 +713,13 @@ h2 {
 .evidence-technical > p {
   margin: 0.7rem 0 0;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
 }
 
 .evidence-source-summary {
   margin: 1.25rem 0 0;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
 }
 
 .evidence-source-details a,
@@ -747,7 +748,7 @@ h2 {
   justify-content: space-between;
   gap: 1rem;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 }
 
 .evidence-input > summary strong {
@@ -765,7 +766,7 @@ h2 {
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
 }
 
 .evidence-input__body p + p {
@@ -806,7 +807,7 @@ h2 {
 
 .evidence-result-grid dt {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 
 .evidence-result-grid dd {
@@ -907,7 +908,7 @@ h2 {
   .mobile-records dd {
     margin: 0;
     overflow-wrap: anywhere;
-    font-size: 0.78rem;
+    font-size: 0.875rem;
   }
 
   .mobile-records dt {
@@ -939,7 +940,7 @@ h2 {
   }
 
   .profit-retrieved-note {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
 
   .profit-margin-lesson {
@@ -1022,7 +1023,7 @@ h2 {
 .eps-evidence small {
   display: block;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
@@ -1251,7 +1252,7 @@ h2 {
   display: block;
   margin-bottom: 0.35rem;
   color: var(--muted);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   font-weight: 750;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1277,7 +1278,7 @@ h2 {
 
 .statement-role-list dt {
   color: var(--trust-dark);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1318,7 +1319,7 @@ h2 {
 
 .statement-trace-node > header span {
   color: var(--trust-dark);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1404,13 +1405,14 @@ h2 {
 
 .statement-connection-control > strong {
   color: var(--trust-dark);
-  font-size: 0.76rem;
+  font-size: 0.875rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .statement-connection-control > small {
   color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .statement-balance-bridge {
@@ -1454,7 +1456,7 @@ h2 {
 
 .statement-connection-detail > span {
   color: var(--trust-dark);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1716,7 +1718,7 @@ h2 {
   margin: 0 0 1.35rem;
   color: var(--trust-dark);
   font-family: "IBM Plex Mono", Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1892,7 +1894,7 @@ h2 {
 .balance-time-contrast span,
 .balance-assets-cash span {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 

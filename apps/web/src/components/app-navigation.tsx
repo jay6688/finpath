@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 import styles from "./app-shell.module.css";
 
-const destinations = [
+export const destinations = [
   { href: "/", label: "Home", matches: (pathname: string) => pathname === "/" },
   {
     href: "/learn",
@@ -26,6 +26,8 @@ type AppNavigationProps = {
 
 export function AppNavigation({ variant }: AppNavigationProps) {
   const pathname = usePathname();
+  // A lesson's card fills the bottom of a phone; its header has the menu instead.
+  if (variant === "mobile" && /^\/learn\/./u.test(pathname)) return null;
 
   const links = destinations.map((destination) => {
     const isCurrent = destination.matches(pathname);

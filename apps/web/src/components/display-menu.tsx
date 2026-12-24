@@ -44,7 +44,7 @@ export function DisplayMenu() {
   }, [open]);
 
   return (
-    <div className={styles.wrap} ref={wrapRef}>
+    <div className={styles.wrap} ref={wrapRef} data-menu="" data-open={open || undefined}>
       <button
         ref={buttonRef}
         type="button"
@@ -54,7 +54,7 @@ export function DisplayMenu() {
         onClick={() => setOpen((value) => !value)}
       >
         <span aria-hidden="true" className={styles.glyph}>◐</span>
-        {copy.button}
+        <span className={styles.word}>{copy.button}</span>
       </button>
       <div id={panelId} className={styles.panel} data-open={open || undefined} hidden={!open}>
         <fieldset className={styles.group}>
