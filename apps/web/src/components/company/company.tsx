@@ -100,7 +100,7 @@ const derivedRow = (label: string, evidence: DerivedEvidence) => (
 
 function NotReviewed({ state }: { state: Missing | UnavailableState }) {
   return (
-    <p className={styles.missing} role="status">
+    <p className={styles.missing} role="status" data-unavailable="">
       ○ {state.message} {state.state === "unavailable" ? "FinPath won’t show a guessed number." : ""}
     </p>
   );
@@ -567,7 +567,7 @@ export function ResearchUnavailable({ children }: { children: ReactNode }) {
       <header className={styles.head}>
         <p><Link href="/explore">Explore</Link></p>
         <h1>Company research is temporarily unavailable.</h1>
-        <p role="status">{children}</p>
+        <p role="status" data-unavailable="">{children}</p>
       </header>
     </PageTransition>
   );

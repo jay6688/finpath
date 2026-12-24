@@ -79,6 +79,8 @@ export const unroundedGapNote = "Figures are rounded; the difference uses unroun
  * tests/browser/rounding.spec.mjs fails when figures don't add up and none is there.
  */
 export const roundedSumNote = "Each figure is rounded on its own, so they may not add up exactly.";
+/** The same, beside a difference the learner can check in their head. */
+export const roundedGapNote = "Each figure is rounded on its own, so the difference may not match exactly.";
 
 /** Dollars kept out of every $100 of sales, one decimal: 26.9 → "$26.9". */
 export function formatPerHundred(value: number): string {

@@ -9,11 +9,12 @@ The product does not tell users what to buy. This V1 path does not include authe
 
 ## Repository status
 
-This repository is at the **Production V2 released** milestone (`main`; see
-[`docs/production-v2-release.md`](docs/production-v2-release.md)). Home, Learn
-and Explore were redesigned, and all 15 Company Analysis Basics lessons use the
-V2 teaching designs. The data and evidence capabilities below are unchanged
-from V1. The 15 lessons include:
+The frontend is the **V6 paper desk** (see
+[`docs/v6-paper-desk.md`](docs/v6-paper-desk.md)): each of the 15 Company
+Analysis Basics lessons is a few short steps on one desk, where real amounts are
+strips of paper that get cut, moved and compared to scale. The V2 lesson bodies
+are kept under **Practice more** and **More detail**. The lessons and their data
+include:
 
 - a runnable Next.js product shell and real-data Apple company page;
 - a FastAPI company endpoint backed by SEC ticker and Company Facts data;
@@ -21,7 +22,7 @@ from V1. The 15 lessons include:
 - a progressive FY2026 Profit lesson backed by one coherent SEC filing context;
 - exact income-statement reconciliation from Total net sales to Net income;
 - a discovery-first Net Profit Margin lesson derived from validated Revenue and Net Income;
-- a static $100 Revenue ratio visualization, low-pressure application, and explicit rounding evidence;
+- a guess-first $100 strip cut at the reported share, low-pressure application, and explicit rounding evidence;
 - complete FY2026 Operating, Investing, and Financing Cash Flow models for Apple and Microsoft, each from one filing context;
 - exact section, net-change, and beginning-to-ending cash reconciliations;
 - a simple Free Cash Flow lesson derived from reported Operating Cash Flow and property and equipment purchases, with an explicit non-GAAP/definition boundary;
@@ -61,10 +62,8 @@ Lesson 3 already teaches the reported layers from Revenue through costs,
 operating expenses, tax and Net Income, so FinPath does not add a duplicate
 Profit Layers lesson. Apple is the only V1 Capstone company because it is the
 only current company with the complete reviewed evidence chain required for
-that synthesis. Market data remains unapproved and unexposed. Production V2
-has completed engineering QA. Its post-release validation backlog is formal
-screen-reader certification, a real beginner usability study, and formal Core
-Web Vitals profiling. The wider long-term FinPath product is not finished.
+that synthesis. Market data remains unapproved and unexposed. Still open: formal
+screen-reader certification and a real beginner usability study. The wider long-term FinPath product is not finished.
 
 ## Prerequisites
 
@@ -208,6 +207,8 @@ project settings, and the public validation checklist are documented in
 - [`docs/data-contract.md`](docs/data-contract.md)
 - [`docs/market-data-provider.md`](docs/market-data-provider.md)
 - [`docs/market-cap-alignment.md`](docs/market-cap-alignment.md)
+- [`docs/v6-paper-desk.md`](docs/v6-paper-desk.md)
+- [`docs/yearly-data-update.md`](docs/yearly-data-update.md)
 - [`docs/production-v2-release.md`](docs/production-v2-release.md)
 - [`docs/v1-qa-report.md`](docs/v1-qa-report.md)
 - [`docs/novice-test-plan.md`](docs/novice-test-plan.md)

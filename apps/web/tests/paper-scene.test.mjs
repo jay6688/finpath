@@ -118,6 +118,18 @@ test("a label goes inside, then wraps, then beside, then below, and keeps the fi
   assert.equal(ask({ strip: thin, belowFree: () => true }).place, "below");
   assert.deepEqual(ask({ strip: thin, free: { left: 0, right: 90 } }), { place: "right", wrap: false, valueOnly: true, inline: false });
   assert.equal(ask({ fixed: "above" }).place, "above");
+  assert.deepEqual(ask({ strip: thin, belowFree: (width, lines) => lines === 2 && width === 100 }), { place: "below", wrap: false, valueOnly: false, inline: false }, "name over figure");
+  assert.equal(ask({ strip: thin }).lost, true);
+  const narrow = { ...strip, w: 90, h: 40 };
+  assert.equal(ask({ strip: narrow, belowFree: () => true }).place, "below");
+  assert.deepEqual(ask({ strip: narrow, belowFree: () => true, brief: true }), { place: "inside", wrap: false, valueOnly: true, inline: false }, "makes room for a label that had none");
+});
+
+test("on a low phone desk, words under the last row keep their room", () => {
+  const items = [{ kind: "strip", id: "s", row: 0, from: 0, amount: 10, ev: "reported" }, { kind: "caption", id: "c", row: 0, at: 0, place: "under" }];
+  const { boxes } = layoutScene({ unit: "billions", max: 10, step: 5, minor: 1, rows: 1, items }, { width: 288, height: 120 });
+  const words = boxes.get("c");
+  assert.ok(words.y + words.h <= 120);
 });
 
 test("free space beside a strip stops at other paper and at the edge of the stage", () => {

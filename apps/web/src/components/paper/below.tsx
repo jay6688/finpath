@@ -2,7 +2,7 @@
    number, the practice, the detail and all steps as text. */
 import type { ReactNode } from "react";
 
-import { formatBillions, formatDate } from "@/components/v3/format";
+import { formatBillions, formatDate, roundedGapNote, roundedSumNote } from "@/components/v3/format";
 import { deskRows, saidBy } from "@/lib/lesson-scenes/desk-words";
 import { applyLive, liveFacts, liveValue, newLearner } from "@/lib/lesson-scenes/live";
 import type { LessonPlan, LiveValue, Rich } from "@/lib/lesson-scenes/types";
@@ -186,6 +186,7 @@ export function StepsAsText({ plan, children }: { plan: LessonPlan; children?: R
               {step.say.map((rich, index) => <p key={index}><PlainRich rich={rich} fill={fill} /></p>)}
               {step.line ? <p><PlainRich rich={step.line} fill={fill} /></p> : null}
               {step.note ? <p>{step.note}</p> : null}
+              {step.rounded ? <RoundingNote>{step.rounded === "sum" ? roundedSumNote : roundedGapNote}</RoundingNote> : null}
               {step.guess ? <p>Guess first: {step.guess.choices.join(", ").toLowerCase()}?</p> : null}
               {step.toggle ? <p><PlainRich rich={step.toggle.on} fill={fill} /> Without them: <PlainRich rich={step.toggle.off} fill={fill} /></p> : null}
               {step.check ? (
@@ -208,7 +209,7 @@ export function StepsAsText({ plan, children }: { plan: LessonPlan; children?: R
 /* ---------------- status lines ---------------- */
 
 export function Unavailable({ children }: { children: ReactNode }) {
-  return <p role="status">{children}</p>;
+  return <p role="status" data-unavailable="">{children}</p>;
 }
 
 /**

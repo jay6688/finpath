@@ -38,8 +38,8 @@ for (const path of paths) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    // Every "we don't have this" message uses a class named `unavailable`.
-    const gaps = await page.locator('[class*="_unavailable"]').allTextContents();
+    // Every "we don't have this" message carries data-unavailable.
+    const gaps = await page.locator('[data-unavailable], [class*="_unavailable"]').allTextContents();
     expect(gaps.map((text) => text.trim())).toEqual(expectedUnavailable[path] ?? []);
   });
 }

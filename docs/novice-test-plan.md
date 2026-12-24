@@ -40,7 +40,8 @@ point where help became necessary and what minimum help was given.
 “You want to learn how to understand a company’s financial numbers. Start
 wherever you think makes sense.”
 
-Observe whether Home leads naturally to Learn and Lesson 1.
+Observe whether Home leads naturally to Learn and Lesson 1, and whether people
+find the desk's button without help.
 
 ### B. Revenue and Profit
 

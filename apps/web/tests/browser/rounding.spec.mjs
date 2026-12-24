@@ -8,12 +8,12 @@ import { appendFileSync } from "node:fs";
 import { api, expect, open, test } from "./fixtures.mjs";
 import { companySums, everyState, findShownSums } from "./rounding.mjs";
 import { lessonCatalog } from "../../src/lib/lesson-catalog.ts";
-import { roundedSumNote, unroundedGapNote } from "../../src/components/v3/format.ts";
+import { roundedGapNote, roundedSumNote, unroundedGapNote } from "../../src/components/v3/format.ts";
 
-const notes = [roundedSumNote, unroundedGapNote];
+const notes = [roundedSumNote, roundedGapNote, unroundedGapNote];
 const pages = ["/", "/learn", "/explore", "/company", ...lessonCatalog.map((lesson) => lesson.href)];
 
-// Shows every chart step at once; otherwise a phone hides all but the current one.
+// Home's year lies flat, and paper is where it belongs at once.
 test.beforeEach(({ page }) => page.emulateMedia({ reducedMotion: "reduce" }));
 
 for (const path of pages) {
@@ -43,14 +43,14 @@ for (const path of pages) {
   });
 }
 
-test("the check sees the home chart's sums, and notices when their note is gone", async ({ page }) => {
+test("the check sees the sum in Home's year, and notices when their note is gone", async ({ page }) => {
   const { companies } = await api("");
   const sums = await companySums(companies.find((company) => company.ticker === "AAPL"));
   await open(page, "/");
   const look = () => page.evaluate(findShownSums, [sums, notes]);
 
   const withNote = await look();
-  expect(withNote.map((place) => place.name)).toEqual(expect.arrayContaining(["Income before taxes", "Net income"]));
+  expect(withNote.map((place) => place.name)).toEqual(expect.arrayContaining(["Revenue to net income"]));
   expect(withNote.every((place) => place.explained)).toBe(true);
 
   await page.evaluate(() => document.querySelectorAll("[data-rounding-note]").forEach((note) => note.remove()));

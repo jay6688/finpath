@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useLearningProgress } from "@/components/learning-progress-provider";
+import { roundedGapNote, roundedSumNote } from "@/components/v3/format";
 import { lessonsInPart, type ConceptId, type LessonPartNumber } from "@/lib/lesson-catalog";
 import { deskRows } from "@/lib/lesson-scenes/desk-words";
 import { toGo } from "@/lib/lesson-scenes/to-go";
@@ -174,7 +175,7 @@ export function PaperLesson({
 
   return (
     <div className={styles.lesson} data-home={onHome || undefined}>
-      <article className={styles.card} ref={card} data-closing={closing || undefined} data-asking={step?.guess ? "" : undefined} data-lesson-card="">
+      <article className={styles.card} ref={card} data-closing={closing || undefined} data-later={at.index > 0 ? "" : undefined} data-asking={step?.guess ? "" : undefined} data-lesson-card="">
         <p className={styles.number}>{onHome ? "Try one now" : `Lesson ${lesson.number} of 15 · ${lesson.title}`}</p>
         <Heading className={styles.question}>{question}</Heading>
         {switcher}
@@ -195,7 +196,7 @@ export function PaperLesson({
               {step.note ? <p className={styles.small}>{step.note}</p> : null}
               {step.rounded ? (
                 <p className={styles.small} data-rounding-note="">
-                  {step.rounded === "sum" ? "Each figure is rounded on its own, so they may not add up exactly." : "Each figure is rounded on its own, so the difference may not match exactly."}
+                  {step.rounded === "sum" ? roundedSumNote : roundedGapNote}
                 </p>
               ) : null}
             </div>

@@ -269,42 +269,56 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
     value: label.node.querySelector<HTMLElement>("[data-value]")?.offsetWidth ?? 0,
   }));
   const paper = scene.items.filter((item) => item.kind === "strip" || item.kind === "unchecked" || item.kind === "waiting");
-  // Labels already standing on the mat count as taken, so a later one can't cover them.
-  const taken: Array<Pick<Box, "x" | "y" | "w" | "h">> = [];
-  for (const { node, item, box, name, value } of measured) {
-    const others = [...paper.filter((one) => one.id !== item.id).map((one) => boxes.get(one.id) as Box), ...taken];
-    const inline = (item.kind === "strip" && item.inline) || box.h < 46;
-    const lineHeight = geo.phone ? 26 : 36;
-    const fit = placeLabel({
-      nameWidth: name,
-      valueWidth: value,
-      strip: box,
-      free: freeBeside(box, others, geo.width),
-      belowFree: (width) => {
-        const y = box.y + box.h + 2;
-        const x = Math.max(0, Math.min(box.x, geo.width - width));
-        return y + lineHeight <= geo.height && others.every((one) => one.y >= y + lineHeight || one.y + one.h <= y || one.x >= x + width || one.x + one.w <= x);
-      },
-      padding: (geo.phone ? 18 : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
-      inline,
-      ...(item.kind === "strip" && item.label ? { fixed: item.label } : item.kind === "unchecked" || item.kind === "waiting" ? { fixed: "right" as const } : {}),
+  const lineHeight = geo.phone ? 26 : 36;
+  const placeAll = (brief: boolean) => {
+    // Labels already standing on the mat count as taken, so a later one can't cover them.
+    const taken: Array<Pick<Box, "x" | "y" | "w" | "h">> = [];
+    return measured.map(({ item, box, name, value }) => {
+      const others = [...paper.filter((one) => one.id !== item.id).map((one) => boxes.get(one.id) as Box), ...taken];
+      const fit = placeLabel({
+        nameWidth: name,
+        valueWidth: value,
+        strip: box,
+        free: freeBeside(box, others, geo.width),
+        belowFree: (width, lines) => {
+          const y = box.y + box.h + 2;
+          const x = Math.max(0, Math.min(box.x, geo.width - width));
+          const high = lines * lineHeight;
+          return width <= geo.width && y + high <= geo.height && others.every((one) => one.y >= y + high || one.y + one.h <= y || one.x >= x + width || one.x + one.w <= x);
+        },
+        padding: (geo.phone ? 18 : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
+        inline: (item.kind === "strip" && item.inline) || box.h < 46,
+        brief,
+        ...(item.kind === "strip" && item.label ? { fixed: item.label } : item.kind === "unchecked" || item.kind === "waiting" ? { fixed: "right" as const } : {}),
+      });
+      const line = fit.valueOnly ? value : fit.inline ? name + value + (name && value ? 9 : 0) : Math.max(name, value);
+      if (fit.place === "below" || fit.place === "above") {
+        const h = (fit.inline || fit.valueOnly ? 1 : 2) * lineHeight;
+        taken.push({ x: Math.max(0, Math.min(box.x, geo.width - line)), y: fit.place === "below" ? box.y + box.h : box.y - h, w: line, h });
+      } else if (fit.place === "left" || fit.place === "right") {
+        const w = line + 14;
+        taken.push({ x: fit.place === "right" ? box.x + box.w : box.x - w, y: box.y, w, h: box.h });
+      }
+      return { fit, line };
     });
+  };
+  let placed = placeAll(false);
+  if (placed.some(({ fit }) => fit.lost)) {
+    const brief = placeAll(true);
+    if (!brief.some(({ fit }) => fit.lost)) placed = brief;
+  }
+  measured.forEach(({ node, box }, index) => {
+    const { fit, line } = placed[index];
     node.dataset.place = fit.place;
     if (fit.wrap) node.dataset.wrap = "";
     if (fit.valueOnly) node.dataset.short = "";
     if (fit.inline) node.dataset.inline = "";
     if (fit.tight) node.dataset.tight = "";
-    const line = name + value + (name && value ? 9 : 0);
     if (fit.place === "below" || fit.place === "above") {
       const over = box.x + line + 6 - geo.width;
       if (over > 0) node.style.marginLeft = px(-Math.min(over, box.x));
-      const y = fit.place === "below" ? box.y + box.h : box.y - lineHeight;
-      taken.push({ x: Math.max(0, Math.min(box.x, geo.width - line)), y, w: line, h: lineHeight });
-    } else if (fit.place === "left" || fit.place === "right") {
-      const w = (fit.valueOnly ? value : fit.inline ? line : Math.max(name, value)) + 14;
-      taken.push({ x: fit.place === "right" ? box.x + box.w : box.x - w, y: box.y, w, h: box.h });
     }
-  }
+  });
 }
 
 /** The checkup sheet is as tall as its lines. Too tall for the desk: it feeds up, like a printer, or shrinks when it is finished. */

@@ -97,7 +97,7 @@ export function businessModelPlan(data: BusinessModelData, question: string): Le
         question: say`Which of these payments repeats by itself?`,
         choices: ["Buying something once", "A subscription or a membership", "Neither"],
         answer: 1,
-        yes: "Yes. A purchase happens once each time; a subscription or membership is paid again every month or year.",
+        yes: "Yes. A subscription or a membership is paid again every month or year.",
         no: "Think of who pays again without choosing something new: people with a subscription or a membership.",
       },
       button: "Finish",

@@ -343,6 +343,16 @@
 }
 
 @media (max-width: 374px) {
+  /* The question was asked on the first step. On the narrowest phones its room goes to the slider. */
+  .card[data-later] .question {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .choices { gap: 5px; }
   .choice { padding: 8px; font-size: 15px; }
   .companies { gap: 14px; }

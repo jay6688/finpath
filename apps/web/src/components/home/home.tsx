@@ -8,7 +8,7 @@ import paper from "@/components/paper/paper.module.css";
 import { PaperLesson } from "@/components/paper/paper-lesson";
 import { PageTransition } from "@/components/paper/page-transition";
 import { RichText } from "@/components/paper/rich";
-import { capabilityLabels, dataStateLabel, formatBillions, formatDate } from "@/components/v3/format";
+import { capabilityLabels, dataStateLabel, formatBillions, formatDate, roundedSumNote } from "@/components/v3/format";
 import { getLesson } from "@/lib/lesson-catalog";
 import { plans, loadSheet } from "@/lib/lesson-scenes/build";
 import { deskRows } from "@/lib/lesson-scenes/desk-words";
@@ -85,7 +85,7 @@ function Opening({ data }: { data: HomeData }) {
         <div className={paper.mat} />
         <div className={styles.opening}>
           <div className={styles.words}><Headline /></div>
-          <p className={styles.noYear} role="status">{reason} FinPath won’t draw Apple’s year without it.</p>
+          <p className={styles.noYear} role="status" data-unavailable="">{reason} FinPath won’t draw Apple’s year without it.</p>
         </div>
       </section>
     );
@@ -110,7 +110,7 @@ function Opening({ data }: { data: HomeData }) {
       wasLeft={
         <>
           <h2><RichText rich={say`${billions(lines["net-income"], "reported", "net")} was left. In lesson 4 you make these cuts yourself.`} sources={plan.sources} /></h2>
-          <p data-rounding-note="">Each figure is rounded on its own, so they may not add up exactly.</p>
+          <p data-rounding-note="">{roundedSumNote}</p>
         </>
       }
       onDesk={[`${company.name}, ${year.year}, customers paid ${year.value} (company reported)`, ...deskRows(cut)]}
@@ -208,7 +208,7 @@ function Companies({ data }: { data: HomeData }) {
           </table>
         </div>
       ) : (
-        <p role="status">The company list is unavailable right now.</p>
+        <p role="status" data-unavailable="">The company list is unavailable right now.</p>
       )}
     </section>
   );

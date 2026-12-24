@@ -1,58 +1,76 @@
 /* What readers do on a phone (390 × 844, touch). Waits are always for a state,
    never for a fixed time, and nothing here measures speed. */
 
-import { api, chart, expect, expectStep, hydrated, open, playThroughAndReplay, test } from "./fixtures.mjs";
+import { api, expect, hydrated, open, test } from "./fixtures.mjs";
+import { action, answer, card, playLesson, stepId } from "./player.mjs";
 import { lessonCatalog } from "../../src/lib/lesson-catalog.ts";
 
 const lesson = (id) => `/learn/company-analysis/${id}`;
 const storage = (page) =>
   page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]));
 
-test("home: the chart starts on scroll, Next reaches the end, Replay goes back to step 1", async ({ page }) => {
-  // A shorter screen, so the chart is clearly below the fold until we scroll to it.
-  await page.setViewportSize({ width: 390, height: 600 });
+test("home: scrolling unrolls the year, and the words over it follow", async ({ page }) => {
   await open(page, "/");
-  await expect(chart(page)).toHaveAttribute("data-play", "pending");
-  await playThroughAndReplay(page);
+  const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
+  await expect(year).toHaveAttribute("data-look", "roll");
+  await expect(year).toHaveAttribute("data-drawn", "true", { timeout: 20_000 });
+  const words = year.locator("[data-words]");
+  const { series } = await api("/aapl/overview");
+  const shown = [
+    [0, "Learn to read a company’s money."],
+    [0.5, `$${(series.at(-1).value / 1e9).toFixed(1)}B`],
+    [1, "In lesson 4 you make these cuts yourself."],
+  ];
+  for (const [index, [progress, text]] of shown.entries()) {
+    await year.evaluate((node, share) => scrollTo({ top: (node.offsetHeight - innerHeight) * share, behavior: "instant" }), progress);
+    await expect(words.nth(index)).toHaveAttribute("data-on", "true");
+    await expect(words.nth(index)).toContainText(text);
+    await expect(words.nth(index)).toBeInViewport();
+  }
 });
 
-test("home: tapping the chart draws no focus box", async ({ page }) => {
+test("home: “Try one now” is lesson 5's question, and playing it finishes nothing", async ({ page }) => {
   await open(page, "/");
-  await chart(page).evaluate((node) => node.scrollIntoView({ block: "center" }));
-  await expectStep(page, "playing", 1);
-  await chart(page).tap();
-  // The tap was handled: it skips to the end.
-  await expectStep(page, "done", 3);
-  await expect(chart(page)).toHaveCSS("outline-style", "none");
-  await expect(chart(page)).toHaveCSS("-webkit-tap-highlight-color", "rgba(0, 0, 0, 0)");
+  await expect(card(page)).toContainText("Try one now");
+  await playLesson(page);
+  await expect(card(page).getByRole("link", { name: "Do the whole lesson" })).toHaveAttribute("href", lesson("net-profit-margin"));
+  expect(await page.evaluate(() => localStorage.getItem("finpath.learning-progress"))).toBeNull();
 });
 
-test("lesson 2: switching company changes the number, the fiscal year and the URL together", async ({ page }) => {
+test("lesson 2: switching company changes the figure, the fiscal year and the URL together, and keeps the step", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, lesson("revenue"));
-  const number = page.locator("[data-count]");
-  // The last part is the number on screen; the one before it only holds the width.
-  const shown = number.locator("[aria-hidden]").last();
-  await expect(number).toHaveAttribute("data-count", "done");
+  await answer(page);
+  await action(page).tap();
+  await expect(card(page).locator("[data-step]")).not.toHaveAttribute("data-step", "start");
+  const step = await stepId(page);
   await page.evaluate(() => {
     window.sameDocument = true;
   });
 
-  for (const ticker of ["msft", "wmt", "aapl"]) {
+  for (const ticker of ["wmt", "aapl", "msft"]) {
     const { company, series } = await api(`/${ticker}/overview`);
     const latest = series.at(-1);
-    await page
-      .getByRole("navigation", { name: "Choose a company" })
-      .getByRole("link", { name: ticker.toUpperCase() })
-      .tap();
-    await expect(shown).toHaveText(`$${(latest.value / 1e9).toFixed(1)}B`);
-    await expect(page.getByText(`${company.name} reported · FY${latest.fiscalYear}`).first()).toBeVisible();
+    const billions = `$${(latest.value / 1e9).toFixed(1)}B`;
+    await page.getByRole("navigation", { name: "Choose a company" }).getByRole("link", { name: company.name.split(/[ ,]/u)[0] }).tap();
+    // Only the chosen company's receipt is on the page.
+    const receipt = page.locator("table", { has: page.locator("caption", { hasText: "How we got" }) }).filter({ visible: true });
+    await expect(receipt).toHaveCount(1);
+    await expect(receipt).toContainText(`How we got ${billions}`);
+    await expect(receipt).toContainText(`${latest.value.toLocaleString("en-US")}`);
+    await expect(page.getByText(`${company.name} · FY${latest.fiscalYear} ·`).filter({ visible: true }).first()).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`\\?company=${ticker}$`));
+    expect(await stepId(page)).toBe(step);
   }
+  // The last sentence is about the company that was chosen on the way.
+  await playLesson(page);
+  const { series } = await api("/msft/overview");
+  await expect(card(page).locator("[data-step]")).toContainText(`In FY${series.at(-1).fiscalYear}, Microsoft took in $${(series.at(-1).value / 1e9).toFixed(1)}B`);
   // Changed in place, not by loading a new page.
   expect(await page.evaluate(() => window.sameDocument)).toBe(true);
 });
 
-test("lesson 5: the answer is hidden until the reveal, and the guess is never saved", async ({ page }) => {
+test("lesson 5: the answer is nowhere until the cut, and the guess is never saved", async ({ page }) => {
   const { companies } = await api("");
   const { reviewedFiscalYear } = companies.find((company) => company.ticker === "AAPL");
   const { statement } = await api(`/aapl/income-statements/${reviewedFiscalYear}`);
@@ -60,62 +78,124 @@ test("lesson 5: the answer is hidden until the reveal, and the guess is never sa
   const answer = ((amount("net-income") / amount("total-net-sales")) * 100).toFixed(1);
   const main = page.locator("main");
   const visibleText = () => main.evaluate((node) => node.innerText);
+  // The desk's own text also covers what only a screen reader or an opened source would say.
+  const deskText = () => page.locator("[data-topdesk]").evaluate((node) => node.textContent + node.outerHTML);
+  const cut = page.getByRole("button", { name: "Cut it and see" });
 
   await open(page, lesson("net-profit-margin"));
   expect(await visibleText()).not.toContain(answer);
+  expect(await deskText()).not.toContain(answer);
   const before = await storage(page);
 
   await page.getByRole("slider").fill("37");
-  await page.getByRole("button", { name: "Reveal", exact: true }).tap();
-  await expect(main).toContainText("You guessed $37");
-  await expect(main.getByText(`Apple kept $${answer}`)).toBeVisible();
+  await cut.tap();
+  await expect(card(page)).toContainText("You guessed $37.");
+  await expect(card(page)).toContainText(`$${answer}`);
+  expect(await visibleText()).toContain("Practice more");
   expect(await storage(page)).toBe(before);
 
   await page.reload();
   await hydrated(page);
-  await expect(page.getByRole("button", { name: "Reveal", exact: true })).toBeDisabled();
+  await expect(cut).toBeVisible();
   await expect(page.getByRole("slider")).toHaveValue("50");
   expect(await visibleText()).not.toContain(answer);
+
+  // "Just show me" says nothing about a guess.
+  await page.getByRole("button", { name: "Just show me" }).tap();
+  await expect(card(page)).toContainText(`$${answer}`);
+  await expect(card(page)).not.toContainText("You guessed");
+
+  // Lists show lesson 5's desk before the cut: one strip and no answer.
+  await open(page, "/learn");
+  const small = page.locator(`a[href="${lesson("net-profit-margin")}"]`);
+  await expect(small.locator("[data-kind=strip]")).toHaveCount(1);
+  expect(await small.evaluate((node) => node.outerHTML)).not.toContain(answer);
 });
 
-test("lesson 7: Next reaches the end and Replay goes back to step 1", async ({ page }) => {
+test("Start again brings back the first step with no guess", async ({ page }) => {
   await open(page, lesson("investing-financing-cash-flow"));
-  await playThroughAndReplay(page);
+  const first = await stepId(page);
+  await playLesson(page);
+  await card(page).getByRole("button", { name: "Start again" }).tap();
+  await expect(card(page).locator("[data-step]")).toHaveAttribute("data-step", first);
+  await expect(card(page).locator('button[aria-pressed="true"]')).toHaveCount(0);
+  await expect(action(page)).toHaveAttribute("aria-disabled", "true");
+  await expect(action(page)).toBeFocused();
 });
 
-test("lesson 7: Microsoft's exchange-rate line gets its own step and bar, and the four reach the reported change", async ({ page }) => {
+test("lesson 7: Microsoft's desk ends at the change in cash it reported, exchange rates included", async ({ page }) => {
   const { companies } = await api("");
   const { slug, reviewedFiscalYear } = companies.find((company) => company.ticker === "MSFT");
   const { statement } = await api(`/${slug}/cash-flow-statements/${reviewedFiscalYear}`);
-  const billions = (value) => `${value < 0 ? "−" : "+"}$${(Math.abs(value) / 1e9).toFixed(1)}B`;
+  const billions = (value) => `$${(Math.abs(value) / 1e9).toFixed(1)}B`;
   const { exchangeRateEffect, netChange } = statement.cashMovement;
+  expect(exchangeRateEffect.value).not.toBe(0);
 
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, `${lesson("investing-financing-cash-flow")}?company=${slug}`);
-  await playThroughAndReplay(page, 4);
-  await expect(chart(page).locator("svg rect")).toHaveCount(5);
-  const story = page.locator("main");
-  await expect(story).toContainText(
-    `Exchange rates changed the dollar value of cash held in other currencies by ${billions(exchangeRateEffect.value)}`,
-  );
-  await expect(story).toContainText(`the same as the change in cash Microsoft`);
-  await expect(story).toContainText(billions(netChange.value));
+  const said = [];
+  const desk = [];
+  await playLesson(page, async () => {
+    said.push(await card(page).locator("[data-step]").innerText());
+    desk.push(await page.getByRole("list", { name: /^On the desk now/ }).innerText());
+  });
+  expect(said.join(" ")).toMatch(/exchange rates/);
+  expect(desk.at(-1)).toContain(`${netChange.value < 0 ? "−" : "+"}${billions(netChange.value)}`);
+  // Under the desk, all four lines and the reported total, to the dollar.
+  const receipt = page.getByRole("table", { name: "Three activities and exchange rates add up to the change in cash" });
+  for (const value of [exchangeRateEffect.value, netChange.value]) await expect(receipt).toContainText(`$${Math.abs(value).toLocaleString("en-US")}`);
 });
 
-test("lessons 6-8: the checkup line stays Apple's when Microsoft is chosen", async ({ page }) => {
-  for (const slug of ["operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"]) {
-    const sayLine = page.locator("section", { has: page.getByText("Your checkup is about Apple") }).last();
-    await open(page, `${lesson(slug)}?company=msft`);
-    await expect(sayLine).toContainText(/Apple’s/);
-    await expect(sayLine).not.toContainText("Microsoft");
-    // The same sentence, word for word, as on Apple's page.
-    const sentence = page.locator('[class*="saySentence"]');
-    const withMicrosoft = await sentence.innerText();
-    await open(page, lesson(slug));
-    expect(await sentence.innerText()).toBe(withMicrosoft);
+test("the printed line stays Apple's when another company is chosen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [slug, line] of [["free-cash-flow", 3], ["revenue-growth", 1]]) {
+    const printed = page.locator("[data-stage] [data-line]").nth(line - 1);
+    const lines = [];
+    for (const company of ["aapl", "msft"]) {
+      await open(page, `${lesson(slug)}?company=${company}`);
+      await playLesson(page);
+      await expect(printed).toHaveAttribute("data-state", "new");
+      lines.push(await printed.innerText());
+    }
+    await expect(card(page)).toContainText("Your checkup is about Apple");
+    expect(lines[0]).toContain("Apple");
+    // Word for word the same as on Apple's page.
+    expect(lines[1]).toBe(lines[0]);
   }
 });
 
-test("lesson 7: the words and the bar agree on which way investing cash moved", async ({ page }) => {
+test("the sheet prints only finished parts: none, some and all", async ({ page }) => {
+  test.setTimeout(60_000);
+  const states = () => page.locator("[data-line]").evaluateAll((lines) => lines.map((line) => line.dataset.state));
+  const withProgress = async (exploredConceptIds, path) => {
+    await open(page, path);
+    await page.evaluate((ids) => localStorage.setItem("finpath.learning-progress", JSON.stringify({ version: 1, exploredConceptIds: ids })), exploredConceptIds);
+    await page.reload();
+    await hydrated(page);
+  };
+  const all = lessonCatalog.map(({ id }) => id);
+  const someParts = ["business-model", "revenue", "revenue-growth", "profit", "operating-cash-flow", "investing-financing-cash-flow", "free-cash-flow"];
+  for (const path of ["/", "/learn"]) {
+    for (const [ids, count, expected] of [
+      [[], 0, ["todo", "todo", "todo", "todo", "todo"]],
+      // Part 2 is only half done, so its line is not printed.
+      [someParts, 2, ["printed", "todo", "printed", "todo", "todo"]],
+      [all, 5, ["printed", "printed", "printed", "printed", "printed"]],
+    ]) {
+      await withProgress(ids, path);
+      await expect(page.getByText(`${count} of 5 lines printed so far.`)).toBeVisible();
+      expect(await states()).toEqual(expected);
+    }
+  }
+  // At the end of a part: this part's line is new, earlier ones only if they are finished.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await withProgress(["profit"], lesson("net-profit-margin"));
+  await playLesson(page);
+  await expect(page.locator("[data-stage] [data-line]")).toHaveCount(5);
+  expect(await states()).toEqual(["todo", "new", "todo", "todo", "todo"]);
+});
+
+test("lesson 7: the words and the paper agree on which way investing cash moved", async ({ page }) => {
   const { companies } = await api("");
   const { reviewedFiscalYear } = companies.find((company) => company.ticker === "AAPL");
   const { statement } = await api(`/aapl/cash-flow-statements/${reviewedFiscalYear}`);
@@ -124,22 +204,86 @@ test("lesson 7: the words and the bar agree on which way investing cash moved", 
   expect(investing).toBeLessThan(0);
   const amount = `$${(Math.abs(investing) / 1e9).toFixed(1)}B`;
 
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, lesson("investing-financing-cash-flow"));
-  const story = page.locator("main");
-  await expect(story).toContainText(`Investing activities used ${amount}`);
-  await expect(story).toContainText(`investing activities used ${amount}`);
-  await expect(story).not.toContainText("this bar goes up");
-
-  const bars = chart(page).locator("svg rect");
-  const edge = async (index) => {
-    const top = Number(await bars.nth(index).getAttribute("y"));
-    return { top, bottom: top + Number(await bars.nth(index).getAttribute("height")) };
-  };
-  const [operating, investingBar] = [await edge(0), await edge(1)];
-  // It hangs down from the level operating cash reached, instead of rising above it.
-  expect(investingBar.top).toBeCloseTo(operating.top, 3);
-  expect(investingBar.bottom).toBeGreaterThan(operating.top);
+  const said = [];
+  const widths = new Map();
+  await playLesson(page, async (step) => {
+    said.push(await card(page).locator("[data-step]").innerText());
+    const strips = await page.locator("[data-stage] [data-kind=strip]").evaluateAll((nodes) => nodes.map((node) => [node.dataset.item, node.innerText.replace(/\s+/g, " "), node.offsetWidth]));
+    widths.set(step, strips);
+  });
+  const cutOff = [...widths.values()].flat().find(([, text]) => text.includes(amount));
+  expect(cutOff, "a strip with the investing amount").toBeTruthy();
+  expect(said.join(" ")).toContain(amount);
+  // The receipt says the same way in words.
+  await expect(page.getByText(`−${amount}, cash went out`).or(page.getByText(`-${amount}, cash went out`))).toBeVisible();
 });
+
+test("lesson pages never fetch three.js; Home does, once the page is quiet", async ({ page }) => {
+  test.setTimeout(90_000);
+  const scripts = new Map();
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script" && !scripts.has(response.url())) scripts.set(response.url(), response.text().catch(() => ""));
+  });
+  const loaded = async () => (await Promise.all(scripts.values())).some((code) => code.includes("WebGLRenderer"));
+  for (const { href } of lessonCatalog) await open(page, href);
+  for (const path of ["/learn", "/explore", "/company/aapl"]) await open(page, path);
+  await page.waitForLoadState("networkidle");
+  expect(await loaded()).toBe(false);
+  await open(page, "/");
+  await expect.poll(loaded).toBe(true);
+});
+
+test("Home without WebGL lies flat, already cut, at a normal page height", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      return /webgl/.test(kind) ? null : real.call(this, kind, ...rest);
+    };
+    // three.js reports the missing context itself; that is the point of this test.
+    console.error = () => {};
+  });
+  await open(page, "/");
+  const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
+  await expect(year).toHaveAttribute("data-look", "flat");
+  await expect(year.locator("[data-stage]")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await year.evaluate((node) => node.offsetHeight / innerHeight)).toBeLessThan(2.5);
+});
+
+for (const theme of ["light", "dark"]) {
+  test(`${theme}: a practice bar's fill stands out from its track`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    for (const id of ["balance-sheet", "cash-and-debt"]) {
+      await open(page, lesson(id));
+      await page.evaluate(() => document.querySelectorAll("main details").forEach((item) => (item.open = true)));
+      const contrasts = await page.evaluate(() => {
+        const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const over = (...colours) => {
+          canvas.clearRect(0, 0, 1, 1);
+          for (const colour of colours) {
+            canvas.fillStyle = colour;
+            canvas.fillRect(0, 0, 1, 1);
+          }
+          return [...canvas.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+            .map((part) => part / 255)
+            .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, part, index) => sum + part * [0.2126, 0.7152, 0.0722][index], 0);
+        };
+        const page = getComputedStyle(document.body).backgroundColor;
+        const bars = [...document.querySelectorAll('main dd[aria-hidden="true"] > i, main [style*="--position-magnitude"], main [style*="--balance-share"]')].filter((fill) => fill.offsetWidth > 0);
+        return bars.map((fill) => {
+          const track = getComputedStyle(fill.parentElement).backgroundColor;
+          const [high, low] = [over(page, track, getComputedStyle(fill).backgroundColor), over(page, track)].sort((a, b) => b - a);
+          return (high + 0.05) / (low + 0.05);
+        });
+      });
+      expect(contrasts.length, id).toBeGreaterThanOrEqual(2);
+      for (const contrast of contrasts) expect(contrast, id).toBeGreaterThan(3);
+    }
+  });
+}
 
 test("dark mode stays on after a reload", async ({ page }) => {
   await open(page, "/");
@@ -159,7 +303,7 @@ test("dark mode stays on after a reload", async ({ page }) => {
 });
 
 for (const source of ["the site's switch", "the device setting"]) {
-  test(`reduced motion from ${source}: home shows the finished chart and every step`, async ({ page }) => {
+  test(`reduced motion from ${source}: Home shows the finished year, and lessons simply change`, async ({ page }) => {
     if (source === "the device setting") await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/");
     if (source === "the site's switch") {
@@ -169,11 +313,17 @@ for (const source of ["the site's switch", "the device setting"]) {
       await hydrated(page);
     }
     await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
-    await expectStep(page, "done", 3);
-    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
-    const steps = page.locator("ol[aria-live] > li").filter({ visible: true });
-    await expect(steps).toHaveCount(3);
-    for (const step of await steps.all()) await expect(step).toHaveCSS("opacity", "1");
+    const year = page.getByRole("region", { name: "Apple’s year on one roll of paper" });
+    await expect(year.locator("canvas")).toBeHidden();
+    await expect(year.locator("[data-stage]")).toBeVisible();
+    for (const words of await year.locator("[data-words]").all()) await expect(words).toHaveCSS("opacity", "1");
+
+    await open(page, lesson("profit"));
+    await answer(page);
+    await action(page).tap();
+    await expect(page.locator("[data-stage] [data-item='strip:cost'], [data-stage] [data-kind=strip]").nth(1)).toBeVisible();
+    // Nothing on the desk is moving, right after the press.
+    expect(await page.evaluate(() => document.querySelector("[data-stage]").getAnimations({ subtree: true }).length)).toBe(0);
   });
 }
 

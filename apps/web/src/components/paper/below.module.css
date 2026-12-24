@@ -215,5 +215,6 @@
 }
 
 @media (max-width: 374px) {
+  .receipt th { overflow-wrap: anywhere; }
   .receipt td { padding-left: 8px; font-size: 14.5px; letter-spacing: -0.045em; }
 }

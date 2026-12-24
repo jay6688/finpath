@@ -6,6 +6,7 @@
    its figures are on screen inside one block of the page. */
 
 import { api } from "./fixtures.mjs";
+import { playLesson } from "./player.mjs";
 
 const oneDecimal = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -148,8 +149,11 @@ export async function companySums(company) {
 export function findShownSums([sums, accepted]) {
   const figure = /\$[\d,]+\.\dB|(?<![\d.])\d+(?:\.\d+)?%/g;
   const count = (texts) => texts.reduce((map, text) => map.set(text, (map.get(text) ?? 0) + 1), new Map());
+  // Read each block once: the page doesn't change while this runs.
+  const figures = new Map();
   const holds = (element, need) => {
-    const have = count(element.innerText?.match(figure) ?? []);
+    if (!figures.has(element)) figures.set(element, count(element.innerText?.match(figure) ?? []));
+    const have = figures.get(element);
     return [...need].every(([text, times]) => (have.get(text) ?? 0) >= times);
   };
   const main = document.querySelector("main") ?? document.body;
@@ -171,18 +175,25 @@ export function findShownSums([sums, accepted]) {
   return found;
 }
 
+const openAll = (page) =>
+  page.evaluate(() => {
+    document.querySelectorAll("main details").forEach((item) => (item.open = true));
+    document.querySelectorAll("main button[aria-expanded=false]:not([popovertarget])").forEach((button) => button.click());
+  });
+
 /** Opens everything a reader can open, one state at a time, and calls `look` in each. */
 export async function everyState(page, look) {
-  const showMe = page.getByRole("button", { name: "Show me", exact: true });
-  if (await showMe.count()) await showMe.first().click();
-  await page.evaluate(() => document.querySelectorAll("main details").forEach((item) => (item.open = true)));
+  await openAll(page);
+  // Every step of the lesson, before and after it is answered; this also brings out lesson 5's hidden part.
+  if (await page.locator("[data-lesson-card] [data-step]").count()) await playLesson(page, look);
+  await openAll(page);
   await look();
   const controls = page.locator("main button[aria-pressed], main button[role=switch]");
   for (let index = 0; index < (await controls.count()); index += 1) {
     const control = controls.nth(index);
     if (!(await control.isVisible()) || !(await control.isEnabled())) continue;
     await control.evaluate((node) => node.click());
-    await page.evaluate(() => document.querySelectorAll("main details").forEach((item) => (item.open = true)));
+    await openAll(page);
     await look();
   }
 }

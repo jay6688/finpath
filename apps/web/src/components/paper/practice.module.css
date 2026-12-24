@@ -149,7 +149,7 @@
 .bars dt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
 .bars dt b { font-family: var(--c-num), monospace; letter-spacing: -0.03em; }
 .bars dd { height: 22px; margin: 6px 0 0; background: var(--t-shade); }
-.bars dd i { display: block; height: 100%; background: var(--t-slip); outline: 1px solid var(--t-slip-print); outline-offset: -1px; }
+.bars dd i { display: block; height: 100%; background: var(--t-sky-edge); }
 
 @media (max-width: 899px) {
   .table { font-size: 16px; }

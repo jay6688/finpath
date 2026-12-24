@@ -45,28 +45,3 @@ export async function api(path) {
   await client.dispose();
   return body;
 }
-
-/** The step-by-step chart that is showing at this screen size. */
-export const chart = (page) => page.locator("[data-play]").filter({ visible: true });
-
-export async function expectStep(page, status, step) {
-  await expect(chart(page)).toHaveAttribute("data-play", status);
-  await expect(chart(page)).toHaveAttribute("data-step", String(step));
-}
-
-/** In view → step 1 starts → Next to the end → Replay goes back to step 1. */
-export async function playThroughAndReplay(page, steps = 3) {
-  const next = page.getByRole("button", { name: "Next", exact: true });
-
-  await chart(page).evaluate((node) => node.scrollIntoView({ block: "center" }));
-  await expectStep(page, "playing", 1);
-  for (let step = 2; step <= steps; step += 1) {
-    await next.tap();
-    await expectStep(page, step === steps ? "done" : "playing", step);
-  }
-  await expect(next).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Replay the animation" }).filter({ visible: true }).tap();
-  await expectStep(page, "playing", 1);
-  await expect(next).toBeVisible();
-}

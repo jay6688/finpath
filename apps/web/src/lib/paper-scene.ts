@@ -162,9 +162,11 @@ export function measureScene(scene: Scene, size: StageSize): Geometry {
   const left = desk ? width * 0.06 : phone ? 2 : 4;
   const right = width - (desk ? width * 0.05 : phone ? 4 : printed ? 4 : 18);
   const top = desk ? height * 0.1 : (phone ? (scene.noRuler ? 10 : 30) : 44) + (scene.topSpace ?? 0);
-  const bottom = desk ? height * 0.08 : phone ? 6 : 14;
 
   const rows = phone && size.asking && scene.rows > 2 ? Math.max(2, ...scene.items.map((item) => ("row" in item ? item.row + 1 : 0))) : phone && scene.rowsPhone ? scene.rowsPhone : scene.rows;
+  // Words under the last row need their own room, or a low desk would hide them.
+  const under = phone && scene.items.some((item) => item.kind === "caption" && item.place === "under" && item.row === rows - 1) ? 36 : 0;
+  const bottom = desk ? height * 0.08 : phone ? 6 + under : 14;
   const at = Math.min(rows, 6);
   const gap = desk
     ? height * 0.045
@@ -261,7 +263,8 @@ export function placeItem(item: SceneItem, geo: Geometry, scene: Scene): Box {
       const x = Math.min(Math.max(0, geo.x(item.at) - (flip ? w : 0)), Math.max(0, W - w));
       const y =
         item.place === "above"
-          ? geo.y(0) - (phone ? 50 : 74)
+          ? // On a low desk it hangs over the strip a little, so the ruler above stays readable.
+            Math.max(geo.y(0) - (phone ? 50 : 74), phone && !scene.noRuler ? 20 : 0)
           : phone
             ? Math.min(geo.y(1) + geo.rowHeight + 8, H - h - 3)
             : geo.y(0) + (geo.rowHeight - h) / 2;
@@ -342,7 +345,7 @@ export function scaleFor(largest: number, room = 1.04, roomPhone?: number): Pick
 
 /* ---------- labels ---------- */
 
-export type LabelFit = { place: LabelPlace; wrap: boolean; valueOnly: boolean; inline: boolean; /** Smaller, with almost no margin: the last way to keep a figure on narrow paper. */ tight?: boolean };
+export type LabelFit = { place: LabelPlace; wrap: boolean; valueOnly: boolean; inline: boolean; /** Smaller, with almost no margin: the last way to keep a figure on narrow paper. */ tight?: boolean; /** Nothing fits: it will stick out over something. */ lost?: boolean };
 
 type Rect = Pick<Box, "x" | "y" | "w" | "h">;
 
@@ -370,10 +373,12 @@ export function placeLabel(label: {
   valueWidth: number;
   strip: Rect;
   free: { left: number; right: number };
-  belowFree: (width: number) => boolean;
+  belowFree: (width: number, lines: number) => boolean;
   padding: number;
   inline?: boolean;
   fixed?: LabelPlace;
+  /** Another label had no room: leave out this name rather than set it below. */
+  brief?: boolean;
 }): LabelFit {
   const { nameWidth: name, valueWidth: value, strip, free, padding } = label;
   const inline = Boolean(label.inline);
@@ -394,16 +399,19 @@ export function placeLabel(label: {
   if (free.right >= beside) return fit("right");
   if (free.left >= beside) return fit("left");
   if (!value && roomToWrap && strip.h >= 40) return fit("inside", { wrap: true });
-  if (label.belowFree(lineWidth)) return fit("below");
+  if (label.brief && value && value + padding <= strip.w) return fit("inside", { valueOnly: true });
+  if (label.belowFree(lineWidth, 1)) return fit("below");
+  if (name && value && label.belowFree(Math.max(name, value), 2)) return fit("below", { inline: false });
   if (value) {
     if (value + padding <= strip.w) return fit("inside", { valueOnly: true });
     if (free.right >= value + 14) return fit("right", { valueOnly: true });
     if (free.left >= value + 14) return fit("left", { valueOnly: true });
     if (value * 0.9 + 8 <= strip.w) return fit("inside", { valueOnly: true, tight: true });
+    if (label.belowFree(value, 1)) return fit("below", { valueOnly: true });
   } else if (roomToWrap) {
     return fit("inside", { wrap: true });
   }
-  return fit(free.right >= free.left ? "right" : "left", { valueOnly: Boolean(value) });
+  return fit(free.right >= free.left ? "right" : "left", { valueOnly: Boolean(value), lost: true });
 }
 
 /* ---------- checks used by the tests and by anyone adding a scene ---------- */

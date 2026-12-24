@@ -142,12 +142,14 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
         no: "Take what it owes away from what it owns.",
       },
       button: "Finish",
-      scene: scene(2),
+      // The question has its own round numbers, so the desk keeps the pairs: a note about rounding here would sound like it is about them.
+      ...(known.length > 1 ? { scene: pairs } : { rounded: "sum" as const, scene: scene(2) }),
     },
     {
       id: "say",
       say: [],
       line: say`On ${date}, ${name} owned ${billions(assets, "reported", assetsSource)} and owed ${billions(owed, owedKind, liabilitiesSource)}.`,
+      rounded: "sum",
       scene: scene(2),
     },
   ];

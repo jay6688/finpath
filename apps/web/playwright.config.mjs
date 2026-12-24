@@ -10,7 +10,8 @@ export default defineConfig({
   testMatch: "*.spec.mjs",
   outputDir: "./test-results",
   fullyParallel: true,
-  workers: inCi ? 2 : 4,
+  // GitHub's runners for public repositories have four cores too.
+  workers: 4,
   forbidOnly: inCi,
   retries: inCi ? 1 : 0,
   // "list" names every retry, so a test that only passed the second time shows up as flaky.
