@@ -338,7 +338,7 @@ test("lesson shows the signed trace immediately and preserves deliberate complet
   assert.match(component, /formatReconciliationAmount\(line\.value, line\.role\)/);
   assert.match(component, /role === "starting-line" \|\| role === "final-total"/);
   const loaderV3 = await readSource("lib/v3-data-b.ts");
-  assert.match(page, /<V3OperatingCashLesson/);
+  assert.match(page, /<OperatingCashLesson data=/);
   assert.match(loaderV3, /validateCashFlowStatementForLesson/);
   assert.match(loaderV3, /buildOperatingCashFlowPresentation\(statement, expected\.ticker\)/);
   assert.equal(content.finalQuestion.hint, "Choose one.");

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { shortCompanyName } from "@/components/v3/format";
 
 import { BusinessModelLesson } from "@/components/lessons/lesson-business-model";
-import { shortCompanyName } from "@/components/paper/lesson-page";
 import { businessModelProfiles } from "@/content/business-models";
 import { resolveCompanyQuery } from "@/lib/company-selection";
 import { getLesson, lessonQuestionFor } from "@/lib/lesson-catalog";

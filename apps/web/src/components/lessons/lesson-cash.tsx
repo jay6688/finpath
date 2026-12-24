@@ -5,9 +5,9 @@ import { InvestingFinancingCashFlowLearning } from "@/components/investing-finan
 import { OperatingCashFlowLearning } from "@/components/operating-cash-flow-learning";
 import { Block, FilingLine, Fine, KeepInMind, MoreDetail, PaperKey, Practice, Receipt, RoundingNote, StepsAsText, Unavailable } from "@/components/paper/below";
 import { CompanySwitch } from "@/components/paper/company-choice";
-import { Folds, LessonPage, playerProps, shortCompanyName } from "@/components/paper/lesson-page";
+import { Folds, LessonPage, playerProps } from "@/components/paper/lesson-page";
 import { PaperLesson } from "@/components/paper/paper-lesson";
-import { company10K, formatBillions, formatDate, formatExactUsd, formatSignedBillions, unroundedGapNote } from "@/components/v3/format";
+import { company10K, formatBillions, formatDate, formatExactUsd, formatSignedBillions, unroundedGapNote, shortCompanyName } from "@/components/v3/format";
 import { cashLessonContent } from "@/content/cash-flow-lessons";
 import type { CashChain } from "@/lib/cash-chain";
 import type { CashActivityPresentation, FreeCashFlowPresentation } from "@/lib/cash-flow-learning";

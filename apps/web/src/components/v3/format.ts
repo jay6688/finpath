@@ -101,3 +101,6 @@ export function company10K(shortName: string, fiscalYear: number | null | undefi
 }
 
 export const apple10K = (fiscalYear: number | null | undefined) => company10K("Apple", fiscalYear);
+
+/** "Apple Inc." → "Apple", for running text. */
+export const shortCompanyName = (name: string) => name.replace(/,?\s+(Inc\.|Corporation)$/u, "");

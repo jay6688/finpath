@@ -81,22 +81,23 @@ test("Lesson 13 source preserves annual Diluted EPS, educational-price, and valu
   ]);
   const [loader, v3Lesson, labs] = await Promise.all([
     readSource("lib/v3-data-c.ts"),
-    readSource("components/v3/lesson-per-share.tsx"),
-    readSource("components/v3/price-labs.tsx"),
+    readSource("components/lessons/lesson-per-share.tsx"),
+    readSource("components/lessons/price-practice.tsx"),
   ]);
-  const lab = labs.slice(labs.indexOf("export function PeLab"));
+  const lab = labs.slice(labs.indexOf("export function PePractice"));
   const production = `${page}\n${lesson}\n${loader}\n${lab}`;
 
   assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "pe"\)/);
   assert.match(loader, /company\.capabilities\.earningsPerShare/);
   assert.match(loader, /getCompanyEarningsPerShare/);
   assert.match(loader, /validatePeRatioResponse/);
-  assert.match(v3Lesson, /<PeLab\s+key=/);
-  assert.match(lab, /useEducationalPe\(eps\)/);
-  assert.match(lab, /peLadder\(ladderPrices, eps\)/);
-  assert.match(lab, /markExplored\(\["pe-ratio"\]\)/);
-  assert.match(lab, /<PeLine /);
-  assert.match(lab, /Not filled in yet/);
+  assert.match(v3Lesson, /<PePractice\s+key=/);
+  // Every ratio, typed or on the ladder, comes from the one domain function; no price means no ratio.
+  assert.equal((lab.match(/calculateEducationalPe\(value, eps\)/g) ?? []).length, 2);
+  assert.match(lab, /const eps = statement\.dilutedEps\.value;/);
+  assert.match(lab, /ladderPrices\.flatMap/);
+  assert.match(lab, /<DoneStep id="pe-ratio" ready=\{Boolean\(result\)\}/);
+  assert.match(lab, /Choose a price to write this sentence\./);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /annual Diluted EPS/i);
   assert.match(lesson, /This P\/E uses the price you chose and the diluted EPS the company reported/i);

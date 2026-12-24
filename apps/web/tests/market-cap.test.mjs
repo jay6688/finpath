@@ -152,21 +152,22 @@ test("Lesson 12 source keeps educational input separate from provider-backed Mar
   ]);
   const [loader, v3Lesson, labs] = await Promise.all([
     readSource("lib/v3-data-c.ts"),
-    readSource("components/v3/lesson-per-share.tsx"),
-    readSource("components/v3/price-labs.tsx"),
+    readSource("components/lessons/lesson-per-share.tsx"),
+    readSource("components/lessons/price-practice.tsx"),
   ]);
-  const lab = labs.slice(labs.indexOf("export function MarketCapLab"), labs.indexOf("/* ---------------- Lesson 14"));
+  const lab = labs.slice(labs.indexOf("export function MarketCapPractice"), labs.indexOf("/* ---------------- Lesson 14"));
   const production = `${page}\n${lesson}\n${loader}\n${lab}`;
 
   assert.match(page, /loadPerShareLesson\(\(await searchParams\)\.company, "market-cap"\)/);
   assert.match(loader, /company\.capabilities\.sharesOutstanding/);
-  assert.match(v3Lesson, /<MarketCapLab\s+key=/);
+  assert.match(v3Lesson, /<MarketCapPractice\s+key=/);
   // V3: the learner's price (●) times reported shares (■) = calculated total (▲).
   assert.match(lab, /useState\(""\)/);
-  assert.match(lab, /calculateEducationalMarketCap\(fact\.value, priceInput\)/);
-  assert.match(lab, /not \$\{name\}’s real share price/);
+  assert.match(lab, /calculateEducationalMarketCap\(fact\.value, value\)/);
+  assert.match(labs, /not \$\{name\}’s real share price/);
   assert.match(lab, /Double the price and the total doubles/);
-  assert.match(lab, /markExplored\(\["market-cap"\]\)/);
+  assert.match(lab, /<DoneStep id="market-cap" ready=\{Boolean\(result\)\}/);
+  assert.match(labs, /disabled=\{!ready \|\| done\}\s*onClick=\{\(\) => \{\s*markExplored\(\[id\]\);/);
   assert.match(lab, /Not filled in yet/);
   assert.match(lesson, /useState\(""\)/);
   assert.match(lesson, /Try a \$100\.00 educational example/);

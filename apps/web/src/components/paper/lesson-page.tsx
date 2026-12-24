@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { getAdjacentLessons, getLesson, lessonQuestionFor, type ConceptId } from "@/lib/lesson-catalog";
 
+import { shortCompanyName } from "@/components/v3/format";
+
 import styles from "./below.module.css";
 import { LessonLink } from "./lesson-link";
 import { PageTransition } from "./page-transition";
@@ -24,7 +26,6 @@ const companyAware = new Set<ConceptId>([
   "capstone",
 ]);
 
-export const shortCompanyName = (name: string) => name.replace(/,?\s+(Inc\.|Corporation)$/u, "");
 
 /** What the lesson player needs to know about its place in the course. */
 export function playerProps(id: ConceptId, company?: { slug: string; name: string } | null): {

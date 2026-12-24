@@ -276,14 +276,18 @@ test("Revenue and Revenue Growth keep independent meaningful completion triggers
   const [explorer, context, sequence] = await Promise.all([
     readSource("components/revenue-growth-explorer.tsx"),
     readSource("components/revenue-history-context.tsx"),
-    readSource("components/v3/pager.tsx"),
+    readSource("components/paper/lesson-link.tsx"),
   ]);
   const progress = markConceptsExplored(createDefaultLearningProgress(), ["revenue"]);
 
   assert.deepEqual(progress.exploredConceptIds, ["revenue"]);
   assert.match(explorer, /id=\{part === "detail" \? undefined : "revenue-growth"\}/);
   assert.match(explorer, /markExplored\(\["revenue-growth"\]\)/);
-  assert.match(sequence, /if \(completeCurrentOnNext\) markExplored\(\[conceptId\]\)/);
+  // Revenue also completes on Next; no other lesson page passes "completes".
+  assert.match(sequence, /onClick=\{\(\) => completes && markExplored\(\[completes\]\)\}/);
+  const revenue = await readSource("components/lessons/lesson-revenue.tsx");
+  assert.equal((revenue.match(/completes="/g) ?? []).length, 2);
+  assert.equal((revenue.match(/completes="revenue"/g) ?? []).length, 2);
   assert.doesNotMatch(context, /markExplored|useLearningProgress/);
   assert.doesNotMatch(explorer, /useEffect\([^]*markExplored/);
 });
@@ -311,18 +315,18 @@ test("Profit and Net Profit Margin record meaningful use without requiring corre
 
 test("Home and Learn expose derived states, real routes, and no fabricated duration", async () => {
   const [home, path, navigation, catalog] = await Promise.all([
-    readSource("components/v3/progress.tsx"),
-    readSource("components/v3/home.tsx"),
+    readSource("components/home/progress.tsx"),
+    readSource("components/home/home.tsx"),
     readSource("components/app-navigation.tsx"),
     readSource("lib/lesson-catalog.ts"),
   ]);
 
-  assert.match(home, /isHydrated \? deriveHomeRecommendation\(state\.progress\)/);
-  assert.match(home, /deriveConceptState\(lesson\.id, state\.progress\)/);
+  assert.match(home, /isHydrated \? deriveHomeRecommendation\(state\.progress\) : null/);
+  assert.match(home, /isHydrated \? deriveConceptState\(id, state\.progress\) : "pending"/);
   assert.match(home, /data-state=\{state\}/);
-  assert.match(home, /lessonParts\.map/);
+  assert.match(await readSource("components/home/lesson-list.tsx"), /lessonParts\.map/);
   assert.match(home, /Course complete/);
-  assert.match(path, /<LessonParts showGoals \/>/);
+  assert.match(path, /<LessonList large \/>/);
   assert.match(catalog, /export function lessonsInPart/);
   assert.match(catalog, /href: "\/learn\/company-analysis\/operating-cash-flow"/);
   assert.doesNotMatch(path, /href=.*More concepts coming/);

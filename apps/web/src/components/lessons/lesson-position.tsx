@@ -4,10 +4,10 @@ import {
   Block, FilingLine, Fine, KeepInMind, MoreDetail, PaperKey, Practice, Receipt, SourceLink, StepsAsText, Table, Unavailable, type Row,
 } from "@/components/paper/below";
 import { CompanySwitch } from "@/components/paper/company-choice";
-import { Folds, LessonPage, playerProps, shortCompanyName } from "@/components/paper/lesson-page";
+import { Folds, LessonPage, playerProps } from "@/components/paper/lesson-page";
 import { PaperLesson } from "@/components/paper/paper-lesson";
 import { ThreeStatementsLearning } from "@/components/three-statements-learning";
-import { apple10K, formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
+import { apple10K, formatBillions, formatDate, formatExactUsd, shortCompanyName } from "@/components/v3/format";
 import { nonCurrentSecuritiesBasis } from "@/lib/balance-sheet-learning";
 import { getLesson } from "@/lib/lesson-catalog";
 import { loadSheet, plans } from "@/lib/lesson-scenes/build";

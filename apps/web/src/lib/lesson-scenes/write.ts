@@ -1,6 +1,6 @@
 // Small helpers for writing steps: sentences with figures in them, and where
 // each figure comes from. A figure is always passed in; none is typed here.
-import { formatBillions, formatDate, formatSignedBillions } from "../../components/v3/format.ts";
+import { formatBillions, formatDate, formatSignedBillions, shortCompanyName } from "../../components/v3/format.ts";
 import type { Evidence } from "../paper-scene.ts";
 import type { LiveValue, Piece, Rich, Source } from "./types.ts";
 
@@ -81,6 +81,6 @@ export const capital = (text: string) => text.charAt(0).toUpperCase() + text.sli
 export const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** "Apple Inc." → "Apple", the way the pages name companies in a sentence. */
-export const shortName = (name: string) => name.replace(/,?\s+(Inc\.|Corporation)$/u, "");
+export const shortName = shortCompanyName;
 /** "Apple’s", also for names that end in s. */
 export const possessive = (name: string) => `${name}’s`;

@@ -26,22 +26,22 @@ const canonicalLessons = [
 ];
 
 // Lessons rebuilt in the V3 frame so far (stages A and B); the rest keep LessonShell.
-const v3Lessons = new Map([
-  ["business-model", "V3BusinessModelLesson"],
-  ["revenue", "V3RevenueLesson"],
-  ["revenue-growth", "V3GrowthLesson"],
-  ["profit", "V3ProfitLesson"],
-  ["net-profit-margin", "V3MarginLesson"],
-  ["operating-cash-flow", "V3OperatingCashLesson"],
-  ["investing-financing-cash-flow", "V3ActivityLesson"],
-  ["free-cash-flow", "V3FreeCashLesson"],
-  ["balance-sheet", "V3BalanceSheetLesson"],
-  ["cash-and-debt", "V3CashDebtLesson"],
-  ["three-statements-connect", "V3ThreeStatementsLesson"],
-  ["eps-and-share-count", "V3EpsLesson"],
-  ["market-cap", "V3MarketCapLesson"],
-  ["pe-ratio", "V3PeLesson"],
-  ["capstone", "V3CheckupLesson"],
+const lessonPages = new Map([
+  ["business-model", "BusinessModelLesson"],
+  ["revenue", "RevenueLesson"],
+  ["revenue-growth", "GrowthLesson"],
+  ["profit", "ProfitLesson"],
+  ["net-profit-margin", "MarginLesson"],
+  ["operating-cash-flow", "OperatingCashLesson"],
+  ["investing-financing-cash-flow", "ActivityLesson"],
+  ["free-cash-flow", "FreeCashLesson"],
+  ["balance-sheet", "BalanceSheetLesson"],
+  ["cash-and-debt", "CashDebtLesson"],
+  ["three-statements-connect", "ThreeStatementsLesson"],
+  ["eps-and-share-count", "EpsLesson"],
+  ["market-cap", "MarketCapLesson"],
+  ["pe-ratio", "PeLesson"],
+  ["capstone", "CheckupLesson"],
 ]);
 
 test("all fifteen concepts have canonical Learn pages with learning identity", async () => {
@@ -49,8 +49,8 @@ test("all fifteen concepts have canonical Learn pages with learning identity", a
 
   for (const [slug, title] of canonicalLessons) {
     const page = await readSource(`app/learn/company-analysis/${slug}/page.tsx`);
-    if (v3Lessons.has(slug)) {
-      assert.match(page, new RegExp(`<${v3Lessons.get(slug)}`));
+    if (lessonPages.has(slug)) {
+      assert.match(page, new RegExp(`<${lessonPages.get(slug)}`));
     } else {
       assert.match(page, new RegExp(`conceptId=["']${slug}["']`));
       assert.match(page, /<LessonShell/);
@@ -62,18 +62,20 @@ test("all fifteen concepts have canonical Learn pages with learning identity", a
 
 test("lesson frame expresses Learn hierarchy, ordered navigation, and company-preserving links", async () => {
   const [ui, pager, catalog] = await Promise.all([
-    readSource("components/v3/ui.tsx"),
-    readSource("components/v3/pager.tsx"),
+    readSource("components/paper/paper-lesson.tsx"),
+    readSource("components/paper/lesson-page.tsx"),
     readSource("lib/lesson-catalog.ts"),
   ]);
 
-  assert.match(ui, /<Link href="\/learn">Learn<\/Link>/);
-  assert.match(ui, /Part \$\{part\.number\}: \$\{part\.question\}/);
-  assert.match(ui, /Lesson \{lesson\.number\} of \{lessonCatalog\.length\}/);
-  assert.match(pager, /getAdjacentLessons\(conceptId\)/);
-  assert.match(pager, /← Lesson \{previous\.number\}/);
-  assert.match(pager, /Lesson \{next\.number\} →/);
-  assert.match(pager, /companyAwareLessons\.has\(lesson\.id\) \? `\$\{lesson\.href\}\$\{query\}` : lesson\.href/);
+  // The card names the lesson; the mat colour names its part; the header keeps a way back to Learn.
+  assert.match(ui, /`Lesson \$\{lesson\.number\} of 15 · \$\{lesson\.title\}`/);
+  assert.match(pager, /data-part=\{lesson\.part \?\? 6\}/);
+  assert.match(await readSource("components/app-navigation.tsx"), /href: "\/learn"/);
+  assert.match(pager, /getAdjacentLessons\(id\)/);
+  assert.match(pager, /← Lesson \{previous\.number\}: \{previous\.question\}/);
+  assert.match(pager, /Next: lesson \{next\.number\}/);
+  assert.match(pager, /const slugFor = \(target: ConceptId\) => \(companyAware\.has\(target\) \? companySlug : undefined\);/);
+  assert.match(await readSource("components/paper/lesson-link.tsx"), /href=\{slug \? `\$\{href\}\?company=\$\{slug\}` : href\}/);
 
   for (const [slug] of canonicalLessons) {
     assert.match(catalog, new RegExp(`/learn/company-analysis/${slug}`));
@@ -112,10 +114,10 @@ test("former company lesson routes permanently redirect to canonical Learn route
 test("Explore remains company research and provides deliberate Learn links", async () => {
   const [page, company] = await Promise.all([
     readSource("app/company/[ticker]/page.tsx"),
-    readSource("components/v3/explore.tsx"),
+    readSource("components/company/company.tsx"),
   ]);
 
-  assert.match(page, /<V3Explore/);
+  assert.match(page, /<CompanyPage data=\{data\} \/>/);
   assert.match(company, /href="\/explore">Explore</);
   assert.match(company, /Explore<\/Link>/);
   assert.match(company, /\/learn\/company-analysis\/revenue\$\{q\}/);

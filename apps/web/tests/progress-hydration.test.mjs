@@ -77,7 +77,7 @@ test("blocked localStorage resolves to the honest default only after the read at
 test("the provider exposes one readiness contract shared by Home and Learn", async () => {
   const [provider, progress] = await Promise.all([
     readSource("components/learning-progress-provider.tsx"),
-    readSource("components/v3/progress.tsx"),
+    readSource("components/home/progress.tsx"),
   ]);
 
   assert.match(provider, /createPendingLearningProgressState/);
@@ -93,14 +93,14 @@ test("the provider exposes one readiness contract shared by Home and Learn", asy
 
 test("progress-sensitive surfaces render neutral pending copy before deriving claims", async () => {
   const [home, learn] = await Promise.all([
-    readSource("components/v3/progress.tsx"),
-    readSource("components/v3/progress.tsx"),
+    readSource("components/home/progress.tsx"),
+    readSource("components/home/progress.tsx"),
   ]);
 
   // V3 Home and Learn share one progress module with neutral pending copy.
   assert.match(home, /Reading your progress…/);
   assert.match(home, /isHydrated \? deriveHomeRecommendation/);
-  assert.match(learn, /if \(!recommendation\)[^]*Open the course/);
+  assert.match(learn, /!recommendation\s*\? "Open the course"/);
   assert.match(learn, /state\.isHydrated &&[^]*every/);
   for (const consumer of [home, learn]) {
     assert.doesNotMatch(consumer, /shimmer|animate-pulse/i);

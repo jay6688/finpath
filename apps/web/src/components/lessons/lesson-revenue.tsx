@@ -3,9 +3,9 @@ import {
   Block, FilingLine, Fine, KeepInMind, MoreDetail, NewerFilingNote, PaperKey, Practice, Receipt, SourceLink, StepsAsText, Table, Unavailable, type Row,
 } from "@/components/paper/below";
 import { ChosenLesson, CompanyScope, CompanySwitch, ForCompany } from "@/components/paper/company-choice";
-import { Folds, LessonPage, playerProps, shortCompanyName } from "@/components/paper/lesson-page";
+import { Folds, LessonPage, playerProps } from "@/components/paper/lesson-page";
 import { PaperLesson } from "@/components/paper/paper-lesson";
-import { dataStateLabel, formatBillions, formatDate, formatExactUsd } from "@/components/v3/format";
+import { dataStateLabel, formatBillions, formatDate, formatExactUsd, shortCompanyName } from "@/components/v3/format";
 import type { AnnualFinancialFact } from "@/lib/api";
 import { formatRevenueGrowthRate, type RevenueGrowthRow } from "@/lib/history-insight";
 import { getLesson } from "@/lib/lesson-catalog";

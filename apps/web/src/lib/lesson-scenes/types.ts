@@ -2,7 +2,7 @@
 // one or two sentences, one button and one change on the desk.
 import type { Evidence, Scene } from "../paper-scene.ts";
 
-/** The same shape as components/v3/motion.tsx's Provenance. */
+/** What a figure's popover shows about where it came from. */
 export type Source = { role: string; lines: string[]; href?: string; hrefLabel?: string };
 
 /** Values that depend on what the learner did; filled in by live.ts. */

@@ -207,10 +207,10 @@ test("Business Model is lesson 1 in V3 and continues to Revenue", () => {
 test("Lesson 14 renders every Revenue path, separates reporting structure, and completes only on check submission", async () => {
   const [page, v3Lesson, data, lesson, navigation, api] = await Promise.all([
     readSource("app/learn/company-analysis/business-model/page.tsx"),
-    readSource("components/v3/lesson-business-model.tsx"),
+    readSource("components/lessons/lesson-business-model.tsx"),
     readSource("lib/v3-data.ts"),
     readSource("components/business-model-learning.tsx"),
-    readSource("components/v3/pager.tsx"),
+    readSource("components/paper/lesson-page.tsx"),
     readSource("lib/api.ts"),
   ]);
   const production = `${page}\n${v3Lesson}\n${lesson}`;
@@ -220,8 +220,8 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
   assert.match(page, /loadBusinessModel/);
   assert.match(data, /resolveCompanyQuery\(query, companies\)/);
   assert.match(data, /getBusinessModelProfile/);
-  assert.match(v3Lesson, /<CompanySwitcher/);
-  assert.match(v3Lesson, /<WorkItThrough[^]*<BusinessModelLearning key=/);
+  assert.match(v3Lesson, /<CompanySwitch companies=\{data\.companies\} selected=\{company\}/);
+  assert.match(v3Lesson, /<Practice [^]*<BusinessModelLearning key=/);
   assert.doesNotMatch(lesson, /getSupportedCompanies|getCompanyFacts|FinPathApiError/);
   assert.match(navigation, /"business-model"/);
   assert.match(lesson, /How does this company turn what it offers into Revenue\?/);
@@ -258,7 +258,7 @@ test("Lesson 14 renders every Revenue path, separates reporting structure, and c
 });
 
 test("Explore links all reviewed companies to the same company-preserving lesson", async () => {
-  const explore = await readSource("components/v3/explore.tsx");
+  const explore = await readSource("components/company/company.tsx");
   assert.match(explore, /\/learn\/company-analysis\/business-model\$\{q\}/);
   assert.match(explore, /How it gets paid/);
 });
