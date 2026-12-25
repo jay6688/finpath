@@ -2,7 +2,10 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
 
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 class SharesOutstandingUnavailableError(ValueError):
@@ -102,8 +105,8 @@ SHARES_OUTSTANDING_PROFILES = {
 def extract_shares_outstanding(
     company_facts: dict[str, Any], *, cik: str, fiscal_year: int
 ) -> ReportedSharesOutstanding:
+    require_company_facts_cik(company_facts, cik, SharesOutstandingUnavailableError)
     normalized_cik = cik.zfill(10)
-    _require_company_cik(company_facts, normalized_cik)
     profile = _profile_for(normalized_cik, fiscal_year)
 
     try:
@@ -184,19 +187,6 @@ def _profile_for(cik: str, fiscal_year: int) -> SharesOutstandingProfile:
         raise SharesOutstandingUnavailableError(
             f"Shares-outstanding profile for CIK {cik} FY{fiscal_year} is unavailable."
         ) from None
-
-
-def _require_company_cik(company_facts: dict[str, Any], expected_cik: str) -> None:
-    try:
-        payload_cik = str(int(company_facts["cik"])).zfill(10)
-    except (KeyError, TypeError, ValueError):
-        raise SharesOutstandingUnavailableError(
-            "Company Facts does not contain a valid company CIK."
-        ) from None
-    if payload_cik != expected_cik:
-        raise SharesOutstandingUnavailableError(
-            "Company Facts does not match the reviewed company CIK."
-        )
 
 
 def _matches_reviewed_instant(

@@ -6,7 +6,7 @@
 GET /v1/companies/{ticker}/overview
 ```
 
-The infrastructure accepts a normalized ticker and performs a general ticker-to-CIK lookup. During V0, only `AAPL` is guaranteed by the product and integration-test suite.
+The ticker must be in the reviewed registry (`apps/api/app/domain/company_registry.py`), which holds each company's CIK. SEC's ticker list is not used.
 
 ## Response responsibilities
 
@@ -87,9 +87,17 @@ https://www.sec.gov/Archives/edgar/data/{CIK without leading zeroes}/{accession 
 
 The pipeline links to the official filing index and never guesses a company-controlled primary-document filename.
 
+## Company identity
+
+All six company endpoints (Revenue history, income statement, cash flow, balance
+sheet, earnings per share, shares outstanding) compare the `cik` inside the
+Company Facts file with the registry's CIK before reading any figure. A file with
+another CIK, or none, is an error: no figure is returned and the file is not cached.
+
 ## Cache status
 
-- `live`: this request retrieved the payload from SEC and stored it.
+- `live`: the payload was retrieved from SEC for this request and stored. Requests
+  that wait for the same download all report `live`.
 - `cached`: the payload was within its fresh TTL and no SEC call was made.
 - `stale`: SEC refresh failed and a still-eligible last-known public payload was used.
 

@@ -1,5 +1,4 @@
-from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
 from app.domain.balance_sheet import (
     BalanceSheetUnavailableError,
@@ -46,8 +45,6 @@ class CompanyNotFoundError(LookupError):
 
 
 class SecDataSource(Protocol):
-    async def get_ticker_map(self) -> SecPayload: ...
-
     async def get_company_facts(self, cik: str) -> SecPayload: ...
 
     async def get_filing_facts(
@@ -55,30 +52,23 @@ class SecDataSource(Protocol):
     ) -> SecPayload: ...
 
 
-@dataclass(frozen=True)
-class CompanyMatch:
-    ticker: str
-    name: str
-    cik: str
-
-
 class CompanyOverviewService:
     def __init__(self, sec: SecDataSource) -> None:
         self.sec = sec
 
     async def get_overview(self, ticker: str) -> CompanyOverviewResponse:
-        company, profile = await self._resolve_company(ticker)
+        company = _resolve_company(ticker)
         facts_payload = await self.sec.get_company_facts(company.cik)
         revenue = extract_annual_revenue(
             facts_payload.payload,
             cik=company.cik,
-            profile=profile.revenue_profile,
+            profile=company.revenue_profile,
         )
 
         return CompanyOverviewResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             metric=MetricMetadata(
@@ -107,8 +97,8 @@ class CompanyOverviewService:
         ticker: str,
         fiscal_year: int,
     ) -> CompanyIncomeStatementResponse:
-        company, profile = await self._resolve_company(ticker)
-        if not profile.is_reviewed("income_statement", fiscal_year):
+        company = _resolve_company(ticker)
+        if not company.is_reviewed("income_statement", fiscal_year):
             raise IncomeStatementUnavailableError(
                 "Income statement profile for "
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
@@ -123,7 +113,7 @@ class CompanyOverviewService:
         return CompanyIncomeStatementResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             statement=statement,
@@ -138,8 +128,8 @@ class CompanyOverviewService:
         ticker: str,
         fiscal_year: int,
     ) -> CompanyCashFlowStatementResponse:
-        company, profile = await self._resolve_company(ticker)
-        if not profile.is_reviewed("cash_flow", fiscal_year):
+        company = _resolve_company(ticker)
+        if not company.is_reviewed("cash_flow", fiscal_year):
             raise CashFlowStatementUnavailableError(
                 "Cash flow statement profile for "
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
@@ -170,7 +160,7 @@ class CompanyOverviewService:
         return CompanyCashFlowStatementResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             statement=statement,
@@ -185,8 +175,8 @@ class CompanyOverviewService:
         ticker: str,
         fiscal_year: int,
     ) -> CompanyBalanceSheetResponse:
-        company, profile = await self._resolve_company(ticker)
-        if not profile.is_reviewed("balance_sheet", fiscal_year):
+        company = _resolve_company(ticker)
+        if not company.is_reviewed("balance_sheet", fiscal_year):
             raise BalanceSheetUnavailableError(
                 "Balance Sheet profile for "
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
@@ -201,7 +191,7 @@ class CompanyOverviewService:
         return CompanyBalanceSheetResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             statement=statement,
@@ -216,8 +206,8 @@ class CompanyOverviewService:
         ticker: str,
         fiscal_year: int,
     ) -> CompanyEarningsPerShareResponse:
-        company, profile = await self._resolve_company(ticker)
-        if not profile.is_reviewed("earnings_per_share", fiscal_year):
+        company = _resolve_company(ticker)
+        if not company.is_reviewed("earnings_per_share", fiscal_year):
             raise EarningsPerShareUnavailableError(
                 "Earnings per share profile for "
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
@@ -231,7 +221,7 @@ class CompanyOverviewService:
         return CompanyEarningsPerShareResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             statement=statement,
@@ -246,8 +236,8 @@ class CompanyOverviewService:
         ticker: str,
         fiscal_year: int,
     ) -> CompanySharesOutstandingResponse:
-        company, profile = await self._resolve_company(ticker)
-        if not profile.is_reviewed("shares_outstanding", fiscal_year):
+        company = _resolve_company(ticker)
+        if not company.is_reviewed("shares_outstanding", fiscal_year):
             raise SharesOutstandingUnavailableError(
                 "Shares-outstanding profile for "
                 f"CIK {company.cik} FY{fiscal_year} is unavailable."
@@ -261,7 +251,7 @@ class CompanyOverviewService:
         return CompanySharesOutstandingResponse(
             company=CompanyIdentity(
                 ticker=company.ticker,
-                name=company.name,
+                name=company.display_name,
                 cik=company.cik,
             ),
             fact=ReportedSharesOutstandingFact(
@@ -286,46 +276,11 @@ class CompanyOverviewService:
             ),
         )
 
-    async def _resolve_company(
-        self, identifier: str
-    ) -> tuple[CompanyMatch, SupportedCompany]:
-        try:
-            profile = require_supported_company(identifier)
-        except LookupError as error:
-            raise CompanyNotFoundError(str(error)) from error
 
-        ticker_payload = await self.sec.get_ticker_map()
-        sec_company = find_company(ticker_payload.payload, profile.ticker)
-        if sec_company.cik != profile.cik:
-            raise CompanyNotFoundError(
-                f"SEC identity for {profile.ticker} does not match its reviewed profile."
-            )
-
-        return (
-            CompanyMatch(
-                ticker=profile.ticker,
-                name=profile.display_name,
-                cik=profile.cik,
-            ),
-            profile,
-        )
-
-
-def find_company(ticker_map: dict[str, Any], ticker: str) -> CompanyMatch:
-    for entry in ticker_map.values():
-        if not isinstance(entry, dict):
-            continue
-        if str(entry.get("ticker", "")).upper() != ticker:
-            continue
-
-        try:
-            cik = str(int(entry["cik_str"])).zfill(10)
-            name = str(entry["title"])
-        except (KeyError, TypeError, ValueError) as error:
-            raise CompanyNotFoundError(
-                f"SEC ticker entry for {ticker} is incomplete."
-            ) from error
-
-        return CompanyMatch(ticker=ticker, name=name, cik=cik)
-
-    raise CompanyNotFoundError(f"Ticker {ticker} was not found in the SEC map.")
+def _resolve_company(ticker: str) -> SupportedCompany:
+    """The registry holds the reviewed CIK. Each statement then checks that the
+    Company Facts file it reads carries that same CIK."""
+    try:
+        return require_supported_company(ticker)
+    except LookupError as error:
+        raise CompanyNotFoundError(str(error)) from error

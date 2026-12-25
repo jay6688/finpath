@@ -1,18 +1,59 @@
 import asyncio
+from dataclasses import replace
 from decimal import Decimal
 
-from app.domain.company_service import CompanyOverviewService, find_company
+import pytest
+
+from app.domain.balance_sheet import BalanceSheetUnavailableError
+from app.domain.cash_flow_statement import CashFlowStatementUnavailableError
+from app.domain.company_service import CompanyNotFoundError, CompanyOverviewService
+from app.domain.earnings_per_share import EarningsPerShareUnavailableError
 from app.domain.income_statement import IncomeStatementUnavailableError
-from tests.fixture_loader import FixtureSecDataSource, load_sec_fixture
+from app.domain.revenue import RevenueUnavailableError
+from app.domain.shares_outstanding import SharesOutstandingUnavailableError
+from tests.fixture_loader import FixtureSecDataSource
 
 
-def test_general_ticker_lookup_is_not_hardcoded_to_apple() -> None:
-    ticker_map = load_sec_fixture("company_tickers.json")
+class FactsWithCik(FixtureSecDataSource):
+    """Apple's real figures under another `cik`, or under none."""
 
-    microsoft = find_company(ticker_map, "MSFT")
+    def __init__(self, cik: object) -> None:
+        self.cik = cik
 
-    assert microsoft.cik == "0000789019"
-    assert microsoft.name == "Microsoft Corporation"
+    async def get_company_facts(self, cik: str):
+        facts = await super().get_company_facts(cik)
+        return replace(facts, payload={**facts.payload, "cik": self.cik})
+
+
+@pytest.mark.parametrize(
+    ("statement", "error"),
+    [
+        ("overview", RevenueUnavailableError),
+        ("income_statement", IncomeStatementUnavailableError),
+        ("cash_flow_statement", CashFlowStatementUnavailableError),
+        ("balance_sheet", BalanceSheetUnavailableError),
+        ("earnings_per_share", EarningsPerShareUnavailableError),
+        ("shares_outstanding", SharesOutstandingUnavailableError),
+    ],
+)
+def test_every_statement_refuses_a_company_facts_file_of_another_company(
+    statement, error
+) -> None:
+    def read(sec: FixtureSecDataSource):
+        years = () if statement == "overview" else (2026,)
+        service = CompanyOverviewService(sec)
+        return asyncio.run(getattr(service, f"get_{statement}")("AAPL", *years))
+
+    assert read(FactsWithCik(320193)).company.cik == "0000320193"
+    with pytest.raises(error, match="does not match the reviewed company CIK"):
+        read(FactsWithCik(789019))
+    with pytest.raises(error, match="does not contain a valid company CIK"):
+        read(FactsWithCik(None))
+
+
+def test_a_company_outside_the_registry_is_not_found() -> None:
+    with pytest.raises(CompanyNotFoundError):
+        asyncio.run(CompanyOverviewService(FixtureSecDataSource()).get_overview("TSLA"))
 
 
 def test_fixture_pipeline_produces_serializable_aapl_api_response() -> None:

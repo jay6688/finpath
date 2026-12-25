@@ -10,7 +10,10 @@ from app.schemas.company import (
     DerivedBalanceSheetMeasure,
     ReportedBalanceSheetLine,
 )
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 ANNUAL_FORMS = {"10-K", "10-K/A"}
@@ -280,18 +283,7 @@ BALANCE_SHEET_PROFILES = {
 def extract_balance_sheet(
     company_facts: dict[str, Any], *, cik: str, fiscal_year: int
 ) -> BalanceSheet:
-    normalized_cik = cik.zfill(10)
-    try:
-        payload_cik = str(int(company_facts["cik"])).zfill(10)
-    except (KeyError, TypeError, ValueError):
-        raise BalanceSheetUnavailableError(
-            "Company Facts does not contain a valid company CIK."
-        ) from None
-    if payload_cik != normalized_cik:
-        raise BalanceSheetUnavailableError(
-            "Company Facts does not match the reviewed company CIK."
-        )
-
+    require_company_facts_cik(company_facts, cik, BalanceSheetUnavailableError)
     profile = _profile_for(cik=cik, fiscal_year=fiscal_year)
     assets = _reported_line(company_facts, profile.assets, profile.context)
     liabilities = _liabilities_line(

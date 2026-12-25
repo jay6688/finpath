@@ -38,7 +38,6 @@ Configure these environment variables for Production and Preview:
 SEC_USER_AGENT=<project name and real project contact>
 SEC_REQUESTS_PER_SECOND=2
 SEC_COMPANY_FACTS_TTL_SECONDS=21600
-SEC_TICKER_MAP_TTL_SECONDS=86400
 SEC_STALE_IF_ERROR_SECONDS=604800
 SEC_CACHE_PATH=/tmp/finpath-sec-cache.sqlite3
 FINPATH_API_DOCS_ENABLED=false

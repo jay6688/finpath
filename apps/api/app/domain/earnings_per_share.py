@@ -10,7 +10,10 @@ from app.schemas.company import (
     ReportedEarningsPerShare,
     ReportedWeightedAverageShares,
 )
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 class EarningsPerShareUnavailableError(ValueError):
@@ -154,8 +157,8 @@ EPS_PROFILES = {
 def extract_earnings_per_share(
     company_facts: dict[str, Any], *, cik: str, fiscal_year: int
 ) -> EarningsPerShareStatement:
+    require_company_facts_cik(company_facts, cik, EarningsPerShareUnavailableError)
     normalized_cik = cik.zfill(10)
-    _require_company_cik(company_facts, normalized_cik)
     profile = _profile_for(normalized_cik, fiscal_year)
 
     numerator, numerator_label = _reported_value(
@@ -248,19 +251,6 @@ def extract_earnings_per_share(
         basicVerification=basic_verification,
         dilutedVerification=diluted_verification,
     )
-
-
-def _require_company_cik(company_facts: dict[str, Any], expected_cik: str) -> None:
-    try:
-        payload_cik = str(int(company_facts["cik"])).zfill(10)
-    except (KeyError, TypeError, ValueError):
-        raise EarningsPerShareUnavailableError(
-            "Company Facts does not contain a valid company CIK."
-        ) from None
-    if payload_cik != expected_cik:
-        raise EarningsPerShareUnavailableError(
-            "Company Facts does not match the reviewed company CIK."
-        )
 
 
 def _profile_for(cik: str, fiscal_year: int) -> EarningsPerShareProfile:

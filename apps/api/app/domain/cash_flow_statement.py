@@ -13,7 +13,10 @@ from app.schemas.company import (
     CashFlowStatementLineRole,
     CashMovement,
 )
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 ANNUAL_FORMS = {"10-K", "10-K/A"}
@@ -479,6 +482,7 @@ def extract_cash_flow_statement(
     filing_facts: dict[str, Any] | None = None,
 ) -> CashFlowStatement:
     statement_spec = _statement_spec_for(cik=cik, fiscal_year=fiscal_year)
+    require_company_facts_cik(company_facts, cik, CashFlowStatementUnavailableError)
     operating_total_spec = statement_spec.sections[0].lines[-1]
     anchor_facts, _ = _facts_for_tag(company_facts, operating_total_spec.taxonomy_tag)
     anchor = _select_anchor(anchor_facts, fiscal_year=fiscal_year)

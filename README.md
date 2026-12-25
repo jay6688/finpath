@@ -17,7 +17,7 @@ are kept under **Practice more** and **More detail**. The lessons and their data
 include:
 
 - a runnable Next.js product shell and real-data Apple company page;
-- a FastAPI company endpoint backed by SEC ticker and Company Facts data;
+- a FastAPI company endpoint backed by SEC Company Facts data;
 - annual Revenue normalization with complete filing provenance;
 - a progressive FY2026 Profit lesson backed by one coherent SEC filing context;
 - exact income-statement reconciliation from Total net sales to Net income;
