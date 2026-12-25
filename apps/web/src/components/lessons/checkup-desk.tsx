@@ -341,7 +341,7 @@ export function CheckupDesk({
             </button>
           </p>
         ) : null}
-        <div className={styles.foot}>
+        <div data-foot="" className={styles.foot}>
           {step === DONE ? (
             <Link ref={onward} className={styles.action} href="/explore">
               Try another company <Icon name="next" />

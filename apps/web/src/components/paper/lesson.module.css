@@ -313,8 +313,8 @@
   .card[data-asking] { max-height: calc(max(100svh, 640px) - var(--header) - 130px); }
 
   /* A reply came up (steady-desk.ts), or the whole checkup sheet lies on the desk
-     (lesson 15's last two steps): the page gets longer, nothing scrolls inside it,
-     and the button stays at the bottom of the screen. */
+     (lesson 15's last two steps): the page gets longer and nothing scrolls inside it.
+     The button stays at the bottom of the screen, except on those two steps. */
   .lesson[data-unanswered] [data-reply] { display: none; }
   /* Measured and set in one go: reduced motion gives everything a 0.01ms transition, and that would be measured halfway. */
   .lesson, .stageSpace, .card, .foot, .reply { transition: none !important; }
@@ -322,6 +322,8 @@
   .lesson:is([data-grown], [data-long]):not([data-home]) .card { flex: 1 0 auto; max-height: none; overflow: visible; }
   .lesson[data-grown]:not([data-home]) .stageSpace { flex: none; height: var(--desk); }
   .lesson[data-long] .stageSpace { flex: none; }
+  /* The sheet fills the screen here. A button stuck under it would hide the card's first words, which say what is left to do: it comes at the end of the card. */
+  .lesson[data-long] .foot { position: static; }
   .lesson[data-long] [data-stage] { min-height: 146px; } /* until paper-stage.tsx has measured the sheet */
 
   .lesson:not([data-home]) .card .number { display: none; }

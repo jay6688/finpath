@@ -309,7 +309,7 @@ export function activityPlan(input: {
         id: "had",
         like: ["finance", "invest"],
         say: [say`${name} started the year with ${billions(beginning, "reported", beginSource)} in cash. It used ${billions(had, "reported", changeSource)} of that, and now the strip is long enough.`],
-          button: "Cut off financing",
+        button: "Cut off financing",
         icon: "cut",
         scene: {
           ...base,
@@ -325,7 +325,7 @@ export function activityPlan(input: {
         id: "end",
         like: ["finance"],
         say: [say`Nothing is left. Over the year ${name}’s cash fell by ${billions(had, "reported", changeSource)}, and ${name} reports the same number.${exchangeText(change)}`],
-          told: right === 1 || right === 2,
+        told: right === 1 || right === 2,
         button: "Check yourself",
         scene: end,
       },
@@ -364,7 +364,7 @@ export function activityPlan(input: {
         say: [
           say`${barelyVisible(change, cash) ? "A sliver is left" : "What’s left"}: ${billions(change, "reported", changeSource)}. That is how much ${name}’s cash grew over the year. ${name} reports the same number.${exchangeText(change)}`,
         ],
-          button: "Check yourself",
+        button: "Check yourself",
         scene: end,
       },
     ];

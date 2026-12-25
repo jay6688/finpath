@@ -112,7 +112,9 @@ format, hydration, completion semantics or previous/next routing.
   no step sets the note by hand. EPS and P/E keep two decimals.
 - Phones (under 900px): desk and card share one screen. An answer never changes
   the desk; the page gets longer (`components/paper/steady-desk.ts`). Lesson 15's
-  last two steps show the whole sheet at normal size with the card after it.
+  last two steps show the whole sheet at normal size with the card after it. The
+  button sticks to the bottom of the screen, except on those two steps, where it
+  comes at the end of the card.
 - Every "we don't have this" message carries `data-unavailable`.
 - Paper carries evidence meaning: white paper ■ reported, blue paper ▲ worked out
   by FinPath, orange ● "you chose it", dashed outline ○ not available. Orange is

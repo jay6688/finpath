@@ -41,7 +41,9 @@ Under 900px the desk lies above the card and both fit one screen.
   stays at the bottom of the screen, and the page moves just enough to show the
   explanation.
 - **Lesson 15's last two steps are a long page.** The sheet is shown whole at normal
-  size, seen from its top, and the card with the button follows it. Lines 1 to 5
+  size, seen from its top, and the card follows it. Here the button does not stick
+  to the bottom of the screen but comes at the end of the card, so the first thing
+  under the sheet is the sentence that says what is left to do. Lines 1 to 5
   still go one at a time on one screen. From 900px the sheet shrinks to fit the desk.
 - A label next to its own strip keeps 12px from every other strip at that height;
   closer, it reads as the other one's name.

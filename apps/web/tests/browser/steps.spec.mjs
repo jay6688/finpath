@@ -122,6 +122,38 @@ test("a wrong check answer explains itself and does not let the lesson end; the 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("finpath.learning-progress"))?.exploredConceptIds)).toEqual(["profit"]);
 });
 
+test("lesson 15 at 412x740: the card's first words show under the sheet, and the button waits at the end of the card", async ({ page }) => {
+  await still(page);
+  await page.setViewportSize({ width: 412, height: 740 });
+  await open(page, lessonHref("capstone"));
+  await page.locator("[data-stage][data-ready]").waitFor();
+  const firstWords = { finish: "One last look before you tear it off.", say: "That is your checkup." };
+  const seen = [];
+  await playLesson(page, async (step, after) => {
+    if (after) return;
+    await settled(page);
+    const got = await page.evaluate(() => {
+      const words = document.querySelector("[data-lesson-card] [data-step] p");
+      const { left, right, top, bottom } = words.getBoundingClientRect();
+      const foot = document.querySelector("[data-foot]");
+      // What a finger would hit there: the words themselves, not something on top of them.
+      const onTop = [top + 3, bottom - 3].every((y) => words.contains(document.elementFromPoint((left + right) / 2, y)));
+      return { text: words.innerText, scrollY, top, bottom, onTop, foot: getComputedStyle(foot).position, footTop: foot.getBoundingClientRect().top, sheet: document.querySelector("[data-kind='report']").getBoundingClientRect().bottom };
+    });
+    // Every other step keeps the button at the bottom of the screen.
+    if (!firstWords[step]) return expect(got.foot, step).toBe("sticky");
+    seen.push(step);
+    expect(got.text, step).toContain(firstWords[step]);
+    expect(got.foot, step).toBe("static");
+    expect(got.scrollY, step).toBe(0);
+    expect(got.top, step).toBeGreaterThan(got.sheet);
+    expect(got.bottom, step).toBeLessThanOrEqual(740);
+    expect(got.onTop, step).toBe(true);
+    expect(got.footTop, step).toBeGreaterThanOrEqual(got.bottom);
+  });
+  expect(seen).toEqual(["finish", "say"]);
+});
+
 /** The desk and every word on it, measured from the top of the desk. */
 const deskNow = (page) => page.evaluate(() => {
   const stage = document.querySelector("[data-stage]");
