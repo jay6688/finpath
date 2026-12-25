@@ -152,10 +152,10 @@ function FourPapers({ data }: { data: HomeData }) {
       <h2 id="home-papers">The paper tells you where a number came from</h2>
       <p className={styles.lead}>The same four kinds of paper in every lesson, so you always know who is speaking.</p>
       <div className={styles.keys}>
-        <Key paper="reported" name="Net income" value={income ? `■ ${formatBillions(income.lines["net-income"])}` : "■"} title="White: the company">
+        <Key paper="reported" name="■ Net income" value={income ? formatBillions(income.lines["net-income"]) : "—"} title="White: the company">
           Printed in its annual filing to the US regulator.
         </Key>
-        <Key paper="calculated" name="Sales growth" value={growth ? `▲ ${formatRevenueGrowthRate(growth.percentageChange)}` : "▲"} title="Blue: FinPath">
+        <Key paper="calculated" name="▲ Sales growth" value={growth ? formatRevenueGrowthRate(growth.percentageChange) : "—"} title="Blue: FinPath">
           Worked out from the company’s numbers. The working is always shown.
         </Key>
         <Key paper="yours" name="● You guessed" value="$50" title="Orange: you">

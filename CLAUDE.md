@@ -107,7 +107,12 @@ format, hydration, completion semantics or previous/next routing.
   then rounded. Figures that don't add up on screen get `roundedSumNote`,
   `roundedGapNote` or `unroundedGapNote` (`components/v3/format.ts`) with
   `data-rounding-note`; `tests/browser/rounding.spec.mjs` fails when one is
-  missing. EPS and P/E keep two decimals.
+  missing. On a lesson card the note is worked out from the printed figures
+  (`lesson-scenes/rounding.ts`): a lesson only lists what adds up to what, and
+  no step sets the note by hand. EPS and P/E keep two decimals.
+- Phones (under 900px): desk and card share one screen. An answer never changes
+  the desk; the page gets longer (`components/paper/steady-desk.ts`). Lesson 15's
+  last two steps show the whole sheet at normal size with the card after it.
 - Every "we don't have this" message carries `data-unavailable`.
 - Paper carries evidence meaning: white paper ■ reported, blue paper ▲ worked out
   by FinPath, orange ● "you chose it", dashed outline ○ not available. Orange is

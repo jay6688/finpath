@@ -40,13 +40,25 @@ export async function answer(page) {
   return true;
 }
 
-/** Calls `look` on every step, and once more after the step is answered. Stops on the last one. */
+/** Answers a check question wrongly, so its explanation comes up. Says whether there was one. */
+export async function answerWrong(page) {
+  if ((await stepId(page)) !== "check") return false;
+  const answers = card(page).getByRole("group", { name: "Answers" }).getByRole("button");
+  for (let index = 0; index < (await answers.count()); index += 1) {
+    await answers.nth(index).click();
+    if (await action(page).getAttribute("aria-disabled")) return true;
+  }
+  throw new Error("Every answer is right.");
+}
+
+/** Calls `look` on every step, after a wrong answer, and once the step is answered. Stops on the last one. */
 export async function playLesson(page, look = async () => {}) {
   for (let count = 0; count < 12; count += 1) {
     const step = await stepId(page);
     await look(step);
     if (!(await action(page).count())) return;
-    if (await answer(page)) await look(step);
+    if (await answerWrong(page)) await look(step, "wrong");
+    if (await answer(page)) await look(step, "answered");
     await action(page).click();
     await page.waitForFunction((before) => document.querySelector("[data-lesson-card] [data-step]")?.getAttribute("data-step") !== before, step);
   }
@@ -77,14 +89,27 @@ export function layoutProblems() {
       texts.push({
         text: node.data.trim(), left: box.left, right: box.right, top: box.top + spare, bottom: box.bottom - spare,
         item: parent.closest("[data-item]")?.dataset.item ?? "ruler", size: parseFloat(getComputedStyle(parent).fontSize),
+        outside: Boolean(parent.closest("[data-label]:not([data-place='inside'])")),
       });
     }
   }
+  const strips = [...stage.querySelectorAll("[data-item]:not([data-leaving])")]
+    .filter((item) => ["strip", "unchecked", "waiting"].includes(item.dataset.kind))
+    .map((item) => ({ item: item.dataset.item, ...["left", "right", "top", "bottom"].reduce((box, side) => ({ ...box, [side]: item.getBoundingClientRect()[side] }), {}) }));
   // The checkup sheet is a page of running text: only its size and width matter.
   const onSheet = (text) => text.item === "report:report";
   for (const [index, a] of texts.entries()) {
     if (a.left < -1 || a.right > document.documentElement.clientWidth + 1 || (!onSheet(a) && a.bottom > desk.bottom + 2)) problems.push(`off the desk: ${a.text}`);
     if (a.size < 13) problems.push(`${a.size}px text: ${a.text}`);
+    // A label that stands beside its own strip must not read as the label of another one.
+    if (a.outside) {
+      for (const strip of strips) {
+        if (strip.item === a.item) continue;
+        const high = Math.min(a.bottom, strip.bottom) - Math.max(a.top, strip.top);
+        const between = Math.max(strip.left - a.right, a.left - strip.right);
+        if (high > 3 && between < 12) problems.push(`"${a.text}" (${a.item}) is ${Math.round(between)}px from ${strip.item}`);
+      }
+    }
     for (const b of texts.slice(index + 1)) {
       if (onSheet(a) && onSheet(b)) continue;
       const wide = Math.min(a.right, b.right) - Math.max(a.left, b.left);
@@ -94,6 +119,9 @@ export function layoutProblems() {
   }
   if (document.documentElement.scrollWidth > document.documentElement.clientWidth) problems.push("the page scrolls sideways");
   if (desk.height < 113) problems.push(`the desk is only ${Math.round(desk.height)}px high`);
+  // The whole checkup sheet comes first on a phone, and its card after it: go down to the card to look for the button.
+  const from = scrollY;
+  if (lesson.closest("[data-long]") && innerWidth < 900) lesson.scrollIntoView({ block: "end", behavior: "instant" });
   const button = (lesson.querySelector("[data-action]") ?? [...lesson.querySelectorAll("a[href]")].at(-1)).getBoundingClientRect();
   if (button.top < 0 || button.bottom > innerHeight + 1) problems.push(`the button is out of sight (${Math.round(button.top)} to ${Math.round(button.bottom)} of ${innerHeight})`);
   // A long card may scroll on a small phone, but nothing the reader has to use may start out hidden.
@@ -102,5 +130,6 @@ export function layoutProblems() {
     const box = control.getBoundingClientRect();
     if (lesson.querySelector("[data-action]") && box.bottom > foot.top + 1) problems.push(`"${control.innerText || control.type}" is hidden behind the button`);
   }
+  scrollTo({ top: from, behavior: "instant" });
   return [...new Set(problems)];
 }

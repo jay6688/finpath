@@ -121,12 +121,13 @@
   color: inherit;
   background: none;
   border: 0;
-  font: inherit;
-  letter-spacing: inherit;
   text-align: left;
   list-style: none;
   cursor: pointer;
 }
+
+/* The button takes its heading's type; a summary is its own heading. */
+.foldHead button { font: inherit; letter-spacing: inherit; }
 
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary small { display: block; margin-top: 4px; color: var(--t-ink-soft); font: 400 17px/1.4 var(--c-body), sans-serif; letter-spacing: 0; }

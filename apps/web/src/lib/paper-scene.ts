@@ -94,7 +94,7 @@ export type SceneItem =
   | (Base & { kind: "slip"; ev: Evidence; name: string; value: string; source?: string })
   | (Base & { kind: "back"; index: number })
   /** The checkup sheet; its lines are drawn by the caller. */
-  | (Base & { kind: "report"; tilt?: number; /** Shrink to show all of it. */ whole?: boolean; /** Read all of it: on a phone the desk scrolls. */ read?: boolean; focusLine?: number });
+  | (Base & { kind: "report"; tilt?: number; /** Torn off: show all of it. */ whole?: boolean; /** To be read once more: show all of it. */ read?: boolean; focusLine?: number });
 
 export type Scene = {
   unit: SceneUnit;

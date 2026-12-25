@@ -5,6 +5,7 @@ import type { PositionEntry } from "@/lib/v3-data-b";
 import { nonCurrentSecuritiesBasis } from "../balance-sheet-learning.ts";
 import { scaleFor, type Scene, type SceneItem, type StripItem } from "../paper-scene.ts";
 import { cashBorrowLine } from "./lines.ts";
+import { withRounding } from "./rounding.ts";
 import type { LessonPlan, Rich, Step } from "./types.ts";
 import { owesAnswer, owesChoices } from "./words.ts";
 import { billions, calculatedSource, capital, figure, inWords, reportedSource, say, shortName, sourceBook, term } from "./write.ts";
@@ -115,7 +116,6 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
       say: [
         say`The rest, ${billions(assets - owed, claims.length ? "calculated" : "reported", equitySource)}, belongs to ${owners.toLowerCase()}. ${claims.length ? say`${billions(assets - owed - equity, "reported")} of it is a separate line, too thin to see here. ` : ""}Taped together, the two are always exactly as long as the first strip. That is why it’s called a ${term("balance sheet")}.`,
       ],
-      rounded: "sum",
       button: known.length > 1 ? `Look at ${inWords(known.length)} companies` : "Check yourself",
       scene: scene(2),
     },
@@ -143,17 +143,21 @@ export function balancePlan(entry: AvailablePosition, entries: PositionEntry[], 
       },
       button: "Finish",
       // The question has its own round numbers, so the desk keeps the pairs: a note about rounding here would sound like it is about them.
-      ...(known.length > 1 ? { scene: pairs } : { rounded: "sum" as const, scene: scene(2) }),
+      scene: known.length > 1 ? pairs : scene(2),
     },
     {
       id: "say",
       say: [],
       line: say`On ${date}, ${name} owned ${billions(assets, "reported", assetsSource)} and owed ${billions(owed, owedKind, liabilitiesSource)}.`,
-      rounded: "sum",
       scene: scene(2),
     },
   ];
-  return { company: entry.company, question, sources: book.sources, steps };
+  const others = claims.map((claim) => claim.value);
+  return withRounding({ company: entry.company, question, sources: book.sources, steps }, [
+    { terms: [owed, ...others, equity], total: assets },
+    { terms: [owed, assets - owed], total: assets },
+    { terms: [...others, equity], total: assets - owed },
+  ]);
 }
 
 /* ---------------- Lesson 10 ---------------- */
@@ -241,7 +245,6 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
                 : "A securities line couldn’t be classified, so only cash is on the desk. FinPath won’t guess the rest."
             }`,
       ],
-      ...(securities.length ? { rounded: "sum" as const } : {}),
       button: "Unroll what it borrowed",
       icon: "roll",
       scene: above,
@@ -258,7 +261,6 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
           say: [
             say`${longTotal > total / 2 ? "Most of the top strip is" : "Part of the top strip is"} securities that ${basis ? "don’t mature for more than a year" : `${name} classifies as non-current`}. Do you count them as cash?`,
           ],
-          rounded: "gap",
           toggle: {
             label: basis ? "Count securities due in more than a year" : "Count the non-current securities",
             on: say`Counted: ${gap(total)}.`,
@@ -275,7 +277,6 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
               p.cashAndSecuritiesStatus === "calculated" ? ` ${name}’s balance sheet has no securities classified as non-current, so there is nothing to leave out.` : ""
             }`,
           ],
-          rounded: "gap",
           button: "Check yourself",
           scene: both,
         },
@@ -298,7 +299,17 @@ export function cashDebtPlan(entry: AvailablePosition, question: string): Lesson
     },
     { id: "say", say: [], line: cashBorrowLine(entry, { held: heldSource, borrowed: borrowedSource }), scene: both },
   ];
-  return { company: entry.company, question, sources: book.sources, steps };
+  const all = securities.map((item) => item.amount);
+  const near = securities.filter((item) => item.horizon !== "non-current").map((item) => item.amount);
+  return withRounding({ company: entry.company, question, sources: book.sources, steps }, [
+    { terms: [cash, ...all], total },
+    { terms: [cash, total - cash], total },
+    { terms: all, total: total - cash },
+    { terms: [cash, ...near], total: without },
+    { terms: [total, -borrowed], total: total - borrowed, gap: true },
+    { terms: [cash, ...all, -borrowed], total: total - borrowed, gap: true },
+    { terms: [cash, ...near, -borrowed], total: without - borrowed, gap: true },
+  ]);
 }
 
 /* ---------------- Lesson 11 ---------------- */

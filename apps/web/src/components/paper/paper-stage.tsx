@@ -31,9 +31,14 @@ import {
 
 import styles from "./paper.module.css";
 import { SourcePopover } from "./source-popover";
+import { cardIsBelow } from "./steady-desk";
 
 const CUT_TIME = 590;
 const LEAVE_TIME = 320;
+/** Room for the sheet’s shadow on a desk that is as high as the sheet. */
+const SHADOW = 12;
+/** A label under its own strip stays this far from the strips of the next row. */
+const BESIDE = 12;
 
 const rulerText: Record<SceneUnit, (amount: number) => string> = {
   billions: (amount) => (amount ? `$${Math.round(amount / 1e8) / 10}B` : "0"),
@@ -143,7 +148,7 @@ function Writing({ item, sources, report }: { item: SceneItem; sources: Record<s
     case "ticket":
       return <div className={styles.ticket}><b>{item.name}</b><span>{item.detail}</span></div>;
     case "note":
-      return <div className={styles.hand}><span>{item.name}</span><b>{item.value}</b></div>;
+      return <div className={styles.hand}><span><Mark ev="yours" />{item.name}</span><b>{item.value}</b></div>;
     case "slip":
       return (
         <div className={styles.one}>
@@ -279,7 +284,8 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
     // Labels already standing on the mat count as taken, so a later one can't cover them.
     const taken: Array<Pick<Box, "x" | "y" | "w" | "h">> = [];
     return measured.map(({ item, box, name, value }) => {
-      const others = [...paper.filter((one) => one.id !== item.id).map((one) => boxes.get(one.id) as Box), ...taken];
+      const strips = paper.filter((one) => one.id !== item.id).map((one) => boxes.get(one.id) as Box);
+      const others = [...strips, ...taken];
       const fit = placeLabel({
         nameWidth: name,
         valueWidth: value,
@@ -289,7 +295,9 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
           const y = box.y + box.h + 2;
           const x = Math.max(0, Math.min(box.x, geo.width - width));
           const high = lines * lineHeight;
-          return width <= geo.width && y + high <= geo.height && others.every((one) => one.y >= y + high || one.y + one.h <= y || one.x >= x + width || one.x + one.w <= x);
+          const clear = (one: Pick<Box, "x" | "y" | "w" | "h">, gap: number) => one.y >= y + high || one.y + one.h <= y || one.x >= x + width + gap || one.x + one.w <= x - gap;
+          // Close beside another strip it would read as that strip’s name.
+          return width <= geo.width && y + high <= geo.height && strips.every((one) => clear(one, BESIDE)) && taken.every((one) => clear(one, 0));
         },
         padding: (geo.phone ? (geo.width < 343 ? 10 : 18) : 28) + (item.kind === "strip" && item.afterTape ? 16 : 0),
         inline: onOneLine(item, box, geo.phone),
@@ -328,9 +336,12 @@ function fitLabels(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<s
   });
 }
 
-/** The checkup sheet is as tall as its lines. Too tall for the desk: it feeds up, like a printer, or shrinks when it is finished. */
+/**
+ * The checkup sheet is as tall as its lines. Too tall for the desk: it feeds up, like a printer.
+ * The finished sheet is shown whole: beside the card it shrinks to fit, above the card (phones) the desk grows to fit it.
+ */
 function feedReport(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<string, Box>) {
-  delete stage.dataset.scroll;
+  stage.style.height = "";
   const item = scene.items.find((one) => one.kind === "report");
   const box = item && boxes.get(item.id);
   const node = item && stage.querySelector<HTMLElement>(`[data-item="${keyOf(item)}"]`);
@@ -340,15 +351,15 @@ function feedReport(stage: HTMLElement, scene: Scene, geo: Geometry, boxes: Map<
   const room = geo.height - geo.bottom - box.y;
   let { y } = box;
   let shrink = 1;
-  if (tall > room) {
-    if (item.read && geo.phone) stage.dataset.scroll = "";
-    else if (item.whole || item.read) shrink = Math.max(0.42, room / tall);
+  const whole = item.whole || item.read;
+  if (whole && cardIsBelow()) stage.style.height = px(box.y * 2 + tall + SHADOW);
+  else if (tall > room) {
+    if (whole) shrink = Math.max(0.42, room / tall);
     else {
       const row = item.focusLine === undefined ? null : node.querySelectorAll<HTMLElement>("[data-line]")[item.focusLine];
       y -= row ? Math.max(0, Math.min(tall - room, row.offsetTop + row.offsetHeight / 2 - room / 2)) : tall - room;
     }
   }
-  if (!("scroll" in stage.dataset)) stage.scrollTop = 0;
   node.style.transformOrigin = shrink < 1 ? "0 0" : "";
   node.style.transform = `translate(${px(box.x + (box.w * (1 - shrink)) / 2)}, ${px(y)}) rotate(${box.tilt}deg)${shrink < 1 ? ` scale(${shrink})` : ""}`;
 }

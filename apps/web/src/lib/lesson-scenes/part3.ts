@@ -5,6 +5,7 @@ import type { CashChain } from "@/lib/cash-chain";
 import type { CashActivityPresentation } from "@/lib/cash-flow-learning";
 import type { OperatingCashFlowPresentation } from "@/lib/operating-cash-flow";
 import { scaleFor, type Scene, type SceneItem, type StripItem } from "../paper-scene.ts";
+import { withRounding } from "./rounding.ts";
 import type { LessonPlan, Rich, Step } from "./types.ts";
 import {
   barelyVisible, cashAnswer, cashChoices, isMost, lengthPhrase, morePhrase, piecePhrase, sizeAnswer, sizeChoices, whereAnswer, whereChoices,
@@ -148,7 +149,6 @@ export function operatingCashPlan(input: {
           ? say`${costText} Put ${billions(costs.amount, "calculated", costSource)} back.`
           : say`Some gains raise profit but no cash arrives this year. Take ${billions(-costs.amount, "calculated", costSource)} off.`,
       ],
-      rounded: "sum",
       button: timing.amount < 0 ? "Cut off the timing gap" : "Tape on the timing gap",
       icon: timing.amount < 0 ? "cut" : "tape",
       scene: scene(2),
@@ -158,7 +158,6 @@ export function operatingCashPlan(input: {
       say: [
         say`Some money is counted in one year and moves in another. That ${timing.amount < 0 ? "takes off" : "adds"} ${billions(Math.abs(timing.amount), "calculated", timingSource)}, and the two strips match.`,
       ],
-      rounded: "sum",
       button: "Check yourself",
       scene: scene(3),
     },
@@ -182,7 +181,7 @@ export function operatingCashPlan(input: {
       return sentence;
     }),
   ];
-  return { company, question: input.question, sources: book.sources, steps };
+  return withRounding({ company, question: input.question, sources: book.sources, steps }, [{ terms: [profit, costs.amount, timing.amount], total: cash }]);
 }
 
 /* ---------------- Lesson 7 ---------------- */
@@ -310,8 +309,7 @@ export function activityPlan(input: {
         id: "had",
         like: ["finance", "invest"],
         say: [say`${name} started the year with ${billions(beginning, "reported", beginSource)} in cash. It used ${billions(had, "reported", changeSource)} of that, and now the strip is long enough.`],
-        rounded: "sum",
-        button: "Cut off financing",
+          button: "Cut off financing",
         icon: "cut",
         scene: {
           ...base,
@@ -327,8 +325,7 @@ export function activityPlan(input: {
         id: "end",
         like: ["finance"],
         say: [say`Nothing is left. Over the year ${name}’s cash fell by ${billions(had, "reported", changeSource)}, and ${name} reports the same number.${exchangeText(change)}`],
-        rounded: "sum",
-        told: right === 1 || right === 2,
+          told: right === 1 || right === 2,
         button: "Check yourself",
         scene: end,
       },
@@ -367,8 +364,7 @@ export function activityPlan(input: {
         say: [
           say`${barelyVisible(change, cash) ? "A sliver is left" : "What’s left"}: ${billions(change, "reported", changeSource)}. That is how much ${name}’s cash grew over the year. ${name} reports the same number.${exchangeText(change)}`,
         ],
-        rounded: "sum",
-        button: "Check yourself",
+          button: "Check yourself",
         scene: end,
       },
     ];
@@ -401,7 +397,13 @@ export function activityPlan(input: {
       return sentence;
     }),
   ];
-  return { company, question: input.question, sources: book.sources, steps };
+  // With an exchange-rate line, that line is part of the sum: the difference it makes is not rounding.
+  const rates = exchange ? [exchange] : [];
+  return withRounding({ company, question: input.question, sources: book.sources, steps }, [
+    { terms: [cash, investing], total: left },
+    { terms: [left, financing, ...rates], total: change },
+    { terms: [cash, investing, financing, ...rates], total: change },
+  ]);
 }
 
 /* ---------------- Lesson 8 ---------------- */
@@ -467,7 +469,6 @@ export function freeCashPlan(input: { company: Company; chain: CashChain; equipm
       say: [
         say`The rest is ${term("free cash flow")}: ${billions(free, "calculated", freeSource)}. The strip turns blue because this isn’t a line in ${name}’s cash flow statement. FinPath worked it out.`,
       ],
-      rounded: "sum",
       button: "Compare with profit",
       icon: "roll",
       scene: scene(2),
@@ -504,6 +505,6 @@ export function freeCashPlan(input: { company: Company; chain: CashChain; equipm
       scene: scene(3),
     },
   ];
-  return { company, question: input.question, sources: book.sources, steps };
+  return withRounding({ company, question: input.question, sources: book.sources, steps }, [{ terms: [cash, -spent], total: free }]);
 }
 

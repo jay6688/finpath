@@ -5,6 +5,7 @@ import type { BusinessModelData, LatestRevenue } from "@/lib/v3-data";
 import { formatRevenueGrowthRate, type RevenueGrowthRow } from "../history-insight.ts";
 import { scaleFor, type Scene, type SceneItem, type StripItem } from "../paper-scene.ts";
 import { businessLine } from "./lines.ts";
+import { withRounding } from "./rounding.ts";
 import type { LessonPlan, Rich, Step } from "./types.ts";
 import { largestIndex, longerAnswer, longerChoices, yearsSentence } from "./words.ts";
 import { billions, calculatedSource, capital, figure, inWords, reportedSource, say, shortName, sourceBook, term, yearSpan } from "./write.ts";
@@ -390,7 +391,6 @@ export function growthPlan(entry: AvailableRevenue, opener: string, question: st
           ? say`The extra piece is ${billions(change, "calculated", changeSource)}. Is that a lot? You can’t tell from the piece alone.`
           : say`The missing piece is ${billions(Math.abs(change), "calculated", changeSource)}. Is that a lot? You can’t tell from the piece alone.`,
       ],
-      rounded: "gap",
       button: `Measure it with ${beforeYear}`,
       scene: compare(2),
     },
@@ -420,6 +420,6 @@ export function growthPlan(entry: AvailableRevenue, opener: string, question: st
     },
     { id: "say", say: [], line, button: "Print it on your checkup", icon: "print", scene: folded },
   ];
-  return { company: entry.company, question, sources: book.sources, steps };
+  return withRounding({ company: entry.company, question, sources: book.sources, steps }, [{ terms: [now, -before], total: change, gap: true }]);
 }
 

@@ -179,6 +179,7 @@ export function StepsAsText({ plan, children }: { plan: LessonPlan; children?: R
       <ol className={styles.steps}>
         {plan.steps.map((step) => {
           const rows = deskRows(step.live && step.live.kind !== "flag" ? applyLive(step.scene, step.live, newLearner) : step.scene);
+          const rounded = step.rounded ?? step.toggle?.rounded?.on ?? step.toggle?.rounded?.off;
           return (
             <li key={step.id}>
               {step.check ? <p><strong>Check yourself</strong></p> : null}
@@ -186,7 +187,7 @@ export function StepsAsText({ plan, children }: { plan: LessonPlan; children?: R
               {step.say.map((rich, index) => <p key={index}><PlainRich rich={rich} fill={fill} /></p>)}
               {step.line ? <p><PlainRich rich={step.line} fill={fill} /></p> : null}
               {step.note ? <p>{step.note}</p> : null}
-              {step.rounded ? <RoundingNote>{step.rounded === "sum" ? roundedSumNote : roundedGapNote}</RoundingNote> : null}
+              {rounded ? <RoundingNote>{rounded === "sum" ? roundedSumNote : roundedGapNote}</RoundingNote> : null}
               {step.guess ? <p>Guess first: {step.guess.names ? step.guess.choices.join(", ") : step.guess.choices.join(", ").toLowerCase()}?</p> : null}
               {step.toggle ? <p><PlainRich rich={step.toggle.on} fill={fill} /> Without them: <PlainRich rich={step.toggle.off} fill={fill} /></p> : null}
               {step.check ? (
