@@ -3,6 +3,7 @@ import { formatBillions, formatPerHundred } from "../../components/v3/format.ts"
 import type { IncomeLessonData, IncomeResult, ReconciledIncome } from "@/lib/v3-data";
 import { scaleFor, type Scene, type SceneItem, type StripItem } from "../paper-scene.ts";
 import { marginLine } from "./lines.ts";
+import { withRounding } from "./rounding.ts";
 import type { LessonPlan, Step } from "./types.ts";
 import { barelyVisible, goneSentence, leftAnswer, leftChoices, leftPhrase } from "./words.ts";
 import { billions, calculatedSource, figure, reportedSource, say, shortName, sourceBook, term, yearSpan } from "./write.ts";
@@ -125,7 +126,6 @@ export function profitPlan(income: ReconciledIncome, question: string): LessonPl
                 ? say`${name} also earned ${billions(other, "reported", src.other)} from outside its main business.${thin ? " It is on the desk, but at this scale you can barely see it." : ""}`
                 : say`Outside its main business, ${name} lost ${billions(-other, "reported", src.other)}. That comes off too.${thin ? " At this scale you can barely see it." : ""}`,
             ],
-            rounded: "sum",
             button: "Cut off the tax",
             icon: "cut",
             scene: scene(3),
@@ -134,7 +134,6 @@ export function profitPlan(income: ReconciledIncome, question: string): LessonPl
     {
       id: "tax",
       say: [say`Income tax: ${billions(tax, "reported", src.tax)}. Nothing else comes off after this.`],
-      rounded: "sum",
       button: "Mark what’s left",
       icon: "mark",
       scene: scene(4),
@@ -169,7 +168,13 @@ export function profitPlan(income: ReconciledIncome, question: string): LessonPl
       scene: scene(5),
     },
   ];
-  return { company: income.company, question, sources: book.sources, steps };
+  return withRounding({ company: income.company, question, sources: book.sources, steps }, [
+    { terms: [sales, -cost], total: gross },
+    { terms: [gross, -running], total: operating },
+    { terms: [operating, other], total: beforeTax },
+    { terms: [beforeTax, -tax], total: net },
+    { terms: [sales, -cost, -running, other, -tax], total: net },
+  ]);
 }
 
 /* ---------------- Lesson 5 ---------------- */

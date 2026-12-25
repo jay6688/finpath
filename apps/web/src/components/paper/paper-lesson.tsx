@@ -22,6 +22,7 @@ import styles from "./lesson.module.css";
 import paper from "./paper.module.css";
 import { PaperStage } from "./paper-stage";
 import { RichText } from "./rich";
+import { toDeskTop, useSteadyDesk } from "./steady-desk";
 
 export type NextLesson = { href: string; label: string };
 
@@ -80,6 +81,7 @@ export function PaperLesson({
   const action = useRef<HTMLButtonElement>(null);
   const onward = useRef<HTMLAnchorElement>(null);
   const card = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const hadFocus = useRef(false);
 
   // Another company: keep the step that means the same thing.
@@ -98,6 +100,9 @@ export function PaperLesson({
   const correct = Boolean(step?.check && picked === step.check.answer);
   const waiting = Boolean((step?.guess && learner.choice === null) || (step?.check && !correct));
 
+  const reply = nudge || (step?.check && picked !== null ? (correct ? step.check.yes : step.check.no) : "");
+  useSteadyDesk(root, reply);
+
   const go = useCallback(
     (to: number, forward: boolean) => {
       if (!plan) return;
@@ -106,9 +111,10 @@ export function PaperLesson({
       setNudge("");
       setAt((now) => ({ step: plan.steps[target], index: target, forward, round: now.round }));
       card.current?.scrollTo({ top: 0 });
+      if (!onHome && root.current && "grown" in root.current.dataset) toDeskTop();
       onStep?.(target);
     },
-    [plan, onStep],
+    [plan, onHome, onStep],
   );
 
   const press = useCallback(() => {
@@ -174,7 +180,7 @@ export function PaperLesson({
   const alternative = last ? { text: "Start again", run: again } : step?.guess || step?.slider?.sets === "guess" ? { text: "Just show me", run: show } : null;
 
   return (
-    <div className={styles.lesson} data-home={onHome || undefined}>
+    <div className={styles.lesson} ref={root} data-home={onHome || undefined}>
       <article className={styles.card} ref={card} data-closing={closing || undefined} data-later={at.index > 0 ? "" : undefined} data-asking={step?.guess ? "" : undefined} data-lesson-card="">
         <p className={styles.number}>{onHome ? "Try one now" : `Lesson ${lesson.number} of 15 · ${lesson.title}`}</p>
         <Heading className={styles.question}>{question}</Heading>
@@ -194,11 +200,7 @@ export function PaperLesson({
               {step.check ? <p><RichText rich={step.check.question} sources={plan.sources} fill={fill} /></p> : null}
               {printing ? <p>{toGo(left)}</p> : null}
               {step.note ? <p className={styles.small}>{step.note}</p> : null}
-              {step.rounded ? (
-                <p className={styles.small} data-rounding-note="">
-                  {step.rounded === "sum" ? roundedSumNote : roundedGapNote}
-                </p>
-              ) : null}
+              <WhyRounded kind={step.rounded} />
             </div>
             {step.guess ? (
               <div data-controls="" className={styles.choices} role="group" aria-label="Your guess">
@@ -245,9 +247,15 @@ export function PaperLesson({
                 >
                   {step.toggle.label}
                 </button>
-                <p className={styles.reply} role="status">
-                  <RichText rich={learner.counted ? step.toggle.on : step.toggle.off} sources={plan.sources} fill={fill} />
-                </p>
+                {/* Both sides lie in the same place, so the card and the desk keep their height. */}
+                <div className={styles.sides} role="status">
+                  {(["on", "off"] as const).map((side) => (
+                    <div key={side} data-shown={learner.counted === (side === "on") || undefined}>
+                      <p className={styles.reply}><RichText rich={step.toggle![side]} sources={plan.sources} fill={fill} /></p>
+                      <WhyRounded kind={step.toggle!.rounded?.[side]} />
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : null}
             {step.check ? (
@@ -270,11 +278,9 @@ export function PaperLesson({
               </div>
             ) : null}
             {step.guess || step.check ? (
-              <p className={styles.reply} role="status">
-                {nudge || (step.check && picked !== null ? (correct ? step.check.yes : step.check.no) : "")}
-              </p>
+              <p className={styles.reply} role="status" data-reply="">{reply}</p>
             ) : null}
-            <div data-controls="" className={styles.foot}>
+            <div data-controls="" data-foot="" className={styles.foot}>
               {last ? (
                 <Link ref={onward} className={styles.action} href={next.href}>
                   {next.label} <Icon name="next" />
@@ -322,6 +328,11 @@ export function PaperLesson({
       )}
     </div>
   );
+}
+
+/** Only where the figures on the card don’t add up as printed. */
+function WhyRounded({ kind }: { kind: Step["rounded"] }) {
+  return kind ? <p className={styles.small} data-rounding-note="">{kind === "sum" ? roundedSumNote : roundedGapNote}</p> : null;
 }
 
 /** What is on the desk now, for people who don't see it. */

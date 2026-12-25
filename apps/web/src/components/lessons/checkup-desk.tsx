@@ -7,13 +7,14 @@
    uncertainty, a price or none on purpose, and a reviewed sheet. */
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useLearningProgress } from "@/components/learning-progress-provider";
 import { CheckupPaper } from "@/components/paper/checkup-paper";
 import { Icon } from "@/components/paper/icons";
 import styles from "@/components/paper/lesson.module.css";
 import { PaperStage } from "@/components/paper/paper-stage";
+import { toDeskTop } from "@/components/paper/steady-desk";
 import {
   buildCapstoneDraftKey,
   clearCapstoneDraft,
@@ -131,6 +132,14 @@ export function CheckupDesk({
     card.current?.scrollTo({ top: 0 });
   }, []);
 
+  // The last two steps show the whole sheet, so the page is long on a phone. Coming to one, or back from one, starts at the top of the paper.
+  const long = step >= FINISH;
+  const wasAt = useRef(0);
+  useLayoutEffect(() => {
+    if (wasAt.current !== step && (long || wasAt.current >= FINISH)) toDeskTop();
+    wasAt.current = step;
+  }, [long, step]);
+
   function update(change: (current: CapstoneDraft) => CapstoneDraft) {
     setDraft((current) => ({ ...change(current), noteReviewed: false }));
   }
@@ -209,7 +218,7 @@ export function CheckupDesk({
   const button = step === 0 ? "Start with line 1" : step < FINISH - 1 ? `Go to line ${step + 1}` : step === FINISH - 1 ? "Read it once more" : "Tear it off";
 
   return (
-    <div className={styles.lesson}>
+    <div className={styles.lesson} data-long={long || undefined}>
       <article className={styles.card} ref={card} data-lesson-card="" data-asking={view || step === FINISH ? "" : undefined} data-closing={step > 0 || undefined}>
         <p className={styles.number}>Lesson 15 of 15 · Your checkup</p>
         <h1 className={styles.question}>{question}</h1>
@@ -221,7 +230,7 @@ export function CheckupDesk({
               <p id={basisId}>{view.question}</p>
             </>
           ) : null}
-          {step === FINISH ? <p>Two things are left before you tear it off.</p> : null}
+          {step === FINISH ? <p>One last look before you tear it off.</p> : null}
           {step === DONE ? (
             <>
               <p>That is your checkup. The facts are Apple’s, the views are yours, and nobody grades them.</p>
@@ -332,7 +341,7 @@ export function CheckupDesk({
             </button>
           </p>
         ) : null}
-        <div className={styles.foot}>
+        <div data-foot="" className={styles.foot}>
           {step === DONE ? (
             <Link ref={onward} className={styles.action} href="/explore">
               Try another company <Icon name="next" />

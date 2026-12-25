@@ -3,6 +3,7 @@
    the bottom, with the action always in reach. */
 
 .lesson {
+  --desk: auto; /* the height steady-desk.ts holds on phones */
   display: grid;
   grid-template-columns: clamp(360px, 30vw, 452px) minmax(0, 1fr);
   gap: 0 clamp(24px, 3vw, 52px);
@@ -118,6 +119,11 @@
 .card .reply { margin-top: 12px; font-size: 17.5px; line-height: 1.45; }
 .card .reply:empty { margin: 0; }
 .choices .reply { margin: 0; }
+
+/* The two answers of a switch, one on top of the other. */
+.sides { display: grid; }
+.sides > div { grid-area: 1 / 1; visibility: hidden; }
+.sides > div[data-shown] { visibility: visible; }
 
 .slider { display: block; margin-top: 16px; }
 
@@ -305,6 +311,20 @@
   }
 
   .card[data-asking] { max-height: calc(max(100svh, 640px) - var(--header) - 130px); }
+
+  /* A reply came up (steady-desk.ts), or the whole checkup sheet lies on the desk
+     (lesson 15's last two steps): the page gets longer and nothing scrolls inside it.
+     The button stays at the bottom of the screen, except on those two steps. */
+  .lesson[data-unanswered] [data-reply] { display: none; }
+  /* Measured and set in one go: reduced motion gives everything a 0.01ms transition, and that would be measured halfway. */
+  .lesson, .stageSpace, .card, .foot, .reply { transition: none !important; }
+  .lesson:is([data-grown], [data-long]):not([data-home]) { height: auto; min-height: max(586px, calc(100svh - var(--header))); }
+  .lesson:is([data-grown], [data-long]):not([data-home]) .card { flex: 1 0 auto; max-height: none; overflow: visible; }
+  .lesson[data-grown]:not([data-home]) .stageSpace { flex: none; height: var(--desk); }
+  .lesson[data-long] .stageSpace { flex: none; }
+  /* The sheet fills the screen here. A button stuck under it would hide the card's first words, which say what is left to do: it comes at the end of the card. */
+  .lesson[data-long] .foot { position: static; }
+  .lesson[data-long] [data-stage] { min-height: 146px; } /* until paper-stage.tsx has measured the sheet */
 
   .lesson:not([data-home]) .card .number { display: none; }
   .question { font-size: 21px; }

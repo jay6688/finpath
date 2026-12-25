@@ -384,3 +384,24 @@ test("on the narrowest phone, strips side by side keep their names, not only the
   const pieces = await readUntil("say");
   for (const name of ["Left for Apple", "Cost of sales", "Running costs", "Income tax"]) expect(pieces).toContain(name);
 });
+
+test("the marks ■ ▲ ● ○ stand before a name, never before a number", async ({ page }) => {
+  await open(page, "/");
+  const papers = page.getByRole("region", { name: "The paper tells you where a number came from" });
+  const samples = await papers.locator("p[data-ev]").evaluateAll((all) => all.map((item) => [item.querySelector("span").innerText, item.querySelector("b").innerText]));
+  expect(samples.map(([name]) => name[0])).toEqual(["■", "▲", "●", "○"]);
+  expect(samples[1][0]).toBe("▲ Sales growth");
+  for (const [, value] of samples) expect(value).not.toMatch(/[■▲●○]/u);
+
+  await open(page, lesson("market-cap"));
+  await expect(page.locator("[data-stage] [data-kind='note']")).toHaveText(/^●\s*You chose\$200 a share$/u);
+});
+
+test("the three closed parts under a lesson have headings of one size", async ({ page }) => {
+  await open(page, lesson("profit"));
+  const type = (locator) => locator.evaluate((node) => { const { fontSize, fontFamily, fontWeight } = getComputedStyle(node); return [fontSize, fontFamily, fontWeight]; });
+  const steps = await type(page.getByRole("button", { name: "All steps as text" }));
+  expect(steps[0]).toBe("24px");
+  expect(await type(page.locator("[data-practice] > summary"))).toEqual(steps);
+  expect(await type(page.locator("[data-detail] > summary"))).toEqual(steps);
+});

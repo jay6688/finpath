@@ -36,7 +36,7 @@ export type Step = {
   /** Other steps that mean nearly the same, when the other company has different steps. */
   like?: string[];
   say: Rich[];
-  /** Show why the figures here may not add up exactly. */
+  /** The printed figures don’t add up here: say why. Worked out by rounding.ts, never written by hand. */
   rounded?: "sum" | "gap";
   button?: string;
   icon?: StepIcon;
@@ -47,7 +47,7 @@ export type Step = {
   /** Add one neutral sentence about the guess after the first paragraph. */
   told?: boolean;
   slider?: { sets: "guess" | "price"; label: string; min: number; max: number; step: number };
-  toggle?: { label: string; on: Rich; off: Rich };
+  toggle?: { label: string; on: Rich; off: Rich; /** Like `rounded`, for each side of the switch. */ rounded?: { on?: "sum" | "gap"; off?: "sum" | "gap" } };
   check?: { question: Rich; choices: string[]; answer: number; yes: string; no: string };
   /** "You can now say" and the sentence. */
   line?: Rich;

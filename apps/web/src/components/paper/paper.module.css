@@ -652,7 +652,6 @@
 
 /* The sheet can be longer than the desk: it never covers the header. */
 .stage:has(> [data-kind="report"]) { clip-path: inset(-12px -30px -60px); }
-.stage[data-scroll] { overflow: hidden auto; }
 
 .printout {
   position: relative;
