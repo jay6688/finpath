@@ -24,7 +24,6 @@ def test_live_aapl_sec_pipeline_when_explicitly_enabled(tmp_path) -> None:
         sec_user_agent=settings.sec_user_agent,
         sec_requests_per_second=settings.sec_requests_per_second,
         sec_company_facts_ttl_seconds=settings.sec_company_facts_ttl_seconds,
-        sec_ticker_map_ttl_seconds=settings.sec_ticker_map_ttl_seconds,
         sec_stale_if_error_seconds=settings.sec_stale_if_error_seconds,
         sec_cache_path=tmp_path / "live-sec-cache.sqlite3",
     )

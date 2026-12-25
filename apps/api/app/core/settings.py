@@ -55,7 +55,6 @@ class Settings:
     sec_user_agent: str | None
     sec_requests_per_second: float
     sec_company_facts_ttl_seconds: int
-    sec_ticker_map_ttl_seconds: int
     sec_stale_if_error_seconds: int
     sec_cache_path: Path
     market_data_provider: str = "disabled"
@@ -82,9 +81,6 @@ class Settings:
             sec_requests_per_second=safe_rate,
             sec_company_facts_ttl_seconds=int(
                 os.getenv("SEC_COMPANY_FACTS_TTL_SECONDS", "21600")
-            ),
-            sec_ticker_map_ttl_seconds=int(
-                os.getenv("SEC_TICKER_MAP_TTL_SECONDS", "86400")
             ),
             sec_stale_if_error_seconds=int(
                 os.getenv("SEC_STALE_IF_ERROR_SECONDS", "604800")

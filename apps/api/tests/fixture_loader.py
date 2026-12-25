@@ -18,13 +18,6 @@ def load_sec_fixture(filename: str) -> dict[str, Any]:
 
 
 class FixtureSecDataSource:
-    async def get_ticker_map(self) -> SecPayload:
-        return SecPayload(
-            payload=load_sec_fixture("company_tickers.json"),
-            state=DataState.CACHED,
-            retrieved_at=FIXED_RETRIEVED_AT,
-        )
-
     async def get_company_facts(self, cik: str) -> SecPayload:
         fixtures = {
             "0000320193": "aapl_companyfacts.json",

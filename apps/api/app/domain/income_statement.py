@@ -9,7 +9,10 @@ from app.schemas.company import (
     IncomeStatementLineId,
     IncomeStatementLineRole,
 )
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 ANNUAL_FORMS = {"10-K", "10-K/A"}
@@ -114,6 +117,7 @@ def extract_income_statement(
     fiscal_year: int,
 ) -> IncomeStatement:
     line_specs = _line_specs_for(cik=cik, fiscal_year=fiscal_year)
+    require_company_facts_cik(company_facts, cik, IncomeStatementUnavailableError)
     anchor_spec = line_specs[0]
     anchor_facts, _ = _facts_for_tag(company_facts, anchor_spec.taxonomy_tag)
     anchor = _select_anchor(anchor_facts, fiscal_year=fiscal_year)

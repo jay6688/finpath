@@ -18,7 +18,7 @@ Browser
   → Next.js Server Component
   → loopback HTTP to FastAPI
   → SEC adapter
-  → SEC ticker map + Company Facts JSON
+  → SEC Company Facts JSON
   → SQLite public-data cache
   → normalization and provenance
   → Pydantic response
@@ -62,7 +62,7 @@ fiscal year end, or a nearby trading date.
 ### `apps/api`
 
 - FastAPI and Pydantic.
-- SEC network adapter and ticker-to-CIK lookup.
+- SEC network adapter. Companies and their CIKs come from the reviewed registry.
 - Revenue fact selection and deduplication.
 - Coherent annual income-statement extraction anchored to one filing context,
   with explicit reconciliation failures instead of mixed or missing values.
@@ -92,7 +92,6 @@ written redistribution/display clarification exists.
 
 | Resource | Fresh TTL | Stale-if-error |
 |---|---:|---:|
-| SEC ticker map | 24 hours | 7 days |
 | Company Facts | 6 hours | 7 days |
 | Historical market EOD observation | 24 hours | 7 days |
 
@@ -101,6 +100,24 @@ The response reports whether data is live or cached and when it was retrieved. A
 Normal tests read trimmed SEC fixtures and synthetic provider-shaped market
 fixtures. Separate `live` tests are skipped unless their explicit opt-in flag
 and corresponding credential are supplied.
+
+## When SEC is busy
+
+The cache belongs to one API instance and is empty after a deployment, so the
+first pages opened then all need SEC. `app/services/sec/client.py` keeps that small:
+
+- **One download per file.** Requests for a file that is already on its way wait
+  for that download and get the same result, or the same error. A caller that goes
+  away does not stop it for the others. After an error the next request asks again.
+- **429 (too many requests) is retried at most twice**, after the time SEC gives in
+  `Retry-After`. Without that header the waits are about 1 and 2 seconds, plus up
+  to half a second at random. All waits for one file together stay within 5
+  seconds. If SEC asks for longer, FinPath does not wait.
+- Then a cached copy up to 7 days old is served as `stale`, or, without one, the
+  answer is "SEC data is temporarily unavailable." No other figure takes its place.
+
+The limit of two requests a second holds for each instance, not for all of them
+together. Instances do not share a cache.
 
 ## Deferred deliberately
 

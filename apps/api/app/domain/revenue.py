@@ -4,7 +4,10 @@ from typing import Any
 
 from app.schemas.company import AnnualFinancialFact
 from app.domain.company_registry import RevenueProfile
-from app.services.sec.provenance import build_filing_index_url
+from app.services.sec.provenance import (
+    build_filing_index_url,
+    require_company_facts_cik,
+)
 
 
 ANNUAL_FORMS = {"10-K", "10-K/A"}
@@ -41,6 +44,7 @@ def extract_annual_revenue(
     if cik.zfill(10) == "0000000000":
         raise RevenueUnavailableError("Revenue profile has an invalid CIK context.")
 
+    require_company_facts_cik(company_facts, cik, RevenueUnavailableError)
     raw_facts = _facts_for_tag(company_facts, profile.taxonomy_tag)
     # Rebuild the series as it stood on the reviewed filing date. A later
     # 10-K re-reports earlier years as comparatives; those must not replace

@@ -36,11 +36,17 @@ files outside `D:\gpt work\finpath` unless asked.
   second financial-data authority.
   - **This Next.js version has breaking changes.** Before writing web code,
     read the relevant guide in `apps/web/node_modules/next/dist/docs/`.
-- `apps/api` — FastAPI + Pydantic. Owns SEC ticker→CIK lookup, Company Facts
-  access, request pacing, normalization, reviewed company profiles,
+- `apps/api` — FastAPI + Pydantic. Owns Company Facts access,
+  request pacing, normalization, reviewed company profiles,
   reconciliation, provenance, caching and unsupported-data errors.
 - The browser calls Next.js only; Next.js server code calls FastAPI. There is no
   CORS middleware by design.
+- Which company is which comes from the reviewed CIK in `company_registry.py`;
+  no SEC ticker list is downloaded. Every statement checks that the Company Facts
+  file it reads carries that CIK, and fails otherwise.
+- SEC access (`services/sec/client.py`): at most 2 requests a second per API
+  instance; requests for the same file at the same time share one download; a 429
+  is retried at most twice, waiting no more than 5 seconds in total for one file.
 - SQLite cache holds public SEC JSON only, never user data.
 - `docs/` — architecture, data contract, market-data, design and QA records.
 
